@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ArrowRight, CalendarDays, Plus } from 'lucide-react'
 import { BoardCard, CardSection, FolderCard, NoteCard } from '@/components/folder/FolderView'
 import { CardViewToggle } from '@/components/note/CardViewToggle'
+import { Buddy } from '@/components/Buddy'
 import { NewMenu } from '@/components/NewMenu'
 import { OverviewPad } from './OverviewPad'
 import { NoteCover } from '@/components/note/NoteCover'
@@ -51,10 +52,15 @@ export function HomeView({ empty }: { empty: React.ReactNode }) {
   return (
     // Wider on large screens, for more columns of cards
     <div className="mx-auto w-full max-w-4xl px-4 pt-12 pb-32 sm:px-12 2xl:max-w-6xl">
-      <p className="mb-1 text-sm text-muted-foreground" data-greeting>
-        {hello}
-      </p>
-      <h1 className="font-page text-4xl font-bold tracking-tight">Overview</h1>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="mb-1 text-sm text-muted-foreground" data-greeting>
+            {hello}
+          </p>
+          <h1 className="font-page text-4xl font-bold tracking-tight">Overview</h1>
+        </div>
+        <OverviewBuddies />
+      </div>
 
       <OverviewPad />
 
@@ -65,7 +71,7 @@ export function HomeView({ empty }: { empty: React.ReactNode }) {
           <Plus /> New note
         </Button>
         <Button variant="outline" onClick={async () => openNote(await openTodaysJournal())}>
-          <CalendarDays /> Today's journal
+          <CalendarDays className="friendly:text-peach" /> Today's journal
         </Button>
         <NewMenu />
       </div>
@@ -104,6 +110,24 @@ export function HomeView({ empty }: { empty: React.ReactNode }) {
           ))}
         </CardSection>
       )}
+    </div>
+  )
+}
+
+/**
+ * Friendly: three buddies beside the heading, awake in the day and sleepy late at night (lib/buddies.ts).
+ * Decorative only.
+ */
+function OverviewBuddies() {
+  const [late] = useState(() => {
+    const hour = new Date().getHours()
+    return hour >= 23 || hour < 5
+  })
+  return (
+    <div aria-hidden className="hidden shrink-0 items-end friendly:flex">
+      <Buddy shape="arch" color="sky" face={late ? 'calm' : 'happy'} className="size-11" />
+      <Buddy shape="bloom" color="butter" face={late ? 'calm' : 'glad'} className="-ml-1.5 size-9 -rotate-6" />
+      <Buddy shape="pebble" color="peach" face={late ? 'calm' : 'wink'} className="-ml-1 mb-3 size-7 rotate-12" />
     </div>
   )
 }

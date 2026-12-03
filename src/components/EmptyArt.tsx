@@ -1,10 +1,68 @@
+import { Buddy } from '@/components/Buddy'
 import { cn } from '@/lib/utils'
 
+type Kind = 'trash' | 'folder' | 'board'
+
 /**
- * Small line drawings for empty places (a spark of joy): the empty trash, an empty folder, an empty board.
- * Quiet grey lines with one touch in --joy (the tint's hue). Decorative only.
+ * Small drawings for empty places (a spark of joy): the empty trash, an empty folder, an empty board. Quiet: grey
+ * lines with one touch in --joy (the tint's hue). Friendly: a few buddies instead (lib/buddies.ts). Decorative only.
  */
-export function EmptyArt({ kind, className }: { kind: 'trash' | 'folder' | 'board'; className?: string }) {
+export function EmptyArt({ kind, className }: { kind: Kind; className?: string }) {
+  return (
+    <>
+      <LineArt kind={kind} className={cn('friendly:hidden', className)} />
+      <BuddyArt kind={kind} className={cn('hidden friendly:block', className)} />
+    </>
+  )
+}
+
+/** Friendly: the same three places with buddies, in the same box */
+function BuddyArt({ kind, className }: { kind: Kind; className?: string }) {
+  return (
+    <span aria-hidden className={cn('relative h-22 w-32', className)}>
+      {kind === 'trash' && (
+        <>
+          {/* All clear: one asleep, one pleased */}
+          <Buddy shape="bloom" color="lilac" face="calm" className="absolute bottom-1 left-6 size-14" />
+          <Buddy shape="dot" color="butter" face="glad" className="absolute top-3 right-6 size-8" />
+          <Sparkle className="absolute top-1 left-5 size-3 text-peach" />
+        </>
+      )}
+      {kind === 'folder' && (
+        <>
+          {/* Waiting for the first page */}
+          <Buddy shape="arch" color="sky" face="happy" className="absolute bottom-0 left-9 size-14" />
+          <Buddy shape="pebble" color="peach" face="wink" className="absolute top-1 right-5 size-8 rotate-6" />
+          <Sparkle className="absolute top-4 left-4 size-3 text-mint" />
+        </>
+      )}
+      {kind === 'board' && (
+        <>
+          {/* A few friends waiting to be placed, an arrow between two of them */}
+          <Buddy shape="block" color="butter" face="happy" className="absolute top-3 left-2 size-10 -rotate-6" />
+          <Buddy shape="dot" color="mint" face="glad" className="absolute top-0 right-3 size-9" />
+          <Buddy shape="peak" color="rose" face="oh" className="absolute bottom-0 left-12 size-10" />
+          <svg viewBox="0 0 128 88" fill="none" className="absolute inset-0 size-full stroke-muted-foreground/60" strokeWidth={1.6} strokeLinecap="round">
+            <path d="M48 24 Q66 14 82 18" strokeDasharray="3 4" />
+            <path d="M78 14 L83 18 L78.5 22.5" />
+          </svg>
+        </>
+      )}
+    </span>
+  )
+}
+
+/** A four-pointed sparkle in the current text colour */
+function Sparkle({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 12 12" className={className} fill="currentColor">
+      <path d="M6 0 Q6.8 5.2 12 6 Q6.8 6.8 6 12 Q5.2 6.8 0 6 Q5.2 5.2 6 0 Z" />
+    </svg>
+  )
+}
+
+/** Quiet: grey lines with one touch in --joy */
+function LineArt({ kind, className }: { kind: Kind; className?: string }) {
   return (
     <svg
       aria-hidden

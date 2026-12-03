@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/source-serif-4";
+/* The Friendly style's font (tokens.css), with its roundness axis; the browser only loads it when it is used */
+@import "@fontsource-variable/google-sans-flex/rond.css";
 /* Colors, fonts and corners, shared with the website */
 @import "./styles/tokens.css";
 
@@ -1058,4 +1060,79 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   0% { transform: scale(1.03); }
   55% { transform: scale(0.99); }
   100% { transform: scale(1); }
+}
+
+/* ── Style: Friendly (tokens.css has its colours and font) ─────────────────────────────────────────────────────
+   Shapes: pill buttons and round icon buttons, the open page's row in the brand's soft container, checkboxes in the
+   brand colour, a pastel wash for Gradient, and sparks in the pastels. Ghost buttons with text keep their corners
+   (they sit in lists and toolbars). */
+:root[data-style='friendly'] {
+  [data-slot='button']:is([data-variant='default'], [data-variant='outline'], [data-variant='secondary'], [data-variant='destructive']),
+  [data-slot='button'][data-size^='icon'] {
+    border-radius: 9999px;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--brand);
+  }
+  /* The open page in the sidebar: the brand's soft container, its icon in the brand colour */
+  .sidebar-row.row-current {
+    background-color: var(--brand-container);
+    color: var(--on-brand-container);
+  }
+  .sidebar-row.row-current svg {
+    color: var(--brand);
+  }
+  /* Headings: rounder still, and a touch less tight than Geist wants */
+  :is(h1, h2, h3, .font-bold) {
+    font-variation-settings: 'ROND' 100;
+  }
+  .tracking-tight {
+    letter-spacing: -0.015em;
+  }
+  /* Checklists: a done item's box in the brand colour, a little rounder */
+  .bn-root .bn-block-content[data-content-type='checkListItem'] > div > input {
+    border-radius: 5px;
+  }
+  .bn-root .bn-block-content[data-content-type='checkListItem'] > div > input:checked {
+    background-color: var(--brand);
+  }
+  .bn-root .bn-block-content[data-content-type='checkListItem'] > div > input:checked::before {
+    background-color: var(--primary-foreground);
+  }
+  /* Sparks in the pastels (lib/joy.ts) */
+  .joy-dot[data-hue='0'] { background: var(--c-sky); }
+  .joy-dot[data-hue='1'] { background: var(--c-peach); }
+  .joy-dot[data-hue='2'] { background: var(--c-butter); }
+  .joy-dot[data-hue='3'] { background: var(--c-mint); }
+  .joy-dot[data-hue='4'] { background: var(--c-lilac); }
+}
+:root[data-style='friendly'][data-contrast='high'] .sidebar-row.row-current {
+  outline: 1.5px solid var(--on-brand-container);
+  outline-offset: -1.5px;
+}
+/* Gradient in Friendly: a soft wash of pastels from the top (peach, rose, a little sky), fading into the page well
+   before the text gets busy; with a tint, its own colour leads */
+:root[data-style='friendly'] {
+  --wash-a: oklch(0.93 0.05 45);
+  --wash-b: oklch(0.94 0.04 350);
+  --wash-c: oklch(0.94 0.035 235);
+}
+:root[data-style='friendly']:not([data-tint='neutral']) {
+  --wash-a: oklch(0.93 0.06 var(--tint-h));
+}
+:root.dark[data-style='friendly'] {
+  --wash-a: oklch(0.27 0.05 45);
+  --wash-b: oklch(0.25 0.045 350);
+  --wash-c: oklch(0.25 0.04 235);
+}
+:root.dark[data-style='friendly']:not([data-tint='neutral']) {
+  --wash-a: oklch(0.27 0.06 var(--tint-h));
+}
+:root[data-style='friendly'][data-gradient='true'] :is([data-app-shell], [data-preview-shell]) {
+  background-image:
+    radial-gradient(60% 45% at 8% 0%, var(--wash-a), transparent 70%),
+    radial-gradient(45% 40% at 45% 0%, var(--wash-b), transparent 70%),
+    radial-gradient(40% 35% at 85% 0%, var(--wash-c), transparent 70%);
+  background-color: var(--background);
 }

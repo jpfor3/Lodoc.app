@@ -31,6 +31,23 @@ export function tintSwatchColor(t: (typeof TINTS)[number], mode: 'light' | 'dark
   return `oklch(0.42 ${t.chroma * 4} ${t.hue})`
 }
 
+/**
+ * The two styles: Friendly (the default) brings a brand colour, four primaries for small touches, Google Sans Flex
+ * and rounder shapes; Quiet is the plain grey look. Both take every other setting (tint, corners, textures…).
+ */
+export const STYLES = [
+  { id: 'friendly', name: 'Friendly', hint: 'A little colour, rounder shapes' },
+  { id: 'quiet', name: 'Quiet', hint: 'Greys only, colour where you add it' },
+] as const
+export type Style = (typeof STYLES)[number]['id']
+
+/** Friendly rounds every corner a little more (the Corners choice still sets how much) */
+export const FRIENDLY_RADIUS_SCALE = 1.4
+/** The corner radius in px for a corner choice in a style */
+export function cornerRadius(px: number, style: Style) {
+  return style === 'friendly' ? px * FRIENDLY_RADIUS_SCALE : px
+}
+
 export const RADIUS_PRESETS = [
   { id: 'sharp', name: 'Sharp', px: 0 },
   { id: 'rounded', name: 'Rounded', px: 10 },

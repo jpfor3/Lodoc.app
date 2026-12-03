@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 /** Sidebar row: 36px tall (40px on touch screens), whole row highlights on hover. */
 export const rowClass = (active: boolean, dropInside = false, dragging = false, selected = false) =>
   cn(
-    'group/row relative flex h-9 items-center pointer-coarse:h-10 gap-0.5 rounded-md pr-1 text-sm text-sidebar-foreground hover:bg-sidebar-accent',
+    'sidebar-row group/row relative flex h-9 items-center pointer-coarse:h-10 gap-0.5 rounded-md pr-1 text-sm text-sidebar-foreground hover:bg-sidebar-accent',
     // row-current: the open page's row, the only one that shows its buttons on touch screens (rowActionsClass)
     active && 'row-current bg-sidebar-accent font-medium',
     // Drop target for "inside" and the row being dragged (its preview follows the pointer)

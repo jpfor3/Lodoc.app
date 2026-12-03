@@ -4,6 +4,9 @@
    with [data-look]: a look shown inside a page with its own attributes (the website's appearance demo). */
 
 @custom-variant dark (&:is(.dark *));
+/* The Friendly style (Appearance › Style; lib/appearance.ts sets data-style on <html>, the website's demo on its
+   [data-look]). Components add a little colour with it: friendly:text-sky */
+@custom-variant friendly (&:is([data-style='friendly'] *, [data-style='friendly']));
 
 /* Icon sizes: 16px for repeating rows (the tree's notes, folders, boards), 18px by default (buttons, menus, nav
    rows), 20px for prominent single actions (page header, sidebar top bar, Settings tabs). Used as size-(--icon). */
@@ -17,7 +20,8 @@
     /* Outlines of controls (tiles, switches, sliders in Appearance): at least 3:1 against the page and panels */
     --color-control-border: var(--control-border);
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    /* The interface font follows the Style (below): Geist for Quiet, Google Sans Flex for Friendly */
+    --font-sans: var(--ui-font);
     /* The Serif page font, for the type sample in the components gallery */
     --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
     /* Code on cards (index.css has the same stack as --code-font for the editor) */
@@ -48,6 +52,22 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    /* Friendly's colours (below): pastels with their inks, the brand colour, its soft container and the text on it */
+    --color-sky: var(--c-sky);
+    --color-sky-soft: var(--c-sky-soft);
+    --color-mint: var(--c-mint);
+    --color-mint-soft: var(--c-mint-soft);
+    --color-butter: var(--c-butter);
+    --color-butter-soft: var(--c-butter-soft);
+    --color-peach: var(--c-peach);
+    --color-peach-soft: var(--c-peach-soft);
+    --color-lilac: var(--c-lilac);
+    --color-lilac-soft: var(--c-lilac-soft);
+    --color-rose: var(--c-rose);
+    --color-rose-soft: var(--c-rose-soft);
+    --color-brand: var(--brand);
+    --color-brand-container: var(--brand-container);
+    --color-on-brand-container: var(--on-brand-container);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -234,4 +254,143 @@
     --focus: oklch(1 0 0);
     --warning: oklch(0.879 0.169 91.6);
     --success: oklch(0.845 0.143 165);
+}
+
+/* ── Style: Friendly ──────────────────────────────────────────────────────────────────────────────────────────
+   The Quiet style is everything above: greys, Geist, and colour only where you add it. Friendly keeps that calm but
+   is warmer and a little cute: a brand colour for primary buttons, the open page and focus (a soft periwinkle, or the
+   tint's own colour), a set of pastels for small touches (icon chips, sparks, the website's panels), Google Sans Flex
+   with softly rounded letter ends, and pill-shaped buttons (index.css). Pages stay light and plain; colour is an
+   accent, never a wall. */
+:root,
+[data-look] {
+    --ui-font: 'Geist Variable', sans-serif;
+    /* Pastels: a soft fill (-soft) and an ink on it (icons, 3:1 or more on the fill and the page) */
+    --c-sky-soft: oklch(0.94 0.035 235);
+    --c-sky: oklch(0.55 0.13 240);
+    --c-mint-soft: oklch(0.945 0.04 160);
+    --c-mint: oklch(0.55 0.11 160);
+    --c-butter-soft: oklch(0.96 0.06 95);
+    --c-butter: oklch(0.6 0.12 75);
+    --c-peach-soft: oklch(0.945 0.035 50);
+    --c-peach: oklch(0.6 0.15 40);
+    --c-lilac-soft: oklch(0.945 0.035 300);
+    --c-lilac: oklch(0.55 0.14 300);
+    --c-rose-soft: oklch(0.945 0.03 10);
+    --c-rose: oklch(0.58 0.15 10);
+    /* Quiet has no brand colour: these fall back to the plain primary and the hover grey */
+    --brand: var(--primary);
+    --brand-container: var(--accent);
+    --on-brand-container: var(--accent-foreground);
+}
+:root.dark,
+[data-look].dark {
+    --c-sky-soft: oklch(0.3 0.045 240);
+    --c-sky: oklch(0.82 0.09 235);
+    --c-mint-soft: oklch(0.3 0.04 160);
+    --c-mint: oklch(0.83 0.1 160);
+    --c-butter-soft: oklch(0.32 0.045 90);
+    --c-butter: oklch(0.88 0.11 92);
+    --c-peach-soft: oklch(0.31 0.045 45);
+    --c-peach: oklch(0.84 0.09 50);
+    --c-lilac-soft: oklch(0.3 0.05 300);
+    --c-lilac: oklch(0.83 0.09 300);
+    --c-rose-soft: oklch(0.3 0.045 10);
+    --c-rose: oklch(0.83 0.08 10);
+}
+
+/* The brand hue: periwinkle without a tint, otherwise the tint's own colour, a few shades fuller */
+:root[data-style='friendly'],
+[data-look][data-style='friendly'] {
+    --brand-h: 272;
+    --ui-font: 'Google Sans Flex Variable', 'Geist Variable', sans-serif;
+    /* Softly rounded letter ends: friendly, still crisp at small sizes */
+    font-variation-settings: 'ROND' 50;
+}
+:root[data-style='friendly'][data-tint='sand'],
+[data-look][data-style='friendly'][data-tint='sand'] {
+    --brand-h: 55;
+}
+:root[data-style='friendly'][data-tint='rose'],
+[data-look][data-style='friendly'][data-tint='rose'] {
+    --brand-h: 12;
+}
+:root[data-style='friendly'][data-tint='sage'],
+[data-look][data-style='friendly'][data-tint='sage'] {
+    --brand-h: 155;
+}
+:root[data-style='friendly'][data-tint='lavender'],
+[data-look][data-style='friendly'][data-tint='lavender'] {
+    --brand-h: 292;
+}
+:root[data-style='friendly'][data-page-font='sans'],
+[data-look][data-style='friendly'][data-page-font='sans'] {
+    --page-font: 'Google Sans Flex Variable', 'Geist Variable', sans-serif;
+}
+
+/* :root:root (and [data-look] twice) to outrank the tint rules above. White text on --primary is 4.5:1 or more for
+   every hue (the same lightness gives about the same luminance). */
+:root:root:not(.dark)[data-style='friendly'],
+[data-look][data-look]:not(.dark)[data-style='friendly'] {
+    --primary: oklch(0.52 0.15 var(--brand-h));
+    --primary-foreground: oklch(0.99 0 0);
+    --brand: oklch(0.52 0.15 var(--brand-h));
+    --brand-container: oklch(0.93 0.05 var(--brand-h));
+    --on-brand-container: oklch(0.32 0.11 var(--brand-h));
+    --secondary: var(--brand-container);
+    --secondary-foreground: var(--on-brand-container);
+    --ring: oklch(0.62 0.15 var(--brand-h));
+    --focus: oklch(0.46 0.17 var(--brand-h));
+}
+:root:root.dark[data-style='friendly'],
+[data-look][data-look].dark[data-style='friendly'] {
+    --primary: oklch(0.8 0.11 var(--brand-h));
+    --primary-foreground: oklch(0.22 0.06 var(--brand-h));
+    --brand: oklch(0.8 0.11 var(--brand-h));
+    --brand-container: oklch(0.33 0.07 var(--brand-h));
+    --on-brand-container: oklch(0.92 0.04 var(--brand-h));
+    --secondary: var(--brand-container);
+    --secondary-foreground: var(--on-brand-container);
+    --ring: oklch(0.72 0.12 var(--brand-h));
+    --focus: oklch(0.84 0.1 var(--brand-h));
+}
+/* Without a tint, the greys lean a little toward the brand colour, as Google's surfaces do (not in high contrast,
+   which has its own lines and text) */
+:root:root:not(.dark)[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']),
+[data-look][data-look]:not(.dark)[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']) {
+    --muted: oklch(0.965 0.008 var(--brand-h));
+    --accent: oklch(0.955 0.012 var(--brand-h));
+    --border: oklch(0.915 0.012 var(--brand-h));
+    --input: oklch(0.915 0.012 var(--brand-h));
+    --sidebar: oklch(0.975 0.008 var(--brand-h));
+    --sidebar-accent: oklch(0.935 0.016 var(--brand-h));
+    --sidebar-border: oklch(0.915 0.012 var(--brand-h));
+}
+:root:root.dark[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']),
+[data-look][data-look].dark[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']) {
+    --background: oklch(0.17 0.006 var(--brand-h));
+    --card: oklch(0.215 0.01 var(--brand-h));
+    --popover: oklch(0.215 0.01 var(--brand-h));
+    --muted: oklch(0.26 0.012 var(--brand-h));
+    --accent: oklch(0.27 0.014 var(--brand-h));
+    --sidebar: oklch(0.2 0.01 var(--brand-h));
+    --sidebar-accent: oklch(0.27 0.016 var(--brand-h));
+}
+/* High contrast: the brand colour darker (lighter in dark mode), its container with a clear outline (index.css) */
+:root:root:root:not(.dark)[data-style='friendly'][data-contrast='high'],
+[data-look][data-look][data-look]:not(.dark)[data-style='friendly'][data-contrast='high'] {
+    --primary: oklch(0.42 0.17 var(--brand-h));
+    --brand: oklch(0.42 0.17 var(--brand-h));
+    --on-brand-container: oklch(0.24 0.09 var(--brand-h));
+    --focus: oklch(0.1 0 0);
+    --ring: oklch(0.3 0 0);
+}
+:root:root:root.dark[data-style='friendly'][data-contrast='high'],
+[data-look][data-look][data-look].dark[data-style='friendly'][data-contrast='high'] {
+    --primary: oklch(0.88 0.08 var(--brand-h));
+    --brand: oklch(0.88 0.08 var(--brand-h));
+    --primary-foreground: oklch(0.15 0.04 var(--brand-h));
+    --on-brand-container: oklch(0.97 0.02 var(--brand-h));
+    --focus: oklch(1 0 0);
+    --ring: oklch(0.85 0 0);
 }

@@ -247,13 +247,13 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           </button>
           <div className={rowClass(isHome)}>
             <a href="#/" aria-current={isHome ? 'page' : undefined} className={rowLinkClass} style={{ paddingLeft: '0.5rem' }}>
-              <LayoutGrid className="size-(--icon) shrink-0 text-muted-foreground" />
+              <LayoutGrid className="size-(--icon) shrink-0 text-muted-foreground friendly:text-sky" />
               <span className="min-w-0 flex-1 truncate">Overview</span>
             </a>
           </div>
           <div className={rowClass(onActivity)}>
             <a href="#/activity" aria-current={onActivity ? 'page' : undefined} className={rowLinkClass} style={{ paddingLeft: '0.5rem' }}>
-              <History className="size-(--icon) shrink-0 text-muted-foreground" />
+              <History className="size-(--icon) shrink-0 text-muted-foreground friendly:text-mint" />
               <span className="min-w-0 flex-1 truncate">Activity</span>
               {unseenErrors > 0 && !onActivity && (
                 <span className="mr-2 size-2 shrink-0 rounded-full bg-destructive" role="status" aria-label={`${plural(unseenErrors, 'new error')}`} />
@@ -263,7 +263,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           {trashCount > 0 && (
             <div className={rowClass(onTrash)} data-trash-row>
               <a href="#/activity/trash" aria-current={onTrash ? 'page' : undefined} className={rowLinkClass} style={{ paddingLeft: '0.5rem' }}>
-                <Trash2 className="size-(--icon) shrink-0 text-muted-foreground" />
+                <Trash2 className="size-(--icon) shrink-0 text-muted-foreground friendly:text-rose" />
                 <span className="min-w-0 flex-1 truncate">Trash</span>
                 <span className="pr-1.5 text-xs text-muted-foreground tabular-nums" aria-label={plural(trashCount, 'item')}>
                   {trashCount}
@@ -371,7 +371,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                           style={{ paddingLeft: '0.5rem' }}
                           draggable={false}
                         >
-                          <Hash className="size-(--icon-sm) shrink-0 text-muted-foreground" />
+                          <Hash className="size-(--icon-sm) shrink-0 text-muted-foreground friendly:text-lilac" />
                           <span className="min-w-0 flex-1 truncate">{tag}</span>
                           <span className="pr-1.5 text-xs text-muted-foreground tabular-nums">{count}</span>
                         </a>

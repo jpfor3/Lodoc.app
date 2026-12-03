@@ -1,5 +1,8 @@
+import { useTheme } from 'next-themes'
 import type { CSSProperties, ReactNode } from 'react'
+import { Buddy } from '@/components/Buddy'
 import { useRootData } from '@/hooks/useRootData'
+import type { Style } from '@/lib/appearance'
 import { cn } from '@/lib/utils'
 
 // Small drawings for the picture tiles of Settings. They take their colors from the tokens, so tint, contrast and
@@ -54,6 +57,39 @@ export function ModePreview({ mode }: { mode: 'light' | 'dark' | 'system' }) {
       {mode === 'dark' && look(true)}
       {/* System: the right half in dark */}
       {mode === 'system' && look(true, { clipPath: 'inset(0 0 0 50%)' })}
+    </span>
+  )
+}
+
+/**
+ * A style in a tiny window, in the tint, contrast and light or dark of <html>: the page with a title, a line and a
+ * primary button; Friendly with its brand colour, rounder shapes and a buddy
+ */
+export function StylePreview({ style }: { style: Style }) {
+  const tint = useRootData('tint') ?? 'neutral'
+  const contrast = useRootData('contrast')
+  const dark = useTheme().resolvedTheme === 'dark'
+  const friendly = style === 'friendly'
+  return (
+    <span
+      data-look
+      data-style={style}
+      data-tint={tint}
+      data-contrast={contrast}
+      className={cn('absolute inset-0 flex bg-background text-foreground', dark && 'dark')}
+    >
+      <span className="flex w-[30%] shrink-0 flex-col gap-1 border-r bg-sidebar p-1.5">
+        <span className="h-1 w-3/4 rounded-full bg-foreground/35" />
+        <span className={cn('h-2.5 w-full rounded-full', friendly ? 'bg-brand-container' : 'bg-sidebar-accent')} />
+        <span className="h-1 w-2/3 rounded-full bg-foreground/20" />
+      </span>
+      <span className="relative flex min-w-0 flex-1 flex-col gap-1 p-2">
+        <span className="h-1.5 w-1/2 rounded-full bg-foreground/70" />
+        <span className="mt-0.5 h-1 w-full rounded-full bg-foreground/20" />
+        <span className="h-1 w-2/3 rounded-full bg-foreground/20" />
+        <span className={cn('mt-auto h-3 w-9 bg-primary', friendly ? 'rounded-full' : 'rounded-[3px]')} />
+        {friendly && <Buddy shape="arch" color="butter" face="glad" className="absolute right-1.5 bottom-1 size-6" />}
+      </span>
     </span>
   )
 }

@@ -8,11 +8,11 @@ import {
   SwatchPicker,
   SwitchRow,
 } from '@/components/settings/controls'
-import { ModePreview, SidebarPreview } from '@/components/settings/previews'
+import { ModePreview, SidebarPreview, StylePreview } from '@/components/settings/previews'
 import { useLookEditing } from '@/components/settings/useLookEditing'
 import { useRootData } from '@/hooks/useRootData'
 import { useWideScreen } from '@/hooks/useWideScreen'
-import { RADIUS_PRESETS, TINTS, tintSwatchColor } from '@/lib/appearance'
+import { RADIUS_PRESETS, STYLES, TINTS, tintSwatchColor } from '@/lib/appearance'
 
 /**
  * Settings › Appearance: light or dark, the tint, and the interface around the pages. The app around it shows each
@@ -29,6 +29,15 @@ export function AppearanceSettings() {
   return (
     <div className="space-y-8">
       <SettingsPanel title="Theme" onReset={resetFor('theme')}>
+        <SettingRow label="Style" hint="Friendly brings a little colour and rounder shapes; Quiet keeps to greys" setting="style" stacked>
+          <PreviewTiles
+            label="Style"
+            value={a.style}
+            onChange={choose('style')}
+            options={STYLES.map((s) => ({ value: s.id, name: s.name, preview: <StylePreview style={s.id} /> }))}
+            columns={3}
+          />
+        </SettingRow>
         <SettingRow label="Mode" setting="mode" stacked>
           <PreviewTiles
             label="Color mode"

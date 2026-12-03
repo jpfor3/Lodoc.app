@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { showPaperTexture } from './paper-texture'
-import { RADIUS_PRESETS, TEXTURE_STRENGTH_DEFAULT, TEXTURES, TINTS, type Tint } from './appearance-options'
+import { cornerRadius, RADIUS_PRESETS, STYLES, TEXTURE_STRENGTH_DEFAULT, TEXTURES, TINTS, type Tint } from './appearance-options'
 
 export * from './appearance-options'
 
@@ -17,8 +17,11 @@ export const TEXT_SIZES = { s: '0.9375rem', m: '1rem', l: '1.125rem' } as const
 export const WIDE_SCREEN = '(min-width: 48rem) and (min-height: 32rem), (min-width: 48rem) and (pointer: fine)'
 
 const schema = z.object({
+  /** Friendly or Quiet (appearance-options.ts); saved looks from before there was a choice become Friendly */
+  style: z.enum(['friendly', 'quiet']).catch('friendly'),
   tint: z.enum(TINTS.map((t) => t.id) as [Tint, ...Tint[]]).catch('neutral'),
-  gradient: z.boolean().catch(false),
+  /** A soft wash of colour from the top (Friendly: pastels; Quiet: the tint from the top left). On for new looks */
+  gradient: z.boolean().catch(true),
   /** Text takes on a touch of the tint color */
   tintedText: z.boolean().catch(false),
   pageFont: z.enum(['sans', 'serif']).catch('sans'),
@@ -60,7 +63,7 @@ export const DEFAULT_APPEARANCE: Appearance = schema.parse({})
 
 /** Which settings each panel section owns (for "Reset" per section) */
 export const APPEARANCE_SECTIONS = {
-  theme: ['tint', 'gradient', 'tintedText'],
+  theme: ['style', 'tint', 'gradient', 'tintedText'],
   pages: ['pageFont', 'textSize', 'autoCover', 'texture', 'textureStrength'],
   interface: ['sidebar', 'corners', 'uiGrain', 'uiGrainStrength'],
   accessibility: ['contrast', 'motion'],
@@ -115,6 +118,7 @@ export function applyAppearance(a: Appearance) {
   root.dataset.motion = (a.motion === 'system' ? system(LESS_MOTION) : a.motion === 'reduce') ? 'reduce' : 'full'
   // High contrast: no gradient behind the text, and textures and grain at less than half their strength
   const textureScale = high ? 0.4 : 1
+  root.dataset.style = a.style
   root.dataset.pageFont = a.pageFont
   root.dataset.tint = a.tint
   root.dataset.gradient = String(a.gradient && !high)
@@ -133,14 +137,14 @@ export function applyAppearance(a: Appearance) {
   root.style.setProperty('--text-h', String(tint.hue))
   root.style.setProperty('--text-c', String(tint.chroma))
   const corners = RADIUS_PRESETS.find((p) => p.id === a.corners) ?? RADIUS_PRESETS[1]
-  root.style.setProperty('--radius', `${corners.px / 16}rem`)
+  root.style.setProperty('--radius', `${cornerRadius(corners.px, a.style) / 16}rem`)
   root.style.setProperty('--page-text-size', TEXT_SIZES[a.textSize])
 }
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]
 
 /**
- * A random look for "Randomize": colors, fonts, texture and interface shape. Text size, generated covers,
+ * A random look for "Randomize": style, colors, fonts, texture and interface shape. Text size, generated covers,
  * strengths, contrast, motion and the light/dark mode stay as they are, since those are about reading comfort,
  * not style.
  */
@@ -149,6 +153,7 @@ export function randomAppearance(current: Appearance): Appearance {
     const tint = pick(TINTS).id
     const next: Appearance = {
       ...current,
+      style: pick(STYLES).id,
       tint,
       gradient: Math.random() < 0.5,
       // Neutral text stays the most common, tinted text is the accent
