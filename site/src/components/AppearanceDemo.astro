@@ -1,8 +1,8 @@
 ---
 // "Make it yours", live: a small mock-up of Lodoc that takes the same looks as the app (the app's own tints,
 // textures and corners, src/lib/appearance-options.ts, and its colour rules for [data-look] in tokens.css).
-// Four ready-made looks, picked with their swatches: both styles (Friendly and Quiet), three light ones and a dark one
-// in high contrast. Only the mock-up changes; the page around it keeps its look, and nothing is carried over to the app.
+// Four ready-made looks, picked with their swatches: the three styles (Friendly, Tactile and Quiet) and a dark one in
+// high contrast. Only the mock-up changes; the page around it keeps its look, and nothing is carried over to the app.
 import { RADIUS_PRESETS, TINTS } from '../../../src/lib/appearance-options'
 import Buddy from './Buddy.astro'
 import Icon from './Icon.astro'
@@ -11,8 +11,9 @@ import { __iconData as chevron } from 'lucide-react/dist/esm/icons/chevron-down.
 const LOOKS = [
   // The app's default: a little colour (periwinkle and pastels), rounder shapes
   { id: 'friendly', name: 'Friendly', style: 'friendly', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'floating', contrast: 'standard', swatch: 'linear-gradient(135deg, oklch(0.86 0.07 235), oklch(0.84 0.09 300) 55%, oklch(0.9 0.1 95))' },
+  // One surface, raised and pressed in
+  { id: 'tactile', name: 'Tactile', style: 'tactile', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'floating', contrast: 'standard', swatch: 'radial-gradient(circle at 32% 30%, oklch(0.995 0 0), oklch(0.9 0.012 255) 70%)' },
   { id: 'clean', name: 'Quiet', style: 'quiet', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'sharp', sidebar: 'connected', contrast: 'standard', swatch: 'oklch(1 0 0)' },
-  { id: 'rose', name: 'Rose', style: 'friendly', mode: 'light', tint: 'rose', texture: 'laid', pageFont: 'serif', corners: 'round', sidebar: 'floating', contrast: 'standard', swatch: 'oklch(0.87 0.06 10)' },
   // Half black, half white: the usual sign for contrast
   { id: 'high-contrast', name: 'High contrast', style: 'quiet', mode: 'dark', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'connected', contrast: 'high', swatch: 'linear-gradient(90deg, oklch(0.145 0 0) 50%, oklch(1 0 0) 50%)' },
 ] as const
@@ -22,7 +23,7 @@ const tint = (l: Look) => TINTS.find((t) => t.id === l.tint)!
 /** What a look is made of, in words: read out with its swatch (the mock-up shows it) */
 const describe = (l: Look) =>
   [
-    `${l.style === 'friendly' ? 'Friendly' : 'Quiet'} style`,
+    `${l.style[0].toUpperCase()}${l.style.slice(1)} style`,
     l.mode === 'dark' ? 'dark' : 'light',
     l.tint === 'neutral' ? null : `${tint(l).name.toLowerCase()} tint`,
     l.sidebar === 'floating' ? 'floating sidebar' : 'attached sidebar',
@@ -57,7 +58,7 @@ const looks = LOOKS.map((l) => ({ ...l, description: describe(l) }))
       <div aria-hidden="true" data-demo-sidebar class="demo-sidebar relative z-[2] flex w-[34%] max-w-44 shrink-0 flex-col gap-1 border-r bg-sidebar p-2.5 text-[11px] text-sidebar-foreground">
         <span class="mb-1 flex items-center gap-1 px-1 font-semibold">Lodoc <Icon icon={chevron} class="size-3 text-muted-foreground" /></span>
         <span class="demo-new mb-1 items-center justify-center rounded-full bg-primary px-2 py-1 font-medium text-primary-foreground">+ New note</span>
-        <span class="mb-1 rounded-md border px-2 py-1 text-muted-foreground">Search…</span>
+        <span class="demo-search mb-1 rounded-md border px-2 py-1 text-muted-foreground">Search…</span>
         <span class="truncate rounded-md px-2 py-1">Overview</span>
         <span class="truncate rounded-md px-2 py-1">Activity</span>
         <span class="mt-2 px-2 text-[10px] text-muted-foreground">Folders</span>

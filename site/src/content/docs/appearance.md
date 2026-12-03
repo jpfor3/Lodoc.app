@@ -1,6 +1,6 @@
 ---
 title: Make it yours
-description: Friendly or quiet, light and dark, a colour tint, fonts, textures, the sidebar, high contrast and reduced motion.
+description: Friendly, Tactile or Quiet, light and dark, a colour tint, fonts, textures, the sidebar, high contrast and reduced motion.
 order: 7
 ---
 
@@ -17,7 +17,10 @@ Looking for one setting? Press `Ctrl` + `K` and type its name, like *serif*, *da
 
 **Theme**
 
-- **Style**: *Friendly* or *Quiet*. Friendly brings a little colour: a soft periwinkle (or your tint's colour) for the main buttons and the open note, pastel icons in the sidebar, rounder corners and pill-shaped buttons, a rounder font, and small shapes with faces in empty places and on the Overview. Quiet keeps to greys, with colour only where you add it, like covers and tags.
+- **Style**: Lodoc's character, apart from its colour. Your tint colours each one.
+  - *Friendly*: a little colour, a soft brand colour (or your tint's) for the main buttons and the open note, pastel icons in the sidebar, pill-shaped buttons, a rounder font, and small shapes with faces in empty places and on the Overview.
+  - *Tactile*: everything on one surface, with soft light and shadow instead of lines. Cards, panels and buttons are raised; what you chose or are pressing, and the fields you type in, sit pressed in. It leaves out the Gradient, which would muddy the shadows.
+  - *Quiet*: greys only, with colour only where you add it, like covers and tags.
 - **Light, dark or system**.
 - **Tint**: Sand, Rose, Sky, Sage or Lavender, soft in light mode and in tinted darks in dark mode. *Neutral* keeps it grey.
 - **Gradient**: a gentle wash of colour behind the page, pastel in the Friendly style (not shown while high contrast is on).
@@ -51,7 +54,7 @@ The [components page](../../components/) has the same options under **Appearance
 
 **Accessibility** in Settings has these two. Both follow your system at first, and you can turn them on or off for Lodoc. You can also switch them from the command palette.
 
-- **Contrast**: high contrast makes text darker (or brighter, in dark mode), lines clearer and focus outlines bolder. Textures get softer and the gradient goes, so nothing competes with the text.
+- **Contrast**: high contrast makes text darker (or brighter, in dark mode), lines clearer and focus outlines bolder. In the Tactile style it brings back clear lines in place of the soft shadows. Textures get softer and the gradient goes, so nothing competes with the text.
 - **Motion**: reduced motion turns off animations, like boards gliding when you zoom or tidy up, and the small joys. Things simply change at once. *Full* keeps them, even if your system asks for less.
 
 Your look is saved in this browser and included in backups. Randomize leaves text size, contrast and motion as they are, and **Reset all** leaves contrast and motion. Merging a backup keeps your own look, and only *Replace* takes over the one in the file.

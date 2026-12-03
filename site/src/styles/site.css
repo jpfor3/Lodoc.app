@@ -233,6 +233,14 @@ body {
   --wash-1: var(--c-lilac-soft);
   --wash-2: var(--c-rose-soft);
 }
+/* Dark: lilac, rose and sky instead of peach, which turns brown in the dark */
+:root.dark[data-style='friendly'] .stage-warm {
+  background:
+    radial-gradient(55% 70% at 0% 0%, var(--c-lilac-soft), transparent 70%),
+    radial-gradient(50% 60% at 50% 0%, var(--c-rose-soft), transparent 70%),
+    radial-gradient(55% 70% at 100% 10%, var(--c-sky-soft), transparent 70%),
+    color-mix(in oklch, var(--c-lilac-soft) 30%, var(--background));
+}
 /* The closing block in the brand colour, its button the other way round */
 :root[data-style='friendly'] .cta {
   background: var(--brand);
@@ -399,6 +407,40 @@ body {
   background: var(--brand);
   border-color: var(--brand);
 }
+/* The Tactile style in the mock-up, as the app draws it (index.css): one surface, the window and its floating
+   sidebar raised, the open note and the search pressed in, a raised pill for the main action */
+[data-look].demo-window[data-style='tactile']:not([data-contrast='high']) {
+  border-color: transparent;
+  box-shadow: var(--raise);
+}
+[data-look][data-style='tactile']:not([data-contrast='high']) {
+  .demo-sidebar {
+    border-color: transparent;
+    box-shadow: var(--raise-sm);
+  }
+  &:not([data-sidebar='floating']) .demo-sidebar {
+    box-shadow: none;
+  }
+  .demo-current {
+    background: var(--background);
+    box-shadow: var(--press);
+  }
+  .demo-search {
+    border-color: transparent;
+    box-shadow: var(--press);
+  }
+  .demo-new {
+    display: inline-flex;
+    box-shadow: var(--raise-sm);
+  }
+}
+[data-look][data-style='tactile'] .demo-check {
+  border-radius: 5px;
+}
+[data-look][data-style='tactile'] .demo-check.is-done {
+  background: var(--brand);
+  border-color: var(--brand);
+}
 /* Tint swatches show the colour of the mode the mock-up is in */
 .demo-swatch-dark {
   background: var(--swatch-dark) !important;
@@ -407,5 +449,42 @@ body {
   .demo-window,
   .demo-sidebar {
     transition: none;
+  }
+}
+
+/* The Tactile style on the website (chosen in the app; tokens.css has its surface and shadows): the screenshots'
+   stages pressed into the page, cards and the menu raised, fields pressed in and buttons as raised pills. No
+   buddies or shapes: those are Friendly's. Not with high contrast. */
+:root[data-style='tactile']:not([data-contrast='high']) {
+  .stage {
+    border-color: transparent;
+    background: var(--background);
+    box-shadow: var(--press);
+  }
+  .border.bg-card,
+  .border.bg-popover {
+    border-color: transparent;
+    box-shadow: var(--raise);
+  }
+  .shot img {
+    border-color: transparent;
+    box-shadow: var(--raise);
+  }
+  .hero-field {
+    border-color: color-mix(in oklch, var(--control-border) 70%, var(--background));
+    background: var(--background);
+    box-shadow: var(--press);
+  }
+  .site-button {
+    border-radius: 9999px;
+    box-shadow: var(--raise-sm);
+  }
+  .site-button:active {
+    box-shadow: var(--press);
+  }
+  .cta {
+    border-radius: 2rem;
+    padding: 3.5rem 1.5rem;
+    box-shadow: var(--raise);
   }
 }

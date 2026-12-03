@@ -19,7 +19,6 @@ import { __iconData as shield } from 'lucide-react/dist/esm/icons/shield-check.m
 import { __iconData as userX } from 'lucide-react/dist/esm/icons/user-x.mjs'
 import { __iconData as wifiOff } from 'lucide-react/dist/esm/icons/wifi-off.mjs'
 import { __iconData as board } from 'lucide-react/dist/esm/icons/layout-dashboard.mjs'
-import { __iconData as laptop } from 'lucide-react/dist/esm/icons/laptop.mjs'
 import { __iconData as note } from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { __iconData as palette } from 'lucide-react/dist/esm/icons/palette.mjs'
 import { __iconData as pen } from 'lucide-react/dist/esm/icons/pen-line.mjs'
@@ -92,7 +91,7 @@ const features = [
     words: ['Make it', 'yours'],
     icon: palette,
     color: 'lilac',
-    text: 'Friendly or quiet, a colour tint, a paper texture, a serif or sans font and more. Try a few looks right here.',
+    text: 'Three styles (Friendly, Tactile and Quiet), a colour tint, paper textures, a serif or sans font and more. Try a few looks right here.',
     docs: 'docs/appearance/',
     more: 'More about appearance',
     // A live demo instead of a screenshot
@@ -133,9 +132,7 @@ const more = [
       <Buddy shape="peak" color="yellow" face="wink" outline class="absolute top-44 left-10 size-20 -rotate-12" />
       <Buddy shape="arch" color="green" face="glad" outline class="absolute top-48 right-0 size-20 rotate-6" />
       <Doodle kind="cursor" class="absolute top-32 right-32 size-10 text-foreground" />
-      <Doodle kind="sparkle" class="absolute top-28 left-40 size-6 text-foreground" />
       <Doodle kind="page" class="absolute top-[17rem] left-40 size-12 -rotate-6 text-foreground" />
-      <Doodle kind="loop" class="absolute top-6 right-36 size-12 text-foreground" />
     </div>
     {/* …and a little row of them above it on smaller screens */}
     <div aria-hidden="true" class="mb-6 hidden items-end justify-center gap-1.5 friendly:flex lg:friendly:hidden">
@@ -145,7 +142,7 @@ const more = [
       <Buddy shape="arch" color="green" face="glad" outline class="size-10" />
     </div>
     <h1 id="hero" class="relative mx-auto max-w-2xl font-page text-4xl leading-[1.1] font-bold tracking-tight text-balance sm:text-6xl">
-      Notes <span aria-hidden="true" class:list={[inlineChip, inHeading, 'size-[0.85em] -translate-y-[0.06em]']}><Buddy shape="pebble" color="butter" face="glad" class="size-full" /></span> that stay on your <span aria-hidden="true" class:list={[inlineChip, inHeading, chip.sky, 'size-[0.85em] -translate-y-[0.06em]']}><Icon icon={laptop} class="size-[0.55em]" /></span> device.
+      Notes that stay on your device.
     </h1>
     <p class="relative mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
       A free app for notes <span aria-hidden="true" class:list={[inlineChip, inText, chip.peach, 'size-7']}><Icon icon={note} class="size-4" /></span> and boards<span aria-hidden="true" class:list={[inlineChip, chip.lilac, 'mr-[0.1em] ml-[0.4em] size-7']}><Icon icon={board} class="size-4" /></span>. It runs in your browser, needs no account, and keeps everything on your device.
@@ -155,7 +152,7 @@ const more = [
     <form
       action={base}
       method="get"
-      class="page-unscaled relative mx-auto mt-8 flex w-full max-w-md items-center gap-1.5 rounded-xl border border-control-border bg-card p-1.5 text-left shadow-sm focus-within:ring-2 focus-within:ring-ring/60 friendly:rounded-full friendly:pl-2"
+      class="hero-field page-unscaled relative mx-auto mt-8 flex w-full max-w-md items-center gap-1.5 rounded-xl border border-control-border bg-card p-1.5 text-left shadow-sm focus-within:ring-2 focus-within:ring-ring/60 friendly:rounded-full friendly:pl-2 tactile:rounded-full tactile:pl-2"
     >
       <label for="start-note" class="sr-only">The title of a new note</label>
       <input
@@ -170,7 +167,7 @@ const more = [
       />
       <button
         type="submit"
-        class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60 friendly:rounded-full friendly:px-5"
+        class="site-button inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60 friendly:rounded-full friendly:px-5 tactile:rounded-full tactile:px-5"
       >
         Write <Icon icon={arrow} class="size-4" />
       </button>
@@ -278,7 +275,7 @@ const more = [
     </div>
     <h2 id="start" class="font-page text-3xl font-bold tracking-tight">Ready to start?</h2>
     <p class="mt-3 text-muted-foreground cta-text">Open Lodoc and write your first note. It is free, and there is nothing to install.</p>
-    <a href={base} class="cta-button page-unscaled mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60 friendly:h-12 friendly:rounded-full friendly:px-6">
+    <a href={base} class="cta-button site-button page-unscaled mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60 friendly:h-12 friendly:rounded-full friendly:px-6">
       Open Lodoc <Icon icon={arrow} class="size-4" />
     </a>
   </section>
