@@ -1,4 +1,4 @@
-import { FileText, Search, SquareDashed, Type } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Tip } from '@/components/Tip'
 import { Button } from '@/components/ui/button'
@@ -6,6 +6,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from '@/lib/utils'
 import { noteText, noteTitle } from '@/db/notes'
 import type { Note } from '@/db/schema'
+import { ITEM_ICONS } from './item-icons'
 import { frameTitle, type BoardFlowNode } from './flow'
 
 const MAX_RESULTS = 8
@@ -14,13 +15,13 @@ interface Result {
   id: string
   title: string
   detail: string
-  type: 'note' | 'text' | 'frame'
+  type: keyof typeof ITEM_ICONS
   haystack: string
 }
 
 /**
  * "Find on board": a search button beside the card controls that opens a field below it. Type to filter the
- * notes, texts and frames on this board by title or content; picking one selects it and zooms to it (also when
+ * notes, texts, sticky notes, image captions and frames on this board by title or content; picking one selects it and zooms to it (also when
  * it is far off screen). Escape, a click elsewhere or a pick closes it again.
  */
 export function NodeSearch({
@@ -58,6 +59,14 @@ export function NodeSearch({
         if (d.type === 'text') {
           const line = d.text.trim().split('\n')[0]
           return [{ id: n.id, type: 'text', title: line, detail: 'Text', haystack: d.text.toLowerCase() }]
+        }
+        if (d.type === 'sticky' && d.text.trim()) {
+          const line = d.text.trim().split('\n')[0]
+          return [{ id: n.id, type: 'sticky', title: line, detail: 'Sticky note', haystack: d.text.toLowerCase() }]
+        }
+        // A caption describes the image, so it is found by it
+        if (d.type === 'image' && d.alt?.trim()) {
+          return [{ id: n.id, type: 'image', title: d.alt.trim(), detail: 'Image', haystack: d.alt.toLowerCase() }]
         }
         if (d.type === 'frame' && d.title.trim()) {
           return [{ id: n.id, type: 'frame', title: frameTitle(d.title), detail: 'Frame', haystack: d.title.toLowerCase() }]
@@ -123,19 +132,16 @@ export function NodeSearch({
           <CommandList className={cn('max-h-72 border-t', !showList && 'hidden')}>
             <CommandEmpty>Nothing on this board matches.</CommandEmpty>
             <CommandGroup>
-              {matches.map((item) => (
-                <CommandItem key={item.id} value={item.id} onSelect={() => pick(item.id)} className="min-h-9">
-                  {item.type === 'note' ? (
-                    <FileText className="text-muted-foreground" />
-                  ) : item.type === 'frame' ? (
-                    <SquareDashed className="text-muted-foreground" />
-                  ) : (
-                    <Type className="text-muted-foreground" />
-                  )}
-                  <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                  <span className="text-xs text-muted-foreground">{item.detail}</span>
-                </CommandItem>
-              ))}
+              {matches.map((item) => {
+                const Icon = ITEM_ICONS[item.type]
+                return (
+                  <CommandItem key={item.id} value={item.id} onSelect={() => pick(item.id)} className="min-h-9">
+                    <Icon className="text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                    <span className="text-xs text-muted-foreground">{item.detail}</span>
+                  </CommandItem>
+                )
+              })}
             </CommandGroup>
           </CommandList>
         </Command>

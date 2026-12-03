@@ -2,14 +2,31 @@ import { useState } from 'react'
 import { useAssetUrl } from '@/hooks/useAssetUrl'
 import type { ResolvedCover } from '@/lib/cover'
 import { gradientById, gradientStyle } from '@/lib/gradients'
+import { ILLUSTRATION_VIEWBOX, illustrationMarkup } from '@/lib/illustrations'
 import { cn } from '@/lib/utils'
 
-/** A note's cover (image or gradient), cropped to fill its box. Decorative, so it has no alt text. */
+/** A note's cover (image, gradient or illustration), cropped to fill its box. Decorative, so it has no alt text. */
 export function NoteCover({ cover, className }: { cover: ResolvedCover; className?: string }) {
-  return cover.kind === 'image' ? (
-    <ImageCover assetId={cover.assetId} className={className} />
-  ) : (
-    <GradientCover id={cover.id} className={className} />
+  if (cover.kind === 'image') return <ImageCover assetId={cover.assetId} className={className} />
+  if (cover.kind === 'illustration') return <IllustrationCover id={cover.id} className={className} />
+  return <GradientCover id={cover.id} className={className} />
+}
+
+/**
+ * An illustrated scene (lib/illustrations.ts), cropped to fill its box with the buddies in the middle. `grain`: the
+ * covers' fine grain on top (illustrations.css); off for the small swatches in the cover menu.
+ */
+export function IllustrationCover({ id, grain = true, className }: { id: string; grain?: boolean; className?: string }) {
+  return (
+    <div aria-hidden data-testid="cover-illustration" className={cn('relative overflow-hidden', grain && 'cover-grain', className)}>
+      <svg
+        viewBox={ILLUSTRATION_VIEWBOX}
+        preserveAspectRatio="xMidYMid slice"
+        className="cover-illustration block size-full"
+        // Static markup from lib/illustrations.ts, no user content
+        dangerouslySetInnerHTML={{ __html: illustrationMarkup(id) }}
+      />
+    </div>
   )
 }
 
@@ -25,7 +42,7 @@ function GradientCover({ id, className }: { id: string; className?: string }) {
   return (
     <div
       data-testid="cover-gradient"
-      className={cn('cover-gradient relative overflow-hidden', className)}
+      className={cn('cover-gradient cover-grain relative overflow-hidden', className)}
       style={gradientStyle(gradientById(shown))}
     >
       {previous && (

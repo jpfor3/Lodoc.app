@@ -215,6 +215,13 @@ export async function setNoteGradient(id: string, gradient: string) {
   await pruneAssets([old])
 }
 
+/** Picks an illustration as the cover (replacing an image). */
+export async function setNoteIllustration(id: string, illustration: string) {
+  const old = coverAssetId(await db.notes.get(id))
+  await db.notes.update(id, { cover: { illustration }, updatedAt: Date.now() })
+  await pruneAssets([old])
+}
+
 /** No cover at all (not even a generated gradient). */
 export async function removeNoteCover(id: string) {
   const old = coverAssetId(await db.notes.get(id))

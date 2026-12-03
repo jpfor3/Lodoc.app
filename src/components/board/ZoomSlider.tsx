@@ -2,6 +2,9 @@ import { Panel, useReactFlow, useStore } from '@xyflow/react'
 import { Map as MapIcon, Maximize, Minus, Plus } from 'lucide-react'
 import { Tip } from '@/components/Tip'
 import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useWideScreen } from '@/hooks/useWideScreen'
+import { isTouchScreen } from '@/lib/keyboard'
 import { motionMs } from '@/lib/joy'
 import { FIT_PADDING } from './board-context'
 
@@ -13,18 +16,62 @@ const fromSlider = (value: number) => Math.exp(value)
 
 /**
  * Zoom out / slider / zoom in, the zoom level (click for 100%), "fit all" and the minimap switch, in the bottom-left corner.
- * Touch screens zoom with two fingers, so there the slider makes room for buttons big enough to tap.
+ * Touch screens zoom with two fingers, so there the slider makes room for buttons big enough to tap. On a narrow screen
+ * the bar is just the zoom level, which opens the rest (the tools at the bottom need the room).
  */
 export function ZoomSlider({ minimap, onMinimapChange }: { minimap: boolean; onMinimapChange: (on: boolean) => void }) {
-  const { zoomTo, zoomIn, zoomOut, fitView } = useReactFlow()
   const zoom = useStore((s) => s.transform[2])
   const percent = Math.round(zoom * 100)
+  const wide = useWideScreen()
+
+  if (!wide) {
+    return (
+      // Above the tool bar, which takes the bottom edge of a narrow screen (ToolDock)
+      <Panel position="bottom-left" className="nodrag nopan !mb-[calc(15px+3.75rem)]">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="h-10 min-w-14 bg-background tabular-nums shadow-sm" aria-label={`Zoom ${percent}%`}>
+              {percent}%
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="start"
+            className="flex w-auto items-center gap-0.5 p-0.5"
+            // A finger opened it: no focus on the first button, whose tooltip would show by itself (keys still move in)
+            onOpenAutoFocus={(e) => isTouchScreen() && e.preventDefault()}
+          >
+            <ZoomControls percent={percent} zoom={zoom} minimap={minimap} onMinimapChange={onMinimapChange} />
+          </PopoverContent>
+        </Popover>
+      </Panel>
+    )
+  }
 
   return (
     <Panel
       position="bottom-left"
       className="nodrag nopan flex items-center gap-0.5 rounded-lg border bg-background p-0.5 shadow-sm"
     >
+      <ZoomControls percent={percent} zoom={zoom} minimap={minimap} onMinimapChange={onMinimapChange} />
+    </Panel>
+  )
+}
+
+function ZoomControls({
+  percent,
+  zoom,
+  minimap,
+  onMinimapChange,
+}: {
+  percent: number
+  zoom: number
+  minimap: boolean
+  onMinimapChange: (on: boolean) => void
+}) {
+  const { zoomTo, zoomIn, zoomOut, fitView } = useReactFlow()
+  return (
+    <>
       <Tip label="Zoom out">
         <Button variant="ghost" size="icon-xs" className="size-8 pointer-coarse:size-10" aria-label="Zoom out" onClick={() => void zoomOut({ duration: motionMs(150) })}>
           <Minus />
@@ -80,6 +127,6 @@ export function ZoomSlider({ minimap, onMinimapChange }: { minimap: boolean; onM
           <MapIcon />
         </Button>
       </Tip>
-    </Panel>
+    </>
   )
 }

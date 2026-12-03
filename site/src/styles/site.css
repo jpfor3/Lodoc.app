@@ -1,16 +1,18 @@
 /* Only the site's own files are scanned for classes, not the app's */
 @import "tailwindcss" source("../");
 @import "@fontsource-variable/geist";
-/* For a Serif look (the appearance demo, and the pages when Serif is chosen in the app), with its own italic; the
-   browser only loads them when they are used */
-@import "@fontsource-variable/source-serif-4";
-@import "@fontsource-variable/source-serif-4/wght-italic.css";
+/* The Friendly style's font (tokens.css), with its roundness axis */
+@import "@fontsource-variable/google-sans-flex/rond.css";
 /* The app's colors, fonts and corners, so the site looks like Lodoc */
 @import "../../../src/styles/tokens.css";
+/* Buddies at play, as in the app */
+@import "../../../src/styles/buddies.css";
+/* The page textures, for the appearance demo */
+@import "../../../src/styles/textures.css";
 
 :root {
-  /* The page font as chosen in the app (Base.astro sets data-page-font): titles, and the text of docs and changelog */
-  --page-font: 'Geist Variable', sans-serif;
+  /* The page font: titles, and the text of docs and changelog (Friendly's own sans, tokens.css) */
+  --page-font: var(--ui-font);
   /* Links: blue and underlined, so they stand out from text by more than colour (WCAG 1.4.1); 4.5:1 or more on
      the page and on cards in both modes */
   --link: oklch(0.5 0.2 262);
@@ -23,12 +25,8 @@
 @theme inline {
   --color-link: var(--link);
 }
-:root[data-page-font='serif'] {
-  --page-font: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
-}
 
-/* A floating sidebar in the app makes the site's top bar float (Base.astro), on every screen: data-site-nav, set
-   from the same setting (scripts/show-look.ts) */
+/* The top bar floats, like Friendly's floating sidebar (data-site-nav, lib/site-look.ts) */
 @custom-variant floating (&:is([data-site-nav='floating'] *));
 
 /* Lines in the theme's border color, like in the app (Tailwind would use the text color) */
@@ -77,11 +75,19 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  /* Geist, or Google Sans Flex in the Friendly style (tokens.css) */
+  font-family: var(--ui-font);
   -webkit-font-smoothing: antialiased;
 }
+/* Friendly: headings with fully rounded letter ends, a touch less tight */
+:root[data-style='friendly'] :is(h1, h2, h3, .font-bold) {
+  font-variation-settings: 'ROND' 100;
+}
+:root[data-style='friendly'] .tracking-tight {
+  letter-spacing: -0.015em;
+}
 
-/* Text written in Markdown (docs, changelog entries): in the page font and text size chosen in the app */
+/* Text written in Markdown (docs, changelog entries), in the page font */
 .prose-lodoc {
   font-family: var(--page-font);
   font-size: var(--page-text-size, 1rem);
@@ -159,118 +165,257 @@ body {
   border-radius: calc(var(--radius) * 1.2);
   box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 6%, transparent), 0 8px 24px -12px color-mix(in oklch, var(--foreground) 18%, transparent);
 }
+/* The About page's screenshots, each on a quiet surface of its own, in the muted color of your tint (grey without
+   one), fading toward the page. The picture sits on the surface's lower edge, cut off like a window seen through a
+   frame (the hero's only on wider screens: on a phone it shows whole). */
+.stage {
+  background: linear-gradient(to bottom, var(--muted), color-mix(in oklch, var(--muted) 35%, var(--background)));
+  border: 1px solid var(--border);
+  overflow: hidden;
+  /* Round, but not so round that the corners cut into the picture */
+  border-radius: min(var(--radius-2xl), 1.5rem);
+}
+.stage .shot {
+  margin: 0 auto;
+}
+.stage-cut img {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 0;
+  object-fit: cover;
+  object-position: top;
+}
+@media (min-width: 48rem) {
+  .hero-shot img {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 0;
+    aspect-ratio: 1280 / 720;
+    object-fit: cover;
+    object-position: top;
+  }
+}
+/* Friendly: each stage one soft pastel instead of grey (the hero's peach, each feature its own colour), fading only a
+   little toward the page, no border */
+:root[data-style='friendly'] .stage {
+  --wash: var(--c-sky-soft);
+  border-color: transparent;
+  background: linear-gradient(to bottom, var(--wash), color-mix(in oklch, var(--wash) 70%, var(--background)));
+}
+:root[data-style='friendly'] .stage-warm {
+  --wash: var(--c-peach-soft);
+}
+:root[data-style='friendly'] .stage-butter {
+  --wash: var(--c-butter-soft);
+}
+:root[data-style='friendly'] .stage-mint {
+  --wash: var(--c-mint-soft);
+}
+:root[data-style='friendly'] .stage-lilac {
+  --wash: var(--c-lilac-soft);
+}
+/* Dark: lilac instead of peach, which turns brown in the dark */
+:root.dark[data-style='friendly'] .stage-warm {
+  --wash: var(--c-lilac-soft);
+}
+/* The closing block in the brand colour, its button the other way round */
+:root[data-style='friendly'] .cta {
+  background: var(--brand);
+  color: var(--primary-foreground);
+}
+:root[data-style='friendly'] .cta .cta-text {
+  color: color-mix(in oklch, var(--primary-foreground) 85%, var(--brand));
+}
+:root[data-style='friendly'] .cta .cta-button {
+  background: var(--primary-foreground);
+  color: var(--brand);
+}
+:root[data-style='friendly'] .cta .cta-button:hover {
+  background: color-mix(in oklch, var(--primary-foreground) 88%, var(--brand));
+}
+/* Dark: a light block would glare; the brand's deep container instead, with the light brand button on it */
+:root.dark[data-style='friendly'] .cta {
+  background: var(--brand-container);
+  color: var(--on-brand-container);
+}
+:root.dark[data-style='friendly'] .cta .cta-text {
+  color: color-mix(in oklch, var(--on-brand-container) 85%, var(--brand-container));
+}
+:root.dark[data-style='friendly'] .cta .cta-button {
+  background: var(--brand);
+  color: var(--primary-foreground);
+}
+:root.dark[data-style='friendly'] .cta .cta-button:hover {
+  background: color-mix(in oklch, var(--brand) 88%, white);
+}
+
 /* Beside a feature's text: the page area without the sidebar, so the details are big enough to see */
 .shot-main img {
   aspect-ratio: 1024 / 800;
-  object-fit: cover;
   object-position: right top;
 }
+/* The phone's upper part: the screen's lower half is mostly empty */
 .shot-phone img {
-  max-width: 18rem;
+  max-width: 16rem;
   margin-inline: auto;
+  aspect-ratio: 390 / 600;
 }
 
-/* The appearance demo on the About page (components/AppearanceDemo.astro). Its colours come from the app's
-   rules for [data-look] (tokens.css); the textures and the floating sidebar are drawn like the app draws them
-   (index.css), here limited to the mock-up. */
-[data-look] {
-  --texture-blend: multiply;
+/* The appearance demo on the About page (components/AppearanceDemo.astro): one note on a surface, both in the chosen
+   style. Their colours and fonts come from the app's rules for [data-look] (tokens.css). The app draws these parts in
+   index.css and styles/elements.css, for the whole page only (:root[data-style]); their rules are mirrored here for
+   the demo's own [data-look]. Keep the two in step. */
+.demo-view {
+  /* The style's own sans for the note's text, worked out here (the page's --page-font is the website's) */
+  --page-font: var(--ui-font);
 }
-[data-look].dark {
-  --texture-blend: soft-light;
+.demo-view,
+.demo-view :is(.demo-card, .demo-button, .demo-check) {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, border-radius 0.25s ease, box-shadow 0.25s ease;
 }
-/* The same textures for the pages (with the look chosen in the app), at the app's tile sizes */
-:root {
-  --texture-blend: multiply;
+.demo-title {
+  letter-spacing: -0.025em;
 }
-:root.dark {
-  --texture-blend: soft-light;
-}
-:root[data-texture='paper'],
-[data-look][data-texture='paper'] {
-  --texture: var(--texture-paper-image, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"));
-  --texture-size: var(--paper-size, 320px);
-  --texture-opacity: 0.18;
-}
-[data-look][data-texture='laid'],
-:root[data-texture='laid'] {
-  --texture: var(--texture-laid-image, repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.35) 0 1px, transparent 1px 5px));
-  --texture-size: var(--paper-size, 100% 5px);
-  --texture-opacity: 0.18;
-}
-[data-look].dark:is([data-texture='paper'], [data-texture='laid']),
-:root.dark:is([data-texture='paper'], [data-texture='laid']) {
-  --texture-opacity: 0.22;
-}
-:root[data-texture='dots'],
-[data-look][data-texture='dots'] {
-  --texture: radial-gradient(circle, var(--foreground) 0.9px, transparent 1.4px);
-  --texture-size: 20px 20px;
-  --texture-opacity: 0.14;
-  --texture-blend: normal;
-}
-[data-look][data-texture='dots'] {
+/* The texture under the note at about the app's own scale (the settings' small samples are finer) */
+.demo-view [data-texture-sample='dots'] {
   --texture-size: 16px 16px;
 }
-/* The page's texture lies on its background, under everything on it: cards, screenshots and the header keep their
-   fill and stay plain (the app does the same, index.css) */
-body {
-  position: relative;
-  isolation: isolate;
+.demo-view [data-texture-sample='shapes'] {
+  --texture-size: 280px;
 }
-:root[data-texture]:not([data-texture='none']) body::after {
+
+/* Quiet, the base: a card as on the Overview (folder/cards.tsx: rounded-lg, border, shadow-xs), a checklist as in a
+   note (index.css: a drawn box, filled in the text colour once done), a plain button */
+.demo-card {
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+.demo-check {
+  display: grid;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--muted-foreground);
+  border-radius: 4px;
+}
+.demo-check.is-done {
+  border-color: transparent;
+  background-color: color-mix(in oklch, var(--foreground) 75%, transparent);
+}
+.demo-check.is-done::before {
   content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--texture);
-  background-size: var(--texture-size);
-  opacity: calc(var(--texture-opacity) * var(--texture-strength, 1));
-  mix-blend-mode: var(--texture-blend);
+  width: 10px;
+  height: 10px;
+  background-color: var(--background);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-:root.dark:is([data-texture='paper'], [data-texture='laid']) body::after {
-  filter: invert(1);
-  mix-blend-mode: screen;
+.demo-done {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
 }
-/* The texture lies on the window's background, under its content (like the app); the sidebar stays plain */
-.demo-window {
-  isolation: isolate;
-  transition: background-color 0.2s ease, color 0.2s ease;
+.demo-buddy {
+  display: none;
 }
-[data-look]:not([data-texture='none']) .demo-window::after,
-[data-look].demo-window:not([data-texture='none'])::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image: var(--texture);
-  background-size: var(--texture-size);
-  opacity: var(--texture-opacity);
-  mix-blend-mode: var(--texture-blend);
-}
-[data-look].dark.demo-window:is([data-texture='paper'], [data-texture='laid'])::after {
-  filter: invert(1);
-  mix-blend-mode: screen;
-}
-.demo-sidebar {
-  transition: margin 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease;
-}
-[data-look][data-sidebar='floating'] .demo-sidebar {
-  margin: 0.5rem 0 0.5rem 0.5rem;
-  border: 1px solid var(--sidebar-border);
-  border-radius: calc(var(--radius) * 1.2);
-  box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 8%, transparent);
-}
-/* Tint swatches show the colour of the mode the mock-up is in */
-.demo-swatch-dark {
-  background: var(--swatch-dark) !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .demo-window,
-  .demo-sidebar {
-    transition: none;
+
+/* Friendly (index.css, elements.css): round headings, a round card on a soft shadow in the brand's hue, a pill for the
+   button, a done box in the brand colour, the buddy */
+[data-look][data-style='friendly'] {
+  .demo-title {
+    font-variation-settings: 'ROND' 100;
+    letter-spacing: -0.015em;
   }
+  .demo-card {
+    border-radius: calc(var(--radius) * 1.4);
+    box-shadow: 0 1px 2px oklch(0.3 0.02 var(--brand-h) / 0.06), 0 12px 28px -16px oklch(0.3 0.04 var(--brand-h) / 0.28);
+  }
+  &.dark .demo-card {
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 28px -16px oklch(0 0 0 / 0.7);
+  }
+  .demo-button {
+    border-radius: 9999px;
+  }
+  .demo-check {
+    border-radius: 5px;
+  }
+  .demo-check.is-done {
+    background-color: var(--brand);
+  }
+  .demo-check.is-done::before {
+    background-color: var(--primary-foreground);
+  }
+  .demo-buddy {
+    display: block;
+  }
+}
+
+/* Tactile (index.css, elements.css), not with high contrast: the card a slab, the button a key in the signal colour,
+   the open box a small well, the done one in the signal colour */
+[data-look][data-style='tactile'] {
+  .demo-check.is-done {
+    background-color: var(--brand);
+  }
+  .demo-check.is-done::before {
+    background-color: var(--primary-foreground);
+  }
+}
+[data-look][data-style='tactile']:not([data-contrast='high']) {
+  .demo-card {
+    border-color: transparent;
+    box-shadow: var(--raise);
+  }
+  .demo-button {
+    background: var(--key-face-primary);
+    box-shadow: var(--raise-sm);
+  }
+  .demo-check:not(.is-done) {
+    background-color: var(--muted);
+    box-shadow: inset 0 1px 2px var(--tactile-well);
+  }
+}
+
+/* The style switch's fill glides to the chosen style, like the segmented controls in the app */
+.style-switch-fill {
+  transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+:root[data-motion='reduce'] :is(.demo-view, .demo-view *, .style-switch-fill) {
+  transition: none;
+}
+
+/* Links with an arrow nudge it forward, and the About page's sections fade in as you reach them; only with motion on
+   (data-motion: the app's Motion setting or the system's; Base.astro). The buddies' own play: buddies.css. */
+:root[data-motion='full'] {
+  .arrow-nudge {
+    transition: transform 0.2s ease;
+  }
+  :is(a, button):is(:hover, :focus-visible) > .arrow-nudge {
+    transform: translateX(2px);
+  }
+}
+/* Set only with motion on and scripts running (about/index.astro), so the sections always show without them */
+.reveal-ready [data-reveal] {
+  transition: opacity 0.5s ease-out, translate 0.5s ease-out;
+}
+.reveal-ready [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  translate: 0 12px;
+}
+
+/* The About page's note card (about/index.astro): a soft edge in the brand colour while you write in it; its text
+   grows with what you write, up to about eight lines */
+.start-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.start-card:focus-within {
+  border-color: color-mix(in oklch, var(--brand) 55%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--brand) 18%, transparent), 0 10px 30px -12px color-mix(in oklch, var(--foreground) 22%, transparent);
+}
+:root[data-motion='reduce'] .start-card {
+  transition: none;
+}
+.start-text {
+  field-sizing: content;
+  min-height: calc(3lh);
+  max-height: calc(8lh);
 }

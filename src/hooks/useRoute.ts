@@ -46,24 +46,48 @@ export function useActivityTab(): ActivityTab | null {
 
 export const activityHash = (tab: ActivityTab = 'all') => (tab === 'all' ? '#/activity' : `#/activity/${tab}`)
 
-/** The sections of the Settings page */
-export type SettingsTab = 'appearance' | 'accessibility' | 'backup'
+/** The sections of the Settings page, in the order of its section list (components/settings/sections.ts) */
+export const SETTINGS_SECTIONS = ['appearance', 'accessibility', 'backup', 'shortcuts', 'about'] as const
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
+/** The section shown at #/settings, or 'index' for the list of sections there on phones */
+export type SettingsTab = SettingsSection | 'index'
 
-/** #/settings (Appearance), #/settings/accessibility, #/settings/backup */
+const SETTINGS_RE = new RegExp(`^#\\/settings(?:\\/(${SETTINGS_SECTIONS.join('|')}))?$`)
+
+/** #/settings (the list on phones, Appearance beside it on wider screens) and #/settings/<section> */
 const settingsTabOfHash = (): SettingsTab | null => {
-  const m = /^#\/settings(?:\/(appearance|accessibility|backup))?$/.exec(window.location.hash)
-  return m ? ((m[1] as SettingsTab | undefined) ?? 'appearance') : null
+  // Pages was a section of its own until it joined Appearance
+  if (window.location.hash === '#/settings/pages') return 'appearance'
+  const m = SETTINGS_RE.exec(window.location.hash)
+  return m ? ((m[1] as SettingsSection | undefined) ?? 'index') : null
 }
 
-/** The Settings tab shown, or null on other pages */
+/** The Settings section shown ('index' for plain #/settings), or null on other pages */
 export function useSettingsTab(): SettingsTab | null {
   return useSyncExternalStore(subscribe, settingsTabOfHash)
 }
 
-export const settingsHash = (tab: SettingsTab = 'appearance') => (tab === 'appearance' ? '#/settings' : `#/settings/${tab}`)
+export const settingsHash = (section?: SettingsSection) => (section ? `#/settings/${section}` : '#/settings')
 
-export function openSettings(tab: SettingsTab = 'appearance') {
-  window.location.hash = settingsHash(tab)
+// The setting to scroll to and mark once its section is shown (from search); read once by the section
+let pendingSetting: string | null = null
+/** Sent when search asks for a setting in the section that is already open */
+export const SHOW_SETTING_EVENT = 'lodoc:show-setting'
+
+/** Opens Settings: its first page, a section, or a section scrolled to one setting (data-setting="<key>") */
+export function openSettings(section?: SettingsSection, setting?: string) {
+  pendingSetting = setting ?? null
+  const hash = settingsHash(section)
+  // Already there: no hashchange, so tell the open page directly
+  if (window.location.hash === hash) window.dispatchEvent(new Event(SHOW_SETTING_EVENT))
+  else window.location.hash = hash
+}
+
+/** The setting that search asked to show, handed out once */
+export function takePendingSetting(): string | null {
+  const key = pendingSetting
+  pendingSetting = null
+  return key
 }
 
 /** The pages you step into and back out of (their "Back to …" link and Escape) */

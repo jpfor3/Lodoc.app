@@ -1,6 +1,6 @@
 // Light, dark or the system's: one setting with the app (next-themes keeps it in localStorage.theme, with these
 // values), so switching here switches the app too. The inline script in Base.astro applies it before the first paint;
-// this keeps it in step afterwards and lets the toggle and the Custom panel change it.
+// this keeps it in step afterwards and lets the toggle change it.
 
 export type Theme = 'light' | 'dark' | 'system'
 const KEY = 'theme'
@@ -21,7 +21,7 @@ function show(theme: Theme) {
   document.documentElement.classList.toggle('dark', dark)
 }
 
-/** Keeps it and tells the other controls on the page (the header toggle, the Custom panel) */
+/** Keeps it and tells the other controls on the page (the header toggle, the appearance demo) */
 export function setTheme(theme: Theme) {
   try {
     localStorage.setItem(KEY, theme)

@@ -8,7 +8,7 @@ import './index.css'
 import App from './App.tsx'
 import { applySavedAppearance } from '@/hooks/useAppearance'
 import { setAssetSource } from '@/hooks/useAssetUrl'
-import { db } from '@/db/db'
+import { databaseBlocked, db } from '@/db/db'
 import { purgeOldTrash } from '@/db/trash'
 import { purgeOldActivity } from '@/db/activity'
 import { discardLeftoverNotes } from '@/db/notes'
@@ -19,6 +19,7 @@ import { followThemeColor } from '@/lib/theme-color'
 import { collectShared, markArrived, takeShared } from '@/lib/collect'
 import { openTodaysJournal, takeJournalFromUrl } from '@/lib/journal'
 import { notify } from '@/lib/notify'
+import { createFromUrl } from '@/lib/new-from-url'
 
 // Images in notes, covers and boards come from the database
 setAssetSource((id) => db.assets.get(id).then((asset) => asset?.blob))
@@ -59,10 +60,15 @@ window.addEventListener('drop', (e) => {
 // Ask the browser not to evict IndexedDB under storage pressure
 void navigator.storage?.persist?.()
 
-const render = () =>
+let rendered = false
+const render = () => {
+  if (rendered) return
+  rendered = true
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      {/* next-themes renders an inline script against a flash of the wrong theme, meant for server rendering: React
+          never runs a script it renders on the client. Marked as data, so React doesn't warn about it either. */}
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange scriptProps={{ type: 'application/json' }}>
         <TooltipProvider delayDuration={400}>
           <ConfirmProvider>
             <App />
@@ -73,6 +79,14 @@ const render = () =>
       </ThemeProvider>
     </StrictMode>,
   )
+}
+// While another tab holds the database (db/db.ts), what start() waits for can't finish yet: the app shows meanwhile,
+// and says so; the note asked for opens once the database does
+const stopWaiting = databaseBlocked.subscribe(() => {
+  if (!databaseBlocked.get()) return
+  stopWaiting()
+  render()
+})
 
 // Opened from another app's share sheet: what was shared (text, a link, images) goes into the collect note
 // first, which then opens
@@ -97,7 +111,13 @@ async function start() {
       .then((id) => (location.hash = `#/note/${encodeURIComponent(id)}`))
       .finally(render)
   } else {
+    // The About page's note card (?note=…&text=…), "Start a board" (?board) and "Take the tour" (?guide)
+    const failed = await createFromUrl().then(
+      () => false,
+      () => true,
+    )
     render()
+    if (failed) notify('Could not create the new note', { level: 'error' })
   }
 }
 void start()

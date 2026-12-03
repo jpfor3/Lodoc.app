@@ -198,6 +198,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
   const recent = [...notes].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, RECENT_COUNT)
   const unfiled = notesByFolder.get(null) ?? []
   const topBoards = boardsByFolder.get(null) ?? []
+  const empty = !folders.length && !boards.length && !notes.length
   const folderName = (id: string | null) => folders.find((f) => f.id === id)?.name
 
   return (
@@ -236,7 +237,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
             aria-label="Search and commands"
             aria-keyshortcuts="Control+K"
             // A fine outline sets it apart from the rows below it
-            className="flex h-9 w-full items-center gap-2 rounded-md border border-sidebar-border pr-1.5 pl-2.5 text-sm text-muted-foreground outline-none hover:border-control-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="sidebar-search flex h-9 w-full items-center gap-2 rounded-md border border-sidebar-border pr-1.5 pl-2.5 text-sm text-muted-foreground outline-none hover:border-control-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <Search aria-hidden className="size-(--icon) shrink-0" />
             <span className="flex-1 text-left">Search…</span>
@@ -246,13 +247,13 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           </button>
           <div className={rowClass(isHome)}>
             <a href="#/" aria-current={isHome ? 'page' : undefined} className={rowLinkClass} style={{ paddingLeft: '0.5rem' }}>
-              <LayoutGrid className="size-(--icon) shrink-0 text-muted-foreground" />
+              <LayoutGrid className="size-(--icon) shrink-0 text-muted-foreground friendly:text-sky" />
               <span className="min-w-0 flex-1 truncate">Overview</span>
             </a>
           </div>
           <div className={rowClass(onActivity)}>
             <a href="#/activity" aria-current={onActivity ? 'page' : undefined} className={rowLinkClass} style={{ paddingLeft: '0.5rem' }}>
-              <History className="size-(--icon) shrink-0 text-muted-foreground" />
+              <History className="size-(--icon) shrink-0 text-muted-foreground friendly:text-mint" />
               <span className="min-w-0 flex-1 truncate">Activity</span>
               {unseenErrors > 0 && !onActivity && (
                 <span className="mr-2 size-2 shrink-0 rounded-full bg-destructive" role="status" aria-label={`${plural(unseenErrors, 'new error')}`} />
@@ -262,7 +263,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           {trashCount > 0 && (
             <div className={rowClass(onTrash)} data-trash-row>
               <a href="#/activity/trash" aria-current={onTrash ? 'page' : undefined} className={rowLinkClass} style={{ paddingLeft: '0.5rem' }}>
-                <Trash2 className="size-(--icon) shrink-0 text-muted-foreground" />
+                <Trash2 className="size-(--icon) shrink-0 text-muted-foreground friendly:text-rose" />
                 <span className="min-w-0 flex-1 truncate">Trash</span>
                 <span className="pr-1.5 text-xs text-muted-foreground tabular-nums" aria-label={plural(trashCount, 'item')}>
                   {trashCount}
@@ -313,7 +314,12 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                   </Tip>
                 }
               >
-                {folders.length ? <FolderTree /> : <EmptyHint>No folders yet</EmptyHint>}
+                {folders.length ? (
+                  <FolderTree />
+                ) : (
+                  // An empty section is just its heading and its +; on the first start one hint for all three
+                  empty && <EmptyHint>Your folders, boards and notes will show up here</EmptyHint>
+                )}
               </Section>
               <Section
                 title="Boards"
@@ -332,11 +338,9 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                   </Tip>
                 }
               >
-                {topBoards.length ? (
-                  topBoards.map((board) => <BoardItem key={board.id} board={board} />)
-                ) : (
-                  !boards.length && <EmptyHint>No boards yet</EmptyHint>
-                )}
+                {topBoards.map((board) => (
+                  <BoardItem key={board.id} board={board} />
+                ))}
               </Section>
               <Section
                 title="Unfiled"
@@ -350,11 +354,9 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                   </Tip>
                 }
               >
-                {unfiled.length ? (
-                  unfiled.map((note) => <NoteItem key={note.id} note={note} />)
-                ) : (
-                  !notes.length && <EmptyHint>No notes yet</EmptyHint>
-                )}
+                {unfiled.map((note) => (
+                  <NoteItem key={note.id} note={note} />
+                ))}
               </Section>
               {tags.length > 0 && (
                 <Section title="Tags" collapsible="tags">
@@ -369,7 +371,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                           style={{ paddingLeft: '0.5rem' }}
                           draggable={false}
                         >
-                          <Hash className="size-(--icon-sm) shrink-0 text-muted-foreground" />
+                          <Hash className="size-(--icon-sm) shrink-0 text-muted-foreground friendly:text-lilac" />
                           <span className="min-w-0 flex-1 truncate">{tag}</span>
                           <span className="pr-1.5 text-xs text-muted-foreground tabular-nums">{count}</span>
                         </a>
@@ -390,7 +392,8 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
             onMoved={(folderId) => folderId && expandPath(folderId)}
           />
         )}
-        <div className="space-y-1 border-t p-2">
+        {/* One line: Settings, and beside it how the backups stand (which opens export and import) */}
+        <div className="sidebar-footer flex items-center gap-1 border-t p-2">
           <SettingsRow />
           <BackupMenu hasNotes={notes.length > 0} />
         </div>
@@ -424,7 +427,7 @@ function Section({
   return (
     <section ref={setNodeRef} className={cn('mt-4 rounded-md', highlighted && 'bg-sidebar-accent/60 ring-2 ring-primary/50')}>
       <div className="flex h-7 items-center justify-between pr-1 pl-2">
-        <h2 className="text-xs font-medium text-muted-foreground">
+        <h2 className="sidebar-section-label text-xs font-medium text-muted-foreground">
           {collapsible ? (
             <button
               type="button"

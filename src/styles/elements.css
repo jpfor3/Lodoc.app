@@ -1,0 +1,344 @@
+/* ── The styles on boards and in notes ────────────────────────────────────────────────────────────────────────────
+   What goes on a board (sticky notes, frames, note cards, photos, arrows, the tool bar), the blocks of a note (images,
+   quotes, code, tables, dividers, checklists, callouts) and the cards on the overview take on the chosen style with a
+   few details of its own:
+   - Quiet (the base, in index.css): flat, fine lines, little shadow.
+   - Friendly: paper. Sticky notes and Polaroids taped down and set slightly askew, round corners, soft shadows, the
+     brand colour in quotes, code and dividers, pills for frame names and arrow labels.
+   - Tactile: the device. Sticky notes and note cards are slabs, frames are wells in the housing with a name printed in
+     small capitals and a light that comes on while the frame is chosen; code and the open checkbox are small wells,
+     quotes and dividers are grooves.
+   The text of a note stays as it is. High contrast keeps the clear lines of the base (Tactile wholly, Friendly its
+   colours). */
+
+/* Quiet values, used by the base rules in index.css */
+:root,
+[data-look] {
+  /* Sticky notes: flat paper (the fine edge in its own colour is the fallback in index.css: --board-ink is only known
+     on the note itself) */
+  --sticky-radius: 3px;
+  /* A Polaroid's paper: warm white, a little dimmer in dark mode, so it doesn't glare */
+  --photo-paper: #fbfaf6;
+  --photo-shadow: 0 1px 2px oklch(0 0 0 / 0.15), 0 8px 20px -8px oklch(0 0 0 / 0.35);
+}
+:root.dark,
+[data-look].dark {
+  --photo-paper: #e9e7e0;
+}
+
+/* Images in a note: rounded like the rest of the page (BlockNote's are 4px) */
+.bn-root.bn-shadcn [data-file-block] .bn-visual-media {
+  border-radius: var(--radius-md);
+}
+
+/* ── Friendly ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+:root[data-style='friendly'] {
+  --soft-shadow: 0 1px 2px oklch(0.3 0.02 var(--brand-h) / 0.06), 0 12px 28px -16px oklch(0.3 0.04 var(--brand-h) / 0.28);
+  --soft-shadow-up: 0 2px 4px oklch(0.3 0.02 var(--brand-h) / 0.07), 0 18px 34px -16px oklch(0.3 0.04 var(--brand-h) / 0.34);
+  /* A strip of tape: see-through paper, a little lighter than what it holds */
+  --tape: oklch(0.99 0.01 95 / 0.6);
+  --tape-edge: oklch(0.4 0.02 95 / 0.1);
+  --sticky-radius: var(--radius-md);
+  --sticky-shadow: 0 1px 2px oklch(0 0 0 / 0.07), 0 12px 24px -14px oklch(0 0 0 / 0.32);
+}
+:root.dark[data-style='friendly'] {
+  --soft-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 28px -16px oklch(0 0 0 / 0.7);
+  --soft-shadow-up: 0 2px 4px oklch(0 0 0 / 0.32), 0 18px 34px -16px oklch(0 0 0 / 0.75);
+  --tape: oklch(0.95 0.01 95 / 0.2);
+  --tape-edge: oklch(1 0 0 / 0.06);
+  --sticky-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 24px -14px oklch(0 0 0 / 0.65);
+}
+:root[data-style='friendly'] {
+  /* Sticky notes and Polaroids: held down by a strip of tape, the sticky note set down slightly askew (straight while
+     chosen, as a Polaroid) */
+  .react-flow :is(.board-sticky, .polaroid) {
+    position: relative;
+  }
+  .react-flow :is(.board-sticky, .polaroid)::before {
+    content: '';
+    position: absolute;
+    top: -0.5rem;
+    left: 50%;
+    width: 38%;
+    max-width: 6rem;
+    height: 1.125rem;
+    transform: translateX(-50%) rotate(calc(var(--tilt, 1deg) * -1.6));
+    background: var(--tape);
+    box-shadow: 0 0 0 0.5px var(--tape-edge), 0 1px 2px var(--tape-edge);
+    pointer-events: none;
+  }
+  .react-flow .board-sticky {
+    transition: transform 160ms ease-out;
+  }
+  .react-flow .board-sticky:not(.board-sticky-selected) {
+    transform: rotate(calc(var(--tilt) * 0.7));
+  }
+
+  /* Note cards and plain images: round, on a soft shadow */
+  .react-flow .board-note {
+    border-radius: var(--radius-xl);
+    box-shadow: var(--soft-shadow);
+  }
+  .react-flow .board-note:not(.border-ring) {
+    border-color: color-mix(in oklch, var(--border) 70%, transparent);
+  }
+  .react-flow .board-image-plain {
+    border-radius: var(--radius-xl);
+    box-shadow: var(--soft-shadow);
+  }
+  .react-flow__node.selected .board-image-plain {
+    box-shadow: var(--soft-shadow), 0 0 0 2px color-mix(in oklch, var(--ring) 60%, transparent);
+  }
+  .react-flow .board-note[data-editing='true'] {
+    box-shadow: var(--soft-shadow), 0 0 0 2px color-mix(in oklch, var(--ring) 40%, transparent);
+  }
+
+  /* Frames: a pastel field without a line (a frame without a colour in the brand's), its name on a pill */
+  .react-flow .board-frame {
+    border-radius: var(--radius-2xl);
+  }
+  .react-flow .board-frame:not(.border-ring) {
+    border-color: transparent;
+  }
+  .react-flow .board-frame:not(.board-frame-colored) {
+    background: color-mix(in oklch, var(--brand-container) 38%, transparent);
+  }
+  .react-flow .board-frame-title {
+    flex: 0 1 auto;
+    margin-right: auto;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    background: var(--card);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.06);
+  }
+  .react-flow__node.frame-drop-target .board-frame {
+    border-color: var(--ring);
+  }
+
+  /* Arrows with round ends, their labels on a pill */
+  .react-flow__edge-path {
+    stroke-linecap: round;
+  }
+  .board-arrow-label {
+    border-radius: 9999px;
+    padding-inline: 0.625rem;
+  }
+
+  /* The tool bar a pill, like Friendly's buttons; the bars above items rounder */
+  .board-dock {
+    border-radius: 9999px;
+    padding-inline: 0.375rem;
+  }
+  .board-toolbar {
+    border-radius: var(--radius-2xl);
+  }
+
+  /* Cards on the overview and in folders: round, on a soft shadow, rising a little under the pointer */
+  .card-shell {
+    border-radius: var(--radius-xl);
+    box-shadow: var(--soft-shadow);
+    transition: background-color 150ms, border-color 150ms, box-shadow 200ms ease-out, transform 200ms ease-out;
+  }
+  .card-shell:hover {
+    box-shadow: var(--soft-shadow-up);
+    transform: translateY(-1px);
+  }
+  /* (the shadow takes the place of the focus ring's, so it comes along) */
+  .card-shell:has(a:focus-visible) {
+    box-shadow: var(--soft-shadow), 0 0 0 2px color-mix(in oklch, var(--ring) 60%, transparent);
+  }
+
+  /* In a note: rounder images, code and callouts */
+  .bn-root.bn-shadcn [data-file-block] .bn-visual-media {
+    border-radius: var(--radius-xl);
+    box-shadow: var(--soft-shadow);
+  }
+  .bn-root.bn-shadcn .bn-block-content[data-content-type='codeBlock'] {
+    border-color: transparent;
+    border-radius: var(--radius-lg);
+  }
+  .bn-root .callout {
+    border-radius: var(--radius-xl);
+  }
+  .bn-root.bn-shadcn .bn-editor [data-content-type='table'] table {
+    border-radius: var(--radius-lg);
+  }
+  .bn-root .bn-editor .bn-inline-content code {
+    border-radius: 0.5em;
+    padding-inline: 0.4em;
+  }
+  .excerpt-code,
+  .excerpt-image {
+    border-radius: 0.375rem;
+  }
+}
+:root[data-style='friendly'][data-motion='reduce'] .card-shell:hover {
+  transform: none;
+}
+/* Friendly's colours in notes, not with high contrast: the brand in quotes, code, table heads and dotted dividers */
+:root[data-style='friendly']:not([data-contrast='high']) {
+  .bn-root.bn-shadcn .bn-block-content[data-content-type='quote'] {
+    --quote-bar: color-mix(in oklch, var(--brand) 45%, transparent);
+  }
+  .excerpt-quote {
+    border-color: color-mix(in oklch, var(--brand) 45%, transparent);
+  }
+  .bn-root.bn-shadcn .bn-block-content[data-content-type='codeBlock'],
+  .excerpt-code {
+    background-color: color-mix(in oklch, var(--brand-container) 55%, var(--background));
+  }
+  .bn-root .bn-editor .bn-inline-content code {
+    background-color: var(--brand-container);
+    color: var(--on-brand-container);
+  }
+  .bn-root.bn-shadcn .bn-editor th {
+    background-color: color-mix(in oklch, var(--brand-container) 60%, transparent);
+  }
+  /* A row of round dots */
+  .bn-root.bn-shadcn [data-content-type='divider'] hr {
+    height: 4px;
+    border: 0;
+    background-image: radial-gradient(circle, color-mix(in oklch, var(--brand) 40%, transparent) 1.5px, transparent 2px);
+    background-size: 12px 4px;
+    background-position: center;
+  }
+}
+
+/* ── Tactile ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+:root[data-style='tactile']:not([data-contrast='high']) {
+  --sticky-radius: var(--radius-md);
+  --sticky-shadow: var(--raise);
+  --photo-shadow: var(--raise);
+
+  /* Sticky notes: coloured slabs, lit from above like the keys */
+  .react-flow .board-sticky {
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--board-fill), white 30%), var(--board-fill));
+  }
+  &.dark .react-flow .board-sticky {
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--board-fill), white 7%), var(--board-fill));
+  }
+
+  /* Note cards: slabs; the chosen one held higher */
+  .react-flow .board-note:not(.border-ring) {
+    border-color: transparent;
+  }
+  .react-flow .board-note {
+    box-shadow: var(--raise);
+  }
+  /* (.react-flow twice: above the slabs' rule in index.css, which comes later) */
+  .react-flow .react-flow__node.selected .board-note {
+    box-shadow: var(--raise-lg);
+  }
+  .react-flow .react-flow__node .board-note[data-editing='true'] {
+    box-shadow: var(--raise-lg), 0 0 0 2px color-mix(in oklch, var(--ring) 40%, transparent);
+  }
+
+  /* Plain images: mounted on a slab with a narrow rim */
+  .react-flow .board-image-plain {
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background: var(--card);
+    box-shadow: var(--raise-sm);
+  }
+  .react-flow .board-image-plain img {
+    border-radius: max(0px, calc(var(--radius-md) - 4px));
+    object-fit: cover;
+  }
+  .react-flow__node.selected .board-image-plain {
+    box-shadow: var(--raise-sm), 0 0 0 2px color-mix(in oklch, var(--ring) 60%, transparent);
+  }
+
+  /* Frames: wells in the housing, their name printed small in capitals; a light by the name, lit while the frame is
+     chosen (the ring around it says so too) */
+  .react-flow .board-frame:not(.border-ring) {
+    border-color: transparent;
+  }
+  .react-flow .board-frame {
+    background: var(--muted);
+    box-shadow: var(--press);
+  }
+  .react-flow .board-frame-colored {
+    background: color-mix(in oklch, var(--board-fill) 60%, var(--muted));
+  }
+  .react-flow__node.frame-drop-target .board-frame {
+    border-color: var(--ring);
+  }
+  .react-flow .board-frame-title {
+    font-size: max(0.6875rem, calc(0.6875rem / max(var(--board-zoom, 1), 0.3)));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .react-flow .board-frame-colored .board-frame-title {
+    color: color-mix(in oklch, var(--board-ink) 45%, var(--foreground));
+  }
+  .react-flow .board-frame-title::before {
+    content: '';
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-right: 0.5em;
+    vertical-align: 0.12em;
+    border-radius: 9999px;
+    background-color: var(--led-off);
+    box-shadow: inset 0 1px 1px var(--tactile-well), 0 1px 0 var(--tactile-hi);
+  }
+  .react-flow__node.selected .board-frame-title::before {
+    background-color: var(--brand);
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--brand) 22%, transparent), 0 0 8px color-mix(in oklch, var(--brand) 60%, transparent);
+  }
+
+  /* The tool bar and the bars above items: slabs held above the board; the chosen tool pressed into it */
+  .board-dock,
+  .board-toolbar {
+    border-color: transparent;
+    background: var(--card);
+    box-shadow: var(--raise-lg);
+  }
+  :is(.board-dock, .board-toolbar) [aria-pressed='true']:is([data-slot='button'], button) {
+    background: var(--muted);
+    color: var(--brand);
+    box-shadow: var(--press);
+  }
+
+  /* In a note: images mounted on a slab, code and inline code in wells, quotes and dividers as grooves, the open
+     checkbox a small well, table heads printed in small capitals on the housing */
+  .bn-root.bn-shadcn [data-file-block] .bn-visual-media {
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--raise-sm);
+  }
+  .bn-root.bn-shadcn .bn-block-content[data-content-type='codeBlock'] {
+    border-color: transparent;
+    background-color: var(--muted);
+  }
+  /* A callout's well on the callout itself, with its round corners (not on the square block around it) */
+  .bn-root .bn-block-content[data-content-type='callout'] {
+    box-shadow: none;
+  }
+  .bn-root .callout {
+    box-shadow: var(--press-soft);
+  }
+  .bn-root .bn-editor .bn-inline-content code,
+  .excerpt-code {
+    background-color: var(--muted);
+    box-shadow: inset 0 1px 1px var(--tactile-well);
+  }
+  .bn-root.bn-shadcn .bn-block-content[data-content-type='quote'] {
+    box-shadow: inset 2px 0 0 color-mix(in oklch, var(--foreground) 22%, transparent), inset 3px 0 0 var(--tactile-hi);
+  }
+  .bn-root.bn-shadcn [data-content-type='divider'] hr {
+    border-top-color: color-mix(in oklch, var(--foreground) 16%, var(--background));
+    box-shadow: 0 1px 0 var(--tactile-hi);
+  }
+  .bn-root .bn-block-content[data-content-type='checkListItem'] > div > input:not(:checked) {
+    background-color: var(--muted);
+    box-shadow: inset 0 1px 2px var(--tactile-well);
+  }
+  .bn-root.bn-shadcn .bn-editor th {
+    background-color: var(--muted);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.04em;
+  }
+}

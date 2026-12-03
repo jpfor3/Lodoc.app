@@ -69,16 +69,16 @@ export function Foundations() {
             <p className="font-serif text-2xl">
               Source Serif: <span className="italic">with its own italic</span>
             </p>
-            <Caption>Notes with the Serif page font, and quotes in every note.</Caption>
+            <Caption>Notes with the Serif page font.</Caption>
           </div>
           <div>
             <p className="font-page text-4xl font-bold tracking-tight">A note's title</p>
             <Caption>In the page font, as chosen under Appearance</Caption>
           </div>
           <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 font-page">
-            {Object.entries(TEXT_SIZES).map(([id, size]) => (
-              <span key={id} style={{ fontSize: size }}>
-                Text {id.toUpperCase()} · {size}
+            {Object.entries(TEXT_SIZES).map(([id, scale]) => (
+              <span key={id} style={{ fontSize: `${scale}rem` }}>
+                Text {id.toUpperCase()} · {Math.round(scale * 100)}%
               </span>
             ))}
           </div>

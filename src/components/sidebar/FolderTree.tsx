@@ -90,7 +90,7 @@ function FolderItem({ folder, depth }: { folder: Folder; depth: number }) {
           </button>
           {renamingId === folder.id ? (
             <div className="flex h-full min-w-0 flex-1 items-center gap-2">
-              <Icon className="size-(--icon-sm) shrink-0 text-muted-foreground" />
+              <Icon className="size-(--icon-sm) shrink-0 text-muted-foreground friendly:text-butter" />
               <RenameInput
                 initial={folder.name}
                 onDone={(name) => {
@@ -107,7 +107,7 @@ function FolderItem({ folder, depth }: { folder: Folder; depth: number }) {
               draggable={false}
               onClick={(e) => selectClick(e, selectKey)}
             >
-              <Icon className="size-(--icon-sm) shrink-0 text-muted-foreground" />
+              <Icon className="size-(--icon-sm) shrink-0 text-muted-foreground friendly:text-butter" />
               <span className="min-w-0 flex-1 truncate">
                 {folder.name}
                 {isSelected && <span className="sr-only">, selected</span>}

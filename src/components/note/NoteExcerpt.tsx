@@ -19,14 +19,13 @@ export function NoteExcerpt({ lines, className }: { lines: ExcerptLine[]; classN
       className={cn('note-excerpt min-h-0 overflow-hidden font-page text-sm leading-relaxed text-muted-foreground', className)}
     >
       {lines.map((line, i) => (
-        <Line key={i} line={line} afterQuote={lines[i - 1]?.kind === 'quote'} />
+        <Line key={i} line={line} />
       ))}
     </div>
   )
 }
 
-/** `afterQuote`: a quote line right after another one goes on without a mark of its own, as on the page */
-function Line({ line, afterQuote }: { line: ExcerptLine; afterQuote: boolean }) {
+function Line({ line }: { line: ExcerptLine }) {
   switch (line.kind) {
     case 'heading':
       return <p className="truncate font-medium text-foreground/80">{line.text}</p>
@@ -34,15 +33,11 @@ function Line({ line, afterQuote }: { line: ExcerptLine; afterQuote: boolean }) 
       return <p className="line-clamp-3">{line.text}</p>
     case 'quote':
       return (
-        <p className="flex gap-1 font-serif italic">
-          <span aria-hidden className={cn('shrink-0 text-[color-mix(in_oklch,var(--joy)_75%,var(--foreground))] not-italic', afterQuote && 'invisible')}>
-            “
-          </span>
-          <span className="min-w-0 truncate">{line.text}</span>
-        </p>
+        // A bar in the indent, as on the page; quote lines in a row join into one bar
+        <p className="excerpt-quote truncate border-l-2 border-foreground/20 pl-2">{line.text}</p>
       )
     case 'code':
-      return <p className="my-0.5 truncate rounded-sm bg-foreground/5 px-1.5 font-mono text-xs leading-relaxed">{line.text}</p>
+      return <p className="excerpt-code my-0.5 truncate rounded-sm bg-foreground/5 px-1.5 font-mono text-xs leading-relaxed">{line.text}</p>
     case 'callout': {
       const Icon = CALLOUT_ICONS[line.tone]
       return (
@@ -79,7 +74,7 @@ function Line({ line, afterQuote }: { line: ExcerptLine; afterQuote: boolean }) 
         </p>
       )
     case 'image':
-      return <img src={line.url} alt="" loading="lazy" draggable={false} className="my-1 h-12 w-auto max-w-full rounded-sm object-cover" />
+      return <img src={line.url} alt="" loading="lazy" draggable={false} className="excerpt-image my-1 h-12 w-auto max-w-full rounded-sm object-cover" />
   }
 }
 

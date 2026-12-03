@@ -1,6 +1,5 @@
 import { noteExcerpt, notePreview } from '@/lib/note-text'
 import type { Note, NoteCardView } from '@/db/schema'
-import { useAppearance } from '@/hooks/useAppearance'
 import { resolveCover } from '@/lib/cover'
 import { cn } from '@/lib/utils'
 import { NoteCardFooter } from './NoteCardMeta'
@@ -16,9 +15,8 @@ import { NoteExcerpt } from './NoteExcerpt'
 // (board), so the cover or the text takes the free space.
 
 export function NoteCardTop({ note, view, fill = false }: { note: Note; view: NoteCardView; fill?: boolean }) {
-  const { autoCover } = useAppearance()
   if (view === 'title') return null
-  const cover = resolveCover(note, autoCover)
+  const cover = resolveCover(note)
   if (!cover) return null
   if (view === 'cover') return <NoteCover cover={cover} className={fill ? 'min-h-0 flex-1' : 'aspect-[16/9] w-full shrink-0'} />
   if (cover.kind === 'gradient' && cover.auto) return <NoteCover cover={cover} className="h-1.5 w-full shrink-0" />
@@ -40,10 +38,9 @@ export function NoteCardBody({
   hideMeta?: boolean
   className?: string
 }) {
-  const { autoCover } = useAppearance()
   if (view === 'title') return null
   if (view === 'cover') {
-    if (resolveCover(note, autoCover)) return null
+    if (resolveCover(note)) return null
     // No cover to show: a short text, so the card isn't bare
     return (
       <p className={cn('line-clamp-2 px-4 pb-3 font-page text-sm text-muted-foreground', fill && 'min-h-0 flex-1 overflow-hidden', className)}>

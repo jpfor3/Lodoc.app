@@ -29,3 +29,6 @@ site/.astro
 
 # Wrangler (Cloudflare) local state
 .wrangler
+
+# Vitest output
+.vitest

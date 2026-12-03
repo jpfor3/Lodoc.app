@@ -56,3 +56,34 @@ db.version(6).stores({
   versions: 'id, noteId, at',
   versionImages: 'hash',
 })
+
+// A newer version of the database can only open once every tab with an older one has closed it. A tab with the old app
+// that is still open (on a phone often one long in the background, frozen, so it can't respond) holds it back, and
+// until then nothing can be read: the app says so instead of showing an empty page (App.tsx), and goes on by itself
+// once that tab lets go.
+let blocked = false
+const blockedListeners = new Set<() => void>()
+function setBlocked(value: boolean) {
+  blocked = value
+  for (const listener of blockedListeners) listener()
+}
+db.on('blocked', () => setBlocked(true))
+db.on('ready', () => setBlocked(false))
+/** Whether opening the database waits for another tab (for useSyncExternalStore) */
+export const databaseBlocked = {
+  get: () => blocked,
+  subscribe(listener: () => void) {
+    blockedListeners.add(listener)
+    return () => void blockedListeners.delete(listener)
+  },
+}
+
+// The other way round: this tab is the old one. It closes the database so the newer tab can open it, and reloads into
+// the new version: at once, or when it is next shown if it is in the background.
+db.on('versionchange', () => {
+  db.close()
+  const reload = () => location.reload()
+  if (document.visibilityState === 'hidden') document.addEventListener('visibilitychange', reload, { once: true })
+  else reload()
+  return false
+})

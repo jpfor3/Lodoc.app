@@ -1,7 +1,8 @@
-import { Bold, ChevronDown, FileText, Italic, Palette, Plus, Search, Settings, Star, Trash2, Underline } from 'lucide-react'
+import { Bold, ChevronDown, FileText, Italic, Plus, Search, Settings, Star, Trash2, Underline } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyArt } from '@/components/EmptyArt'
-import { Choice, OptionGroup, SectionBlock, StrengthSlider, SwitchRow } from '@/components/settings/controls'
+import { PreviewTiles, Segmented, SettingRow, SettingsPanel, StrengthSlider, SwatchPicker, SwitchRow } from '@/components/settings/controls'
+import { TexturePreview } from '@/components/settings/previews'
 import { Tip } from '@/components/Tip'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,8 @@ export function Interface() {
   const confirm = useConfirm()
   const [starred, setStarred] = useState(true)
   const [chip, setChip] = useState('week')
+  const [tile, setTile] = useState('paper')
+  const [swatch, setSwatch] = useState('sky')
   const [on, setOn] = useState(true)
   const [strength, setStrength] = useState(50)
   const [pinned, setPinned] = useState(false)
@@ -118,25 +121,49 @@ export function Interface() {
       </Example>
 
       <Example id="settings" title="Settings" source="components/settings/controls.tsx">
-        <div className="max-w-xl">
-          <SectionBlock icon={Palette} title="A settings section" hint="One pattern throughout: the label above, the choices as chips" last>
-            <OptionGroup label="A choice" hint="Each option with a radio dot and a small picture">
-              <Choice
-                label="A choice"
+        <div className="max-w-xl space-y-6">
+          <SettingsPanel title="A settings panel" hint="Each setting a row: its name on the left, its control on the right">
+            <SettingRow label="A few short options" hint="A segmented control, the fill slides to the choice">
+              <Segmented
+                label="A few short options"
                 value={chip}
                 onChange={setChip}
                 options={[
-                  { value: 'day', name: 'Day', icon: <FileText /> },
-                  { value: 'week', name: 'Week', icon: <FileText /> },
-                  { value: 'month', name: 'Month', icon: <FileText /> },
+                  { value: 'day', name: 'Day' },
+                  { value: 'week', name: 'Week' },
+                  { value: 'month', name: 'Month' },
                 ]}
               />
-            </OptionGroup>
-            <SwitchRow id="gallery-switch-row" label="An on/off setting" hint="The switch beside its label" checked={pinned} onChange={setPinned} />
-            <OptionGroup label="Strength">
+            </SettingRow>
+            <SettingRow label="Options with a picture" stacked>
+              <PreviewTiles
+                label="Options with a picture"
+                value={tile}
+                onChange={setTile}
+                options={[
+                  { value: 'paper', name: 'Paper', preview: <TexturePreview texture="paper" /> },
+                  { value: 'dots', name: 'Dot grid', preview: <TexturePreview texture="dots" /> },
+                ]}
+                columns={3}
+              />
+            </SettingRow>
+            <SettingRow label="A color">
+              <SwatchPicker
+                label="A color"
+                value={swatch}
+                onChange={setSwatch}
+                options={[
+                  { value: 'sand', name: 'Sand', color: 'oklch(0.78 0.1 80)' },
+                  { value: 'rose', name: 'Rose', color: 'oklch(0.78 0.09 10)' },
+                  { value: 'sky', name: 'Sky', color: 'oklch(0.78 0.08 240)' },
+                ]}
+              />
+            </SettingRow>
+            <SwitchRow id="gallery-switch-row" label="An on/off setting" hint="The switch beside its name" checked={pinned} onChange={setPinned} />
+            <SettingRow label="Strength" stacked>
               <StrengthSlider label="Strength" value={strength} onChange={setStrength} />
-            </OptionGroup>
-          </SectionBlock>
+            </SettingRow>
+          </SettingsPanel>
         </div>
       </Example>
 

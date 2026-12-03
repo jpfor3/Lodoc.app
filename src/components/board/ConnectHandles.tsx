@@ -1,4 +1,5 @@
-import { Handle, Position, useConnection } from '@xyflow/react'
+import { Handle, Position, useConnection, useNodeId, useUpdateNodeInternals } from '@xyflow/react'
+import { useLayoutEffect } from 'react'
 
 const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left]
 
@@ -9,6 +10,13 @@ const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left]
  */
 export function ConnectHandles() {
   const connecting = useConnection((c) => c.inProgress)
+  // Items hide their dots while edited: when they come back, React Flow must measure them again, or arrows to an
+  // item that kept its size (a sticky note, a card) would have nothing to attach to and not be drawn
+  const nodeId = useNodeId()
+  const updateNodeInternals = useUpdateNodeInternals()
+  useLayoutEffect(() => {
+    if (nodeId) updateNodeInternals(nodeId)
+  }, [nodeId, updateNodeInternals])
   return (
     <>
       {SIDES.map((side) => (

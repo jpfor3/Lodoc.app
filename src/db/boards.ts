@@ -2,7 +2,8 @@ import { nanoid } from 'nanoid'
 import { pruneAssets } from './assets'
 import { logChange, logMove, logRename } from './activity'
 import { db } from './db'
-import type { Board } from './schema'
+import { putBack } from '@/lib/board-put-back'
+import type { Board, BoardEdge, BoardNode } from './schema'
 
 /** Boards created in this session that haven't been opened yet: their title field takes focus once, like a new note's */
 const freshBoards = new Set<string>()
@@ -43,11 +44,29 @@ export async function renameBoard(id: string, title: string) {
 }
 
 /**
- * Saves layout changes. Only a change to the items counts as an edit (`updatedAt`);
- * panning and zooming just remember where you were.
+ * Saves layout changes. Only a change to the items counts as an edit (`updatedAt`, set to `at`, so the board page can
+ * tell its own saves from changes made elsewhere when they come back from the database); panning and zooming just
+ * remember where you were.
  */
-export function updateBoard(id: string, changes: Partial<Pick<Board, 'nodes' | 'edges' | 'viewport' | 'noteView'>>) {
-  return db.boards.update(id, 'nodes' in changes || 'edges' in changes ? { ...changes, updatedAt: Date.now() } : changes)
+export function updateBoard(
+  id: string,
+  changes: Partial<Pick<Board, 'nodes' | 'edges' | 'viewport' | 'noteView'>>,
+  at = Date.now(),
+) {
+  return db.boards.update(id, 'nodes' in changes || 'edges' in changes ? { ...changes, updatedAt: at } : changes)
+}
+
+/**
+ * Removed items back on a board that isn't open (the board page does this itself while it is): see putBack for what
+ * comes back.
+ */
+export async function putBackBoardItems(id: string, nodes: BoardNode[], edges: BoardEdge[]) {
+  await db.transaction('rw', db.boards, async () => {
+    const board = await db.boards.get(id)
+    if (!board) return
+    const back = putBack({ nodes: board.nodes, edges: board.edges ?? [] }, { nodes, edges })
+    await db.boards.update(id, { ...back, updatedAt: Date.now() })
+  })
 }
 
 /** Deletes a board and the images only it uses. Notes are never touched. */

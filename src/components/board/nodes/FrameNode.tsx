@@ -1,10 +1,11 @@
 import { NodeResizer, type NodeProps } from '@xyflow/react'
-import { MoreHorizontal, Pencil, Spline, X } from 'lucide-react'
+import { MoreHorizontal, Palette, Pencil, Spline, X } from 'lucide-react'
 import { RowDropdownMenu, type MenuEntry } from '@/components/ItemMenu'
 import { Button } from '@/components/ui/button'
 import type { BoardNode } from '@/db/schema'
 import { cn } from '@/lib/utils'
 import { useBoard } from '../board-context'
+import { colorEntries } from '../board-menu-entries'
 import { ConnectHandles } from '../ConnectHandles'
 import { frameTitle, type BoardFlowNode } from '../flow'
 
@@ -15,13 +16,14 @@ type FrameItem = Extract<BoardNode, { type: 'frame' }>
  * dragging it takes everything that lies completely inside along (see BoardPage). Removing it keeps the items.
  */
 export function FrameNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
-  const { title } = data as FrameItem
+  const { title, color } = data as FrameItem
   const board = useBoard()
   const editing = board.editingId === id
   const name = frameTitle(title)
 
   const entries: MenuEntry[] = [
     { type: 'item', label: 'Rename', icon: Pencil, onSelect: () => board.setEditingId(id) },
+    { type: 'sub', label: 'Colour', icon: Palette, entries: colorEntries(color, (c) => board.setColor(id, c), true) },
     { type: 'item', label: 'Connect to…', icon: Spline, onSelect: () => board.connectFrom(id) },
     { type: 'separator' },
     { type: 'item', label: 'Remove frame', icon: X, onSelect: () => board.removeNodes([id]) },
@@ -39,8 +41,10 @@ export function FrameNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
       <ConnectHandles />
       <div
         data-testid="board-frame"
+        data-color={color}
         className={cn(
-          'flex h-full w-full flex-col rounded-xl border-2 border-border bg-muted/40 text-foreground',
+          'board-frame flex h-full w-full flex-col rounded-xl border-2 border-border bg-muted/40 text-foreground',
+          color && 'board-color board-frame-colored',
           selected && 'border-ring',
         )}
       >
@@ -65,7 +69,7 @@ export function FrameNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
           ) : (
             <span
               data-testid="board-frame-title"
-              className={cn('board-title min-w-0 flex-1 truncate font-page text-sm font-semibold', !title.trim() && 'text-muted-foreground')}
+              className={cn('board-title board-frame-title min-w-0 flex-1 truncate font-page text-sm font-semibold', !title.trim() && 'text-muted-foreground')}
             >
               {name}
             </span>

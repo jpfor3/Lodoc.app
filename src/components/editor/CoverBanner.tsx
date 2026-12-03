@@ -1,7 +1,7 @@
 import { Check, ImagePlus, Shuffle, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { notify } from '@/lib/notify'
-import { NoteCover } from '@/components/note/NoteCover'
+import { IllustrationCover, NoteCover } from '@/components/note/NoteCover'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -12,11 +12,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { isImageFile } from '@/db/assets'
-import { removeNoteCover, setNoteCover, setNoteGradient } from '@/db/notes'
+import { removeNoteCover, setNoteCover, setNoteGradient, setNoteIllustration } from '@/db/notes'
 import type { Note } from '@/db/schema'
-import { useAppearance } from '@/hooks/useAppearance'
 import { resolveCover } from '@/lib/cover'
 import { COVER_GRADIENTS, gradientStyle } from '@/lib/gradients'
+import { COVER_ILLUSTRATIONS } from '@/lib/illustrations'
 import { cn } from '@/lib/utils'
 
 async function chooseImage(noteId: string, file: File | undefined) {
@@ -29,14 +29,15 @@ async function chooseImage(noteId: string, file: File | undefined) {
 }
 
 /**
- * Menu to pick the cover: a gradient from the palette, an image from the computer, or no cover.
+ * Menu to pick the cover: a gradient from the palette, an illustration with buddies, an image from the computer, or
+ * no cover.
  * `children` is the trigger button. The (hidden) file input lives here so it survives the menu closing.
  */
 function CoverMenu({ note, children }: { note: Note; children: ReactNode }) {
   const input = useRef<HTMLInputElement>(null)
-  const { autoCover } = useAppearance()
-  const current = resolveCover(note, autoCover)
+  const current = resolveCover(note)
   const currentGradient = current?.kind === 'gradient' ? current.id : null
+  const currentIllustration = current?.kind === 'illustration' ? current.id : null
   return (
     <>
       <DropdownMenu>
@@ -58,6 +59,27 @@ function CoverMenu({ note, children }: { note: Note; children: ReactNode }) {
               >
                 {/* White also while highlighted: a menu item then darkens everything inside it, the icon's path too */}
                 {currentGradient === g.id && <Check className="size-4 text-white! drop-shadow *:text-white!" />}
+              </DropdownMenuItem>
+            ))}
+          </div>
+          <DropdownMenuLabel>Illustration</DropdownMenuLabel>
+          <div className="grid grid-cols-3 gap-2 p-1.5">
+            {COVER_ILLUSTRATIONS.map((ill) => (
+              <DropdownMenuItem
+                key={ill.id}
+                aria-label={ill.name}
+                title={ill.name}
+                data-illustration={ill.id}
+                data-swatch
+                className="relative h-11 justify-center overflow-hidden rounded-lg p-0"
+                onSelect={() => void setNoteIllustration(note.id, ill.id)}
+              >
+                <IllustrationCover id={ill.id} grain={false} className="absolute inset-0 size-full" />
+                {currentIllustration === ill.id && (
+                  <span className="relative grid size-6 place-items-center rounded-full bg-foreground/70">
+                    <Check className="size-4 text-white! *:text-white!" />
+                  </span>
+                )}
               </DropdownMenuItem>
             ))}
           </div>
@@ -87,17 +109,16 @@ function CoverMenu({ note, children }: { note: Note; children: ReactNode }) {
   )
 }
 
-/** A gradient from the palette other than this one, picked at random */
-function otherGradient(current: string) {
-  const others = COVER_GRADIENTS.filter((g) => g.id !== current)
+/** Another one from the list than this one, picked at random */
+function other(list: readonly { id: string }[], current: string) {
+  const others = list.filter((x) => x.id !== current)
   return others[Math.floor(Math.random() * others.length)].id
 }
 
 /** The cover above a note's title; click it to change it (gradient, image or remove). Image files can be dropped on it. */
 export function CoverBanner({ note }: { note: Note }) {
   const [over, setOver] = useState(false)
-  const { autoCover } = useAppearance()
-  const cover = resolveCover(note, autoCover)
+  const cover = resolveCover(note)
   if (!cover) return null
   return (
     <div
@@ -127,12 +148,16 @@ export function CoverBanner({ note }: { note: Note }) {
         />
       </CoverMenu>
       <div className="pointer-events-none absolute right-2 bottom-2 flex gap-1 opacity-0 group-focus-within/cover:opacity-100 group-hover/cover:opacity-100 pointer-coarse:opacity-100">
-        {cover.kind === 'gradient' && (
+        {cover.kind !== 'image' && (
           <Button
             variant="secondary"
             size="sm"
             className="pointer-events-auto"
-            onClick={() => void setNoteGradient(note.id, otherGradient(cover.id))}
+            onClick={() =>
+              void (cover.kind === 'illustration'
+                ? setNoteIllustration(note.id, other(COVER_ILLUSTRATIONS, cover.id))
+                : setNoteGradient(note.id, other(COVER_GRADIENTS, cover.id)))
+            }
           >
             {/* Phones: icons only, so the three fit on the shorter cover without crowding it */}
             <Shuffle /> <span className="max-sm:sr-only">Shuffle</span>
@@ -156,8 +181,7 @@ export function CoverBanner({ note }: { note: Note }) {
 
 /** "Add cover" for a note whose cover was removed; sits just above the title and shows on hover or focus. */
 export function AddCoverButton({ note }: { note: Note }) {
-  const { autoCover } = useAppearance()
-  if (resolveCover(note, autoCover)) return null
+  if (resolveCover(note)) return null
   return (
     <CoverMenu note={note}>
       <Button

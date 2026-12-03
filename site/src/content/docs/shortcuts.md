@@ -4,4 +4,4 @@ description: Every keyboard shortcut in Lodoc. Press ? in the app to see them th
 order: 8
 ---
 
-On a Mac, use `⌘` instead of `Ctrl`. In the app, press `?` to see this list.
+On a Mac, use `⌘` instead of `Ctrl`. In the app, press `?` to see this list; it is also in **Settings → Keyboard shortcuts**.
