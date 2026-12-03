@@ -69,7 +69,7 @@ export function Foundations() {
             <p className="font-serif text-2xl">
               Source Serif: <span className="italic">with its own italic</span>
             </p>
-            <Caption>Notes with the Serif page font, and quotes in every note.</Caption>
+            <Caption>Notes with the Serif page font.</Caption>
           </div>
           <div>
             <p className="font-page text-4xl font-bold tracking-tight">A note's title</p>

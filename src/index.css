@@ -460,35 +460,25 @@
   --code-font: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
-/* Quotes: Source Serif italic in body text color (with either page font), a size up, and a large quotation mark
-   in the accent color in the indent. Each paragraph of a quote is a block of its own: only the first of a run
-   gets the mark, so a long quote reads as one. */
+/* Quotes: as in most Markdown editors, the page font in its usual size and style, a little softer than the body
+   text, with a bar in the indent. Each paragraph of a quote is a block of its own; the bar is drawn on the whole
+   block (its padding included), so the bars of a run meet and a long quote reads as one. */
+.bn-root.bn-shadcn .bn-block-content[data-content-type='quote'] {
+  --quote-bar: color-mix(in oklch, var(--foreground) 20%, transparent);
+  box-shadow: inset 3px 0 0 var(--quote-bar);
+}
 .bn-root.bn-shadcn [data-content-type='quote'] blockquote {
-  position: relative;
-  color: inherit;
+  color: color-mix(in oklch, var(--foreground) 80%, transparent);
   border-left: 0;
-  padding-left: 1.5em;
-  font-family: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
-  font-style: italic;
-  font-size: 1.125em;
-}
-.bn-root.bn-shadcn [data-content-type='quote'] blockquote::before {
-  content: '\201C' / '';
-  position: absolute;
-  left: -0.05em;
-  top: -0.12em;
-  font-size: 2.6em;
-  line-height: 1;
+  padding-left: calc(1em + 3px);
   font-style: normal;
-  color: color-mix(in oklch, var(--joy) 75%, var(--foreground));
-  pointer-events: none;
+  font-size: 1em;
 }
-.bn-root .bn-block-outer:has(> .bn-block > [data-content-type='quote'])
-  + .bn-block-outer
-  > .bn-block
-  > [data-content-type='quote']
-  blockquote::before {
-  content: none;
+[data-contrast='high'] .bn-root.bn-shadcn .bn-block-content[data-content-type='quote'] {
+  --quote-bar: color-mix(in oklch, var(--foreground) 55%, transparent);
+}
+[data-contrast='high'] .bn-root.bn-shadcn [data-content-type='quote'] blockquote {
+  color: inherit;
 }
 
 /* Code blocks: a quiet panel in the page's own colors (BlockNote's is black in every theme) */
