@@ -159,16 +159,23 @@ body {
   border-radius: calc(var(--radius) * 1.2);
   box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 6%, transparent), 0 8px 24px -12px color-mix(in oklch, var(--foreground) 18%, transparent);
 }
-/* The About page's screenshot on a quiet surface of its own, in the muted color of your tint (grey without one),
-   fading toward the page. On wider screens the picture sits on its lower edge, cut off like a window seen
-   through a frame. */
-.hero-stage {
+/* The About page's screenshots, each on a quiet surface of its own, in the muted color of your tint (grey without
+   one), fading toward the page. The picture sits on the surface's lower edge, cut off like a window seen through a
+   frame (the hero's only on wider screens: on a phone it shows whole). */
+.stage {
   background: linear-gradient(to bottom, var(--muted), color-mix(in oklch, var(--muted) 35%, var(--background)));
   border: 1px solid var(--border);
   overflow: hidden;
 }
-.hero-stage .shot {
+.stage .shot {
   margin: 0 auto;
+}
+.stage-cut img {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 0;
+  object-fit: cover;
+  object-position: top;
 }
 @media (min-width: 48rem) {
   .hero-shot img {
@@ -183,12 +190,13 @@ body {
 /* Beside a feature's text: the page area without the sidebar, so the details are big enough to see */
 .shot-main img {
   aspect-ratio: 1024 / 800;
-  object-fit: cover;
   object-position: right top;
 }
+/* The phone's upper part: the screen's lower half is mostly empty */
 .shot-phone img {
-  max-width: 18rem;
+  max-width: 16rem;
   margin-inline: auto;
+  aspect-ratio: 390 / 600;
 }
 
 /* The appearance demo on the About page (components/AppearanceDemo.astro). Its colours come from the app's

@@ -20,6 +20,12 @@ import { __iconData as wifiOff } from 'lucide-react/dist/esm/icons/wifi-off.mjs'
 const base = import.meta.env.BASE_URL
 const latest = (await getCollection('changelog')).sort(byVersion)[0]
 const img = (name: string) => `${base}${name}`
+/** The hero's other ways in, under its field: quiet, but big enough to hit with a thumb */
+const secondary =
+  'inline-flex h-11 items-center rounded-lg px-2.5 text-base font-medium outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 sm:px-3'
+/** A link to read more, with room around it to tap (the box is taller than the text) */
+const readMore =
+  'page-unscaled inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-link underline underline-offset-4 outline-none hover:no-underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring/60'
 
 /** The big four, each with a screenshot from the docs */
 const features = [
@@ -35,7 +41,7 @@ const features = [
     title: 'Plan on a board',
     text: 'Put notes, text and images side by side on a large canvas, connect them with arrows and group them in frames. Notes on a board stay up to date as you edit them.',
     image: 'docs/img/board',
-    alt: 'A board with note cards in a frame and an arrow between two of them',
+    alt: 'A board with note cards in two frames joined by arrows, a line of large text and a photo',
     docs: 'docs/boards/',
     more: 'More about boards',
   },
@@ -113,14 +119,12 @@ const more = [
         Write <Icon icon={arrow} class="size-4" />
       </button>
     </form>
-    <p class="page-unscaled mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-      <a href={base} class="rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/60">Open Lodoc</a>
-      <span aria-hidden="true">·</span>
-      <a href={`${base}?board`} class="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60">or start a board</a>
-      <span aria-hidden="true">·</span>
-      <a href={`${base}docs/getting-started/`} class="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60">Get started</a>
-    </p>
-    <div class="hero-stage mt-12 rounded-2xl p-3 sm:p-8 md:px-12 md:pt-10 md:pb-0">
+    <nav aria-label="Other ways in" class="page-unscaled mt-3 flex flex-wrap items-center justify-center gap-x-1">
+      <a href={base} class:list={[secondary, 'text-foreground']}>Open Lodoc</a>
+      <a href={`${base}?board`} class:list={[secondary, 'text-muted-foreground']}>Start a board</a>
+      <a href={`${base}docs/getting-started/`} class:list={[secondary, 'text-muted-foreground']}>Get started</a>
+    </nav>
+    <div class="stage mt-12 rounded-2xl p-3 sm:p-8 md:px-12 md:pt-10 md:pb-0">
       <figure class="shot hero-shot max-w-4xl">
         <img src={img('about/overview-light.png')} class="dark:hidden" alt="Lodoc's overview: the Scratchpad with this week's plan, the note to continue with, and recently edited notes as cards" width="1280" height="800" />
         <img src={img('about/overview-dark.png')} class="hidden dark:block" alt="" width="1280" height="800" />
@@ -147,17 +151,19 @@ const more = [
           <div class:list={[i % 2 === 1 && 'md:order-2']}>
             <h2 id={`feature-${i}`} class="font-page text-3xl font-bold tracking-tight">{f.title}</h2>
             <p class="mt-3 text-lg text-muted-foreground">{f.text}</p>
-            <a href={`${base}${f.docs}`} class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-link underline underline-offset-4 hover:no-underline">
-              {f.more} <Icon icon={arrow} class="size-3.5" />
+            <a href={`${base}${f.docs}`} class:list={[readMore, 'mt-3']}>
+              {f.more} <Icon icon={arrow} class="size-4" />
             </a>
           </div>
           {f.demo ? (
             <AppearanceDemo />
           ) : (
-            <figure class:list={['shot my-0', f.phone ? 'shot-phone' : 'shot-main']}>
-              <img src={img(`${f.image}-light.png`)} class="dark:hidden" alt={f.alt} width={f.phone ? 390 : 1280} height={f.phone ? 844 : 800} loading="lazy" />
-              <img src={img(`${f.image}-dark.png`)} class="hidden dark:block" alt="" width={f.phone ? 390 : 1280} height={f.phone ? 844 : 800} loading="lazy" />
-            </figure>
+            <div class="stage rounded-2xl px-3 pt-3 sm:px-8 sm:pt-8">
+              <figure class:list={['shot stage-cut', f.phone ? 'shot-phone' : 'shot-main']}>
+                <img src={img(`${f.image}-light.png`)} class="dark:hidden" alt={f.alt} width={f.phone ? 390 : 1280} height={f.phone ? 844 : 800} loading="lazy" />
+                <img src={img(`${f.image}-dark.png`)} class="hidden dark:block" alt="" width={f.phone ? 390 : 1280} height={f.phone ? 844 : 800} loading="lazy" />
+              </figure>
+            </div>
           )}
         </section>
       ))
@@ -188,8 +194,8 @@ const more = [
           New in {latest.data.version} · {formatDate(latest.data.date)}
         </p>
         <h2 id="new" class="mt-1 text-xl font-semibold">{latest.data.summary}</h2>
-        <a href={`${base}changelog/`} class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-link underline underline-offset-4 hover:no-underline">
-          See what's new <Icon icon={arrow} class="size-3.5" />
+        <a href={`${base}changelog/`} class:list={[readMore, 'mt-2']}>
+          See what's new <Icon icon={arrow} class="size-4" />
         </a>
       </section>
     )

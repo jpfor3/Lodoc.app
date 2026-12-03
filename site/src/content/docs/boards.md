@@ -7,7 +7,7 @@ order: 4
 A board is a canvas you can pan and zoom, to lay out a topic: your notes as cards, text, images, and arrows between them. Its name sits large at the top left, like a note's title: click it to rename the board. A new board starts there, ready for its name. Like notes, boards can be added to your favorites (the star at the top right), pinned to the top of their list, or duplicated, from their menu.
 
 <figure class="shot">
-  <img src="../img/board-light.png" class="dark:hidden" alt="A board with note cards inside a frame, a label and arrows between the cards" width="1280" height="800" loading="lazy" />
+  <img src="../img/board-light.png" class="dark:hidden" alt="A board with note cards in two frames joined by arrows, a line of large text and a photo" width="1280" height="800" loading="lazy" />
   <img src="../img/board-dark.png" class="hidden dark:block" alt="" width="1280" height="800" loading="lazy" />
 </figure>
 
