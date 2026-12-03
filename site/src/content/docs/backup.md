@@ -4,11 +4,11 @@ description: Where your notes are stored, how to keep a copy, and how to bring t
 order: 6
 ---
 
-Lodoc stores everything in your browser, on this device. Nothing is sent anywhere, which also means a backup is up to you. **Backup** at the bottom of the sidebar exports and imports; its **Backup settings…** (also **Settings → Backup**) has automatic backups and keeping your data safe.
+Lodoc stores everything in your browser, on this device. Nothing is sent anywhere, which also means a backup is up to you. The backup button at the bottom of the sidebar, next to **Settings**, shows when you made the last backup (it turns amber when one is due) and exports and imports. Its **Backup settings…** opens **Settings → Backup & import**, with automatic backups, the imports and keeping your data safe.
 
 ## Export and import
 
-- **Export backup** saves notes, folders, boards and their images as one file, `lodoc-2026-10-20.json`. The backup reminder in the sidebar shows when you made the last one.
+- **Export backup** saves notes, folders, boards and their images as one file, `lodoc-2026-10-20.json`. The backup button in the sidebar shows when you made the last one.
 - **Import backup…** reads such a file, shows what it holds next to what Lodoc holds now, and asks how to bring it in:
   - **Merge** adds it to what you have. If a note or board is in both, the more recently edited one is kept. What you deleted here since stays deleted, and your look stays as it is.
   - **Replace all…** removes everything first, the Trash included, and takes the file's notes and look. It asks once more and names what will be deleted. The message that follows offers **Undo**, which brings everything back as long as you haven't closed or reloaded Lodoc.
@@ -16,7 +16,7 @@ Lodoc stores everything in your browser, on this device. Nothing is sent anywher
 
 ## Automatic backup
 
-In Chrome and Edge on a computer, **Settings → Backup → Choose a folder…** writes a backup into a folder you choose whenever something changes, one file per day. The last 7 are kept. The tab shows the chosen folder with **Change…** beside it, and when it last saved with **Back up now**; **Stop automatic backup** is at the end. After the browser restarts it may ask once before writing again: the tab then offers **Resume**.
+In Chrome and Edge on a computer, **Settings → Backup & import → Choose a folder…** writes a backup into a folder you choose whenever something changes, one file per day. The last 7 are kept. The section then shows the chosen folder with **Change…** beside it, and when it last saved with **Back up now**; **Stop** is at the end. After the browser restarts it may ask once before writing again: the section then offers **Resume**.
 
 ## Moving notes between phone and computer
 
@@ -30,11 +30,11 @@ It's a copy, not a sync: after that, each device carries on on its own. A note d
 
 ## Keep data safe in this browser
 
-**Keep data safe** in **Settings → Backup** asks the browser not to clear Lodoc's data when space runs low. Once the browser agrees, the tab shows **Kept safe** instead; browsers keep this for good, so there is nothing to turn off. If it says no, it often agrees later, once Lodoc is installed or used more often. The tab also shows how much space Lodoc uses in this browser.
+**Keep data safe** in **Settings → Backup & import** asks the browser not to clear Lodoc's data when space runs low. Once the browser agrees, it shows **Kept safe** instead; browsers keep this for good, so there is nothing to turn off. If it says no, it often agrees later, once Lodoc is installed or used more often. The section also shows how much space Lodoc uses in this browser.
 
 ## Coming from another app
 
-**Import Markdown…** brings in `.md` files or a `.zip`, such as a Notion export. On a computer, **Import a Markdown folder…** takes a whole folder, such as an Obsidian vault.
+**Import Markdown…** in the backup menu brings in `.md` files or a `.zip`, such as a Notion export. On a computer, **Import a Markdown folder…** takes a whole folder, such as an Obsidian vault. Both are also under **Import** in **Settings → Backup & import**.
 
 - Folders become folders.
 - A first heading becomes the title.

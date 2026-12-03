@@ -4,32 +4,41 @@ description: Light and dark, a colour tint, fonts, textures, the sidebar, high c
 order: 7
 ---
 
-**Settings** at the bottom of the sidebar (or `Ctrl` + `,`) opens the Settings page. Its **Appearance** tab changes how Lodoc looks. Every change shows right away in the app around it, so you can try combinations as you go; what only affects notes, like the font and text size, shows on your notes. At the end of the tab, **Randomize** picks a look for you, and **Reset all appearance settings** goes back to the start. **Back to …** above the title (or `Esc`) returns to where you were.
+**Settings** at the bottom of the sidebar (or `Ctrl` + `,`) opens the Settings page, with its sections in a list beside it. **Appearance** changes how Lodoc looks, **Pages** how your notes look. Each choice shows as a small picture, and every change shows right away in the app around it, so you can try combinations as you go. Each group has a **Reset** while it differs from the start, and at the end of both sections **Randomize** picks a look for you and **Reset all** goes back to the start, each with **Undo** beside it. **Back to …** above the page (or `Esc`) returns to where you were.
+
+Looking for one setting? Press `Ctrl` + `K` and type its name, like *serif*, *dark* or *text size*: Settings opens right at it.
 
 <figure class="shot">
-  <img src="../img/appearance-light.jpg" class="dark:hidden" alt="The Settings page on Appearance, with a sage tint" width="1280" height="800" loading="lazy" />
+  <img src="../img/appearance-light.jpg" class="dark:hidden" alt="The Settings page on Appearance, with the sections beside it and a sage tint" width="1280" height="800" loading="lazy" />
   <img src="../img/appearance-dark.jpg" class="hidden dark:block" alt="" width="1280" height="800" loading="lazy" />
 </figure>
 
-## Theme
+## Appearance
+
+**Theme**
 
 - **Light, dark or system**.
 - **Tint**: Sand, Rose, Sky, Sage or Lavender, soft in light mode and in tinted darks in dark mode. *Neutral* keeps it grey.
 - **Gradient**: a gentle diagonal gradient behind the page (not shown while high contrast is on).
 - **Tinted text**: gives the text a touch of the tint colour (shown once you pick a tint).
 
-## Pages
-
-- **Font**: sans serif or serif. Both come with Lodoc, so nothing is loaded from the internet.
-- **Text size**: small, medium or large.
-- **Automatic covers**: turn off to show only the covers you picked.
-- **Texture**: *Paper*, *Laid paper* or a *Dot grid* on the page's background, with its strength. Covers, cards and buttons on it stay plain.
-
-## Interface
+**Interface**
 
 - **Sidebar**: connected, or floating with a little space around it, on wide screens.
 - **Corners**: sharp, rounded or round.
 - **Grain**: a fine grain on the sidebar, menus and panels.
+
+## Pages
+
+**Text**
+
+- **Font**: sans serif or serif. Both come with Lodoc, so nothing is loaded from the internet.
+- **Text size**: small, medium or large.
+- **Automatic covers**: turn off to show only the covers you picked.
+
+**Paper**
+
+- **Texture**: *Paper*, *Laid paper* or a *Dot grid* on the page's background, with its strength. Covers, cards and buttons on it stay plain.
 
 ## On this website
 
@@ -39,9 +48,9 @@ The [components page](../../components/) has the same options under **Appearance
 
 ## Accessibility
 
-The **Accessibility** tab in Settings has these two. Both follow your system at first, and you can turn them on or off for Lodoc. You can also switch them from the command palette.
+**Accessibility** in Settings has these two. Both follow your system at first, and you can turn them on or off for Lodoc. You can also switch them from the command palette.
 
 - **Contrast**: high contrast makes text darker (or brighter, in dark mode), lines clearer and focus outlines bolder. Textures get softer and the gradient goes, so nothing competes with the text.
 - **Motion**: reduced motion turns off animations, like boards gliding when you zoom or tidy up, and the small joys. Things simply change at once. *Full* keeps them, even if your system asks for less.
 
-Your look is saved in this browser and included in backups. Randomize leaves text size, contrast and motion as they are, and resetting all appearance settings leaves contrast and motion. Merging a backup keeps your own look, and only *Replace* takes over the one in the file.
+Your look is saved in this browser and included in backups. Randomize leaves text size, contrast and motion as they are, and **Reset all** leaves contrast and motion. Merging a backup keeps your own look, and only *Replace* takes over the one in the file.

@@ -32,4 +32,4 @@ There is no Save button: everything is kept as you type. A new note that you lea
 
 ## Keep a copy
 
-Because your notes live in this browser, clearing the browser's data would remove them. Export a backup now and then from **Backup** at the bottom of the sidebar. [Backups and moving devices](../backup/) explains your options, including automatic backups.
+Because your notes live in this browser, clearing the browser's data would remove them. Export a backup now and then with the backup button at the bottom of the sidebar, next to **Settings**: it shows when you made the last one. [Backups and moving devices](../backup/) explains your options, including automatic backups.
