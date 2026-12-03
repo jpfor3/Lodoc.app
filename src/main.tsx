@@ -63,7 +63,9 @@ void navigator.storage?.persist?.()
 const render = () =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      {/* next-themes renders an inline script against a flash of the wrong theme, meant for server rendering: React
+          never runs a script it renders on the client. Marked as data, so React doesn't warn about it either. */}
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange scriptProps={{ type: 'application/json' }}>
         <TooltipProvider delayDuration={400}>
           <ConfirmProvider>
             <App />
