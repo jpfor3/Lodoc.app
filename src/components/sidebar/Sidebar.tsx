@@ -390,7 +390,8 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
             onMoved={(folderId) => folderId && expandPath(folderId)}
           />
         )}
-        <div className="space-y-1 border-t p-2">
+        {/* One line: Settings, and beside it how the backups stand (which opens export and import) */}
+        <div className="flex items-center gap-1 border-t p-2">
           <SettingsRow />
           <BackupMenu hasNotes={notes.length > 0} />
         </div>

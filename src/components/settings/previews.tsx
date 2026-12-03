@@ -1,0 +1,94 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { useRootData } from '@/hooks/useRootData'
+import { cn } from '@/lib/utils'
+
+// Small drawings for the picture tiles of Settings. They take their colors from the tokens, so tint, contrast and
+// corners show in them as they do in the app.
+
+/** A tiny window: a sidebar strip and a page with a few lines. Inside a [data-look] it shows that look's colors. */
+function MiniWindow({ floating = false, className }: { floating?: boolean; className?: string }) {
+  return (
+    <span className={cn('flex size-full bg-background text-foreground', className)}>
+      <span
+        className={cn(
+          'flex w-[30%] shrink-0 flex-col gap-1 bg-sidebar p-1.5',
+          floating ? 'm-1 rounded-[calc(var(--radius)*0.5)] border shadow-xs' : 'border-r',
+        )}
+      >
+        <span className="h-1 w-3/4 rounded-full bg-foreground/35" />
+        <span className="h-1 w-1/2 rounded-full bg-foreground/20" />
+        <span className="h-1 w-2/3 rounded-full bg-foreground/20" />
+        <span className="mt-auto h-1 w-1/2 rounded-full bg-foreground/20" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1 p-2">
+        <span className="h-1.5 w-1/2 rounded-full bg-foreground/70" />
+        <span className="mt-0.5 h-1 w-full rounded-full bg-foreground/20" />
+        <span className="h-1 w-5/6 rounded-full bg-foreground/20" />
+        <span className="h-1 w-2/3 rounded-full bg-foreground/20" />
+      </span>
+    </span>
+  )
+}
+
+/**
+ * Light, dark or both halves (System), in the tint chosen now: a [data-look] carries the tint and contrast of
+ * <html> into the drawing, with its own light or dark (tokens.css)
+ */
+export function ModePreview({ mode }: { mode: 'light' | 'dark' | 'system' }) {
+  const tint = useRootData('tint') ?? 'neutral'
+  const contrast = useRootData('contrast')
+  const look = (dark: boolean, style?: CSSProperties) => (
+    <span
+      data-look
+      data-tint={tint}
+      data-contrast={contrast}
+      className={cn('absolute inset-0 block', dark && 'dark')}
+      style={style}
+    >
+      <MiniWindow />
+    </span>
+  )
+  return (
+    <span className="relative block size-full">
+      {mode !== 'dark' && look(false)}
+      {mode === 'dark' && look(true)}
+      {/* System: the right half in dark */}
+      {mode === 'system' && look(true, { clipPath: 'inset(0 0 0 50%)' })}
+    </span>
+  )
+}
+
+/** The window with the sidebar attached to its edge, or floating with a gap around it */
+export function SidebarPreview({ floating }: { floating: boolean }) {
+  return <MiniWindow floating={floating} />
+}
+
+/** "Aa" in the font, and two lines */
+export function FontPreview({ font }: { font: 'sans' | 'serif' }) {
+  return (
+    <span className="flex size-full flex-col justify-center gap-1.5 bg-background px-3" data-font-sample={font}>
+      <span className="text-2xl leading-none font-semibold tracking-tight">Aa</span>
+      <span className="h-1 w-3/4 rounded-full bg-foreground/22" />
+      <span className="h-1 w-1/2 rounded-full bg-foreground/22" />
+    </span>
+  )
+}
+
+/** The paper itself, with two lines of text on it */
+export function TexturePreview({ texture }: { texture: string }) {
+  return (
+    <span data-texture-sample={texture} className="flex size-full flex-col justify-end gap-1 bg-background p-2.5">
+      <span className="h-1 w-3/4 rounded-full bg-foreground/25" />
+      <span className="h-1 w-1/2 rounded-full bg-foreground/25" />
+    </span>
+  )
+}
+
+/** "Aa" at a size, for the text sizes */
+export function SizeSample({ px, children = 'Aa' }: { px: number; children?: ReactNode }) {
+  return (
+    <span className="font-page leading-none font-medium" style={{ fontSize: px }}>
+      {children}
+    </span>
+  )
+}

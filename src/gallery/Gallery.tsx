@@ -1,12 +1,13 @@
 import { Monitor, Moon, Palette, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { Choice, OptionGroup } from '@/components/settings/controls'
+import { PreviewTiles, Segmented, SwatchPicker } from '@/components/settings/controls'
+import { TexturePreview } from '@/components/settings/previews'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { updateAppearance, useAppearance } from '@/hooks/useAppearance'
 import { RADIUS_PRESETS, TEXT_SIZES, TEXTURES, TINTS, type Appearance } from '@/lib/appearance'
 import { cn } from '@/lib/utils'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Boards } from './sections/Boards'
 import { Cards } from './sections/Cards'
 import { Foundations } from './sections/Foundations'
@@ -142,8 +143,8 @@ function AppearanceSheet() {
           <SheetDescription>Applies to Lodoc and its website on this device.</SheetDescription>
         </SheetHeader>
         <div className="space-y-6 px-4 pb-6">
-          <OptionGroup label="Mode">
-            <Choice
+          <SheetOption label="Mode">
+            <Segmented
               label="Color mode"
               value={(theme ?? 'system') as 'light' | 'dark' | 'system'}
               onChange={setTheme}
@@ -153,32 +154,28 @@ function AppearanceSheet() {
                 { value: 'system', name: 'System', icon: <Monitor /> },
               ]}
             />
-          </OptionGroup>
-          <OptionGroup label="Tint">
-            <Choice
+          </SheetOption>
+          <SheetOption label="Tint">
+            <SwatchPicker
               label="Tint"
               value={a.tint}
               onChange={choose('tint')}
-              options={TINTS.map((t) => ({
-                value: t.id,
-                name: t.name,
-                icon: <span className="size-4 rounded-[4px] border border-control-border" style={{ backgroundColor: t.chroma ? `oklch(0.78 ${t.chroma * 5} ${t.hue})` : 'var(--background)' }} />,
-              }))}
+              options={TINTS.map((t) => ({ value: t.id, name: t.name, color: t.chroma ? `oklch(0.78 ${t.chroma * 5} ${t.hue})` : 'var(--background)' }))}
             />
-          </OptionGroup>
-          <OptionGroup label="Page font">
-            <Choice
+          </SheetOption>
+          <SheetOption label="Page font">
+            <Segmented
               label="Page font"
               value={a.pageFont}
               onChange={choose('pageFont')}
               options={[
-                { value: 'sans', name: 'Sans', icon: <span data-font-sample="sans">Ag</span> },
-                { value: 'serif', name: 'Serif', icon: <span data-font-sample="serif">Ag</span> },
+                { value: 'sans', name: 'Sans' },
+                { value: 'serif', name: 'Serif' },
               ]}
             />
-          </OptionGroup>
-          <OptionGroup label="Text size">
-            <Choice
+          </SheetOption>
+          <SheetOption label="Text size">
+            <Segmented
               label="Text size"
               value={a.textSize}
               onChange={choose('textSize')}
@@ -188,12 +185,12 @@ function AppearanceSheet() {
                 { value: 'l', name: 'Large' },
               ]}
             />
-          </OptionGroup>
-          <OptionGroup label="Corners">
-            <Choice label="Corners" value={a.corners} onChange={choose('corners')} options={RADIUS_PRESETS.map((r) => ({ value: r.id, name: r.name }))} />
-          </OptionGroup>
-          <OptionGroup label="Sidebar" hint="Here and on the website, the bar at the top">
-            <Choice
+          </SheetOption>
+          <SheetOption label="Corners">
+            <Segmented label="Corners" value={a.corners} onChange={choose('corners')} options={RADIUS_PRESETS.map((r) => ({ value: r.id, name: r.name }))} />
+          </SheetOption>
+          <SheetOption label="Sidebar" hint="Here and on the website, the bar at the top">
+            <Segmented
               label="Sidebar"
               value={a.sidebar}
               onChange={choose('sidebar')}
@@ -202,21 +199,31 @@ function AppearanceSheet() {
                 { value: 'floating', name: 'Floating' },
               ]}
             />
-          </OptionGroup>
-          <OptionGroup label="Page texture">
-            <Choice
+          </SheetOption>
+          <SheetOption label="Page texture">
+            <PreviewTiles
               label="Page texture"
               value={a.texture}
               onChange={choose('texture')}
-              options={TEXTURES.map((t) => ({
-                value: t.id,
-                name: t.name,
-                icon: <span data-texture-sample={t.id} className="block size-4 rounded-[3px] border border-control-border bg-background" />,
-              }))}
+              options={TEXTURES.map((t) => ({ value: t.id, name: t.name, preview: <TexturePreview texture={t.id} /> }))}
+              columns={2}
             />
-          </OptionGroup>
+          </SheetOption>
         </div>
       </SheetContent>
     </Sheet>
+  )
+}
+
+/** An option in the sheet: its name (and a hint) above its control */
+function SheetOption({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <div className="space-y-0.5">
+        <div className="text-sm font-medium">{label}</div>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      {children}
+    </div>
   )
 }

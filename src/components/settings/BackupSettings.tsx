@@ -1,18 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArchiveRestore, Download, Folder, FolderSync, HardDrive, RefreshCw, ShieldCheck, Upload, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
-import { SectionBlock } from '@/components/settings/controls'
+import { Download, FileText, Folder, FolderInput, FolderSync, RefreshCw, ShieldCheck, Upload, X } from 'lucide-react'
+import { SettingRow, SettingsPanel } from '@/components/settings/controls'
+import { useStorageUsed } from '@/components/settings/useStorageUsed'
 import { Button } from '@/components/ui/button'
 import { db } from '@/db/db'
 import { exportBackup, useBackupStatus, usePersistedStorage } from '@/hooks/useBackupStatus'
 import { useImportFile } from '@/hooks/useImportFile'
+import { emitAppEvent } from '@/lib/app-events'
 import { autoBackupSupported, backUpNow, chooseBackupFolder, resumeAutoBackup, stopAutoBackup } from '@/lib/auto-backup'
 import { formatRelative } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
+/** Buttons in a row: outlined at 3:1 like every control here */
+const OUTLINE = 'border-control-border'
+
 /**
- * The Backup tab of Settings: the backup file, automatic backups into a folder, and how safe the data is in
- * this browser. The sidebar's Backup menu keeps the quick export and imports.
+ * Settings › Backup & import: the backup file, automatic backups into a folder, notes from other apps, and how safe
+ * the data is in this browser. The sidebar's Backup menu keeps the quick export and imports.
  */
 export function BackupSettings() {
   const hasNotes = useLiveQuery(async () => (await db.notes.count()) > 0, [], false)
@@ -22,162 +26,153 @@ export function BackupSettings() {
   const used = useStorageUsed()
 
   return (
-    <div>
-      <SectionBlock icon={ArchiveRestore} title="Backup file" hint="Notes, boards, images and your look, as one .json file">
-        {/* With automatic backup on, its "Last saved" below is the status */}
-        {auto.status === 'off' && (
-          <p className={cn('text-sm', urgent && 'text-(--warning)')} data-backup-status>
-            {status}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" className="border-control-border" onClick={() => void exportBackup()}>
-            <Download /> Export backup
-          </Button>
-          <Button variant="outline" size="sm" className="border-control-border" onClick={importFile.pick}>
-            <Upload /> Import backup…
-          </Button>
-        </div>
-      </SectionBlock>
-
-      <SectionBlock icon={FolderSync} title="Automatic backup" hint="Into a folder on this computer, whenever something changes">
-        {auto.status === 'off' &&
-          (autoBackupSupported ? (
-            <Button variant="outline" size="sm" className="border-control-border" onClick={() => void chooseBackupFolder()}>
-              <FolderSync /> Choose a folder…
+    <div className="space-y-8">
+      <SettingsPanel title="Backup file">
+        <SettingRow
+          label="Notes, boards, images and your look"
+          hint={
+            // With automatic backup on, its "Last saved" below is the status
+            auto.status === 'off' ? (
+              <span className={cn(urgent && 'text-(--warning)')} data-backup-status>
+                {status}
+              </span>
+            ) : (
+              'As one .json file'
+            )
+          }
+          setting="backupFile"
+        >
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" className={OUTLINE} onClick={() => void exportBackup()}>
+              <Download /> Export backup
             </Button>
-          ) : (
-            <p className="text-xs text-muted-foreground">Needs Chrome or Edge on a computer.</p>
-          ))}
-        {auto.status !== 'off' && (
+            <Button variant="outline" size="sm" className={OUTLINE} onClick={importFile.pick}>
+              <Upload /> Import backup…
+            </Button>
+          </div>
+        </SettingRow>
+      </SettingsPanel>
+
+      <SettingsPanel title="Automatic backup" hint="Into a folder on this computer, whenever something changes">
+        {auto.status === 'off' ? (
+          <SettingRow
+            label="Back up to a folder"
+            hint={autoBackupSupported ? 'The newest 7 backups are kept' : 'Needs Chrome or Edge on a computer'}
+            setting="autoBackup"
+          >
+            {autoBackupSupported && (
+              <Button variant="outline" size="sm" className={OUTLINE} onClick={() => void chooseBackupFolder()}>
+                <FolderSync /> Choose a folder…
+              </Button>
+            )}
+          </SettingRow>
+        ) : (
           <>
-            {/* Each fact with the action that belongs to it */}
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 sm:grid-cols-[6rem_minmax(0,max-content)_auto] sm:justify-start">
-              <Fact
-                label="Folder"
-                value={
-                  // The place the user chose, set apart from the text around it
-                  <span
-                    className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-1 font-medium"
-                    title={auto.folder}
-                    data-backup-folder
-                  >
-                    <Folder aria-hidden className="size-(--icon-sm) shrink-0 text-muted-foreground" />
-                    <span className="truncate">{auto.folder}</span>
+            <SettingRow
+              label="Folder"
+              setting="autoBackup"
+              hint={
+                // The place the user chose, set apart from the text around it
+                <span
+                  className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-sm font-medium text-foreground"
+                  title={auto.folder}
+                  data-backup-folder
+                >
+                  <Folder aria-hidden className="size-(--icon-sm) shrink-0 text-muted-foreground" />
+                  <span className="truncate">{auto.folder}</span>
+                </span>
+              }
+            >
+              <Button variant="outline" size="sm" className={OUTLINE} onClick={() => void chooseBackupFolder()}>
+                Change…
+              </Button>
+            </SettingRow>
+            {auto.status === 'paused' ? (
+              <SettingRow
+                label="Status"
+                hint={
+                  <span className="text-(--warning)" data-auto-backup-status>
+                    Paused. The browser asks once per visit before writing here.
                   </span>
                 }
-                action={
-                  <Button variant="outline" size="sm" className={ACTION} onClick={() => void chooseBackupFolder()}>
-                    Change…
-                  </Button>
+              >
+                <Button variant="outline" size="sm" className={OUTLINE} onClick={() => void resumeAutoBackup()}>
+                  <RefreshCw /> Resume
+                </Button>
+              </SettingRow>
+            ) : (
+              <SettingRow
+                label="Last saved"
+                hint={
+                  <span className={cn(auto.error && 'text-(--warning)')} data-auto-backup-status>
+                    {auto.error ? `Could not save: ${auto.error}` : auto.lastSaved ? formatRelative(auto.lastSaved, now) : 'Not yet'}
+                  </span>
                 }
-              />
-              {auto.status === 'paused' ? (
-                <Fact
-                  label="Status"
-                  value={
-                    <span className="text-(--warning)" data-auto-backup-status>
-                      Paused. The browser asks once per visit before writing here.
-                    </span>
-                  }
-                  action={
-                    <Button variant="outline" size="sm" className={ACTION} onClick={() => void resumeAutoBackup()}>
-                      <RefreshCw /> Resume
-                    </Button>
-                  }
-                />
-              ) : (
-                <Fact
-                  label="Last saved"
-                  value={
-                    <span className={cn(auto.error && 'text-(--warning)')} data-auto-backup-status>
-                      {auto.error
-                        ? `Could not save: ${auto.error}`
-                        : auto.lastSaved
-                          ? formatRelative(auto.lastSaved, now)
-                          : 'Not yet'}
-                    </span>
-                  }
-                  action={
-                    <Button variant="outline" size="sm" className={ACTION} onClick={() => void backUpNow()}>
-                      <RefreshCw /> Back up now
-                    </Button>
-                  }
-                />
-              )}
-            </dl>
-            <p className="text-xs text-muted-foreground">The newest 7 backups are kept; older automatic ones are removed.</p>
-            <Button variant="ghost" size="sm" className="-ml-2.5 self-start" onClick={() => void stopAutoBackup()}>
-              <X /> Stop automatic backup
-            </Button>
+              >
+                <Button variant="outline" size="sm" className={OUTLINE} onClick={() => void backUpNow()}>
+                  <RefreshCw /> Back up now
+                </Button>
+              </SettingRow>
+            )}
+            <SettingRow label="Keep backing up" hint="The newest 7 backups are kept; older automatic ones are removed.">
+              <Button variant="ghost" size="sm" onClick={() => void stopAutoBackup()}>
+                <X /> Stop
+              </Button>
+            </SettingRow>
           </>
         )}
-      </SectionBlock>
+      </SettingsPanel>
 
-      <SectionBlock
-        icon={HardDrive}
-        title="In this browser"
-        hint={used !== null ? `Using ${used}, stored only in this browser` : 'Stored only in this browser'}
-        last
-      >
-        {persisted.supported &&
-          (persisted.value ? (
+      <SettingsPanel title="Import" hint="Notes from other apps, as Markdown">
+        <SettingRow label="Markdown files" hint=".md files, or a .zip (e.g. a Notion export)" setting="import">
+          <Button variant="outline" size="sm" className={OUTLINE} onClick={() => emitAppEvent('import-markdown-files')}>
+            <FileText /> Import files…
+          </Button>
+        </SettingRow>
+        {/* Folders can only be picked with a mouse-and-keyboard browser */}
+        <div className="pointer-coarse:hidden">
+          <SettingRow label="A Markdown folder" hint="With its subfolders and images (e.g. an Obsidian vault)">
+            <Button variant="outline" size="sm" className={OUTLINE} onClick={() => emitAppEvent('import-markdown-folder')}>
+              <FolderInput /> Import folder…
+            </Button>
+          </SettingRow>
+        </div>
+      </SettingsPanel>
+
+      <SettingsPanel title="In this browser" hint={used !== null ? `Using ${used}, stored only in this browser` : 'Stored only in this browser'}>
+        {persisted.supported ? (
+          persisted.value ? (
             // Granted for good (browsers can't hand it back): a status, not a switch that can't be moved
-            <div className="flex items-start gap-3" data-persist-status>
-              <ShieldCheck aria-hidden className="mt-0.5 size-(--icon) shrink-0 text-(--success)" />
-              <div className="space-y-0.5">
-                <p className="text-sm font-medium">Kept safe</p>
-                <p className="text-xs text-muted-foreground">The browser won't clear your notes when space runs low.</p>
-              </div>
-            </div>
+            <SettingRow label="Kept safe" hint="The browser won't clear your notes when space runs low." setting="storage">
+              <ShieldCheck aria-hidden data-persist-status className="size-(--icon) shrink-0 text-(--success)" />
+            </SettingRow>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <div className="space-y-0.5">
-                <p className="text-sm font-medium">Keep data safe</p>
-                <p className="text-xs text-muted-foreground">Asks the browser not to clear your notes when space runs low.</p>
-                {persisted.denied && (
-                  <p className="text-xs text-(--warning)" role="status">
-                    The browser didn't allow it yet. It often does once Lodoc is installed or used more.
-                  </p>
-                )}
-              </div>
-              <Button variant="outline" size="sm" className="border-control-border" onClick={() => void persisted.request()}>
+            <SettingRow
+              label="Keep data safe"
+              setting="storage"
+              hint={
+                <>
+                  Asks the browser not to clear your notes when space runs low.
+                  {persisted.denied && (
+                    <span className="mt-1 block text-(--warning)" role="status">
+                      The browser didn't allow it yet. It often does once Lodoc is installed or used more.
+                    </span>
+                  )}
+                </>
+              }
+            >
+              <Button variant="outline" size="sm" className={OUTLINE} onClick={() => void persisted.request()}>
                 <ShieldCheck /> Keep data safe
               </Button>
-            </div>
-          ))}
-      </SectionBlock>
+            </SettingRow>
+          )
+        ) : (
+          <SettingRow label="Your notes" hint="Saved in this browser on this device, never sent to a server." setting="storage">
+            {null}
+          </SettingRow>
+        )}
+      </SettingsPanel>
       {importFile.element}
     </div>
   )
-}
-
-/** A row's action: in its own column on wider screens, under the value on phones */
-const ACTION = 'justify-self-start border-control-border max-sm:col-start-2'
-
-/** A label, its value and the action that belongs to it, in the automatic backup's list */
-function Fact({ label, value, action }: { label: string; value: ReactNode; action: ReactNode }) {
-  return (
-    <div className="col-span-full grid grid-cols-subgrid items-center gap-y-1.5 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0">{value}</dd>
-      <dd className="contents">{action}</dd>
-    </div>
-  )
-}
-
-/** How much this site stores in the browser, as "3.2 MB" (null where the browser doesn't say) */
-function useStorageUsed() {
-  const [used, setUsed] = useState<string | null>(null)
-  useEffect(() => {
-    void navigator.storage
-      ?.estimate?.()
-      .then(({ usage }) => {
-        if (usage === undefined) return
-        const mb = usage / 1024 / 1024
-        setUsed(mb < 1 ? `${Math.max(1, Math.round(usage / 1024))} KB` : `${mb.toFixed(mb < 10 ? 1 : 0)} MB`)
-      })
-      .catch(() => undefined)
-  }, [])
-  return used
 }

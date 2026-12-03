@@ -1,13 +1,14 @@
 import { Settings } from 'lucide-react'
 import { preloadSettings } from '@/components/settings/load-settings'
 import { settingsHash, useSettingsTab } from '@/hooks/useRoute'
+import { cn } from '@/lib/utils'
 import { rowClass, rowLinkClass } from './row-styles'
 
-/** The sidebar footer's way into Settings, above Backup; a page like Activity, marked while it is open */
+/** The sidebar footer's way into Settings, beside the backup status; a page like Activity, marked while it is open */
 export function SettingsRow() {
   const onSettings = useSettingsTab() !== null
   return (
-    <div className={rowClass(onSettings)}>
+    <div className={cn(rowClass(onSettings), 'min-w-0 flex-1')}>
       <a
         href={settingsHash()}
         aria-current={onSettings ? 'page' : undefined}

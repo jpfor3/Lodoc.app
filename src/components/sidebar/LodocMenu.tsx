@@ -3,7 +3,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
@@ -17,8 +16,8 @@ const release = __LODOC_RELEASE__
 
 /**
  * "Lodoc ⌄" at the top of the sidebar: the website's pages (docs, the changelog and the about page), help
- * inside the app, and which version this is. The pages sit beside the app ("./changelog/"), so the links work on
- * lodoc.app and on GitHub Pages alike; in the installed app they open in its window.
+ * inside the app, and which version this is (it opens Settings › About Lodoc). The pages sit beside the app
+ * ("./changelog/"), so the links work on lodoc.app and on GitHub Pages alike; in the installed app they open in its window.
  */
 export function LodocMenu() {
   return (
@@ -63,9 +62,10 @@ export function LodocMenu() {
         {release.version && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+            {/* Which version this is; opens Settings › About Lodoc */}
+            <DropdownMenuItem className="text-xs text-muted-foreground" onSelect={() => openSettings('about')}>
               Lodoc {release.version} · {formatDate(new Date(release.date))}
-            </DropdownMenuLabel>
+            </DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>

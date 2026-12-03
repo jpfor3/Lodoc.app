@@ -14,7 +14,6 @@ import {
   LayoutGrid,
   LayoutTemplate,
   Moon,
-  Palette,
   Settings,
   Sun,
   Trash2,
@@ -23,7 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import {
   Command,
   CommandDialog,
@@ -39,7 +38,8 @@ import { db } from '@/db/db'
 import { createFolder } from '@/db/folders'
 import { createNote, noteSnippetText, noteText, noteTitle, tagCounts } from '@/db/notes'
 import type { Board, Folder, Note } from '@/db/schema'
-import { openBoard, openFolder, openNote, openTag, openActivity, useRoute, openSettings } from '@/hooks/useRoute'
+import { SECTION_META } from '@/components/settings/section-meta'
+import { openBoard, openFolder, openNote, openTag, openActivity, useRoute, openSettings, SETTINGS_SECTIONS } from '@/hooks/useRoute'
 import { updateAppearance } from '@/hooks/useAppearance'
 import { emitAppEvent } from '@/lib/app-events'
 import { reducedMotion } from '@/lib/joy'
@@ -48,12 +48,14 @@ import { openGuideNote } from '@/lib/guide'
 import { openTodaysJournal } from '@/lib/journal'
 import { createFromNote, createFromTemplate, TEMPLATES } from '@/lib/templates'
 import { exportProject } from '@/lib/project-file'
+import { SETTINGS_INDEX } from '@/lib/settings-index'
 import { excerptAround, hasAllTerms, rankNotes, searchTerms, splitMatches } from '@/lib/search'
 
 /** How many notes a search lists before "Show all" */
 const NOTES_SHOWN = 8
 
-type Action = { id: string; label: string; icon: LucideIcon; keywords?: string; shortcut?: string; run: () => void }
+type Icon = LucideIcon | ComponentType<{ className?: string }>
+type Action = { id: string; label: string; icon: Icon; keywords?: string; shortcut?: string; run: () => void }
 
 /**
  * Ctrl+K: one field to find any note, folder or board (title and text) and to run the app's commands.
@@ -108,9 +110,12 @@ export function CommandPalette({
     { id: 'new-board', label: 'New board', icon: LayoutGrid, keywords: 'canvas', run: async () => openBoard(await createBoard()) },
     ...(onBoard ? [{ id: 'tidy-board', label: 'Tidy up this board', icon: LayoutGrid, keywords: 'arrange grid align layout clean order', run: () => emitAppEvent('tidy-board') }] : []),
     { id: 'theme', label: dark ? 'Switch to light mode' : 'Switch to dark mode', icon: dark ? Sun : Moon, keywords: 'theme dark light', run: () => setTheme(dark ? 'light' : 'dark') },
-    { id: 'appearance', label: 'Open Appearance settings', icon: Palette, keywords: 'theme dark light mode font color tint texture settings', run: () => openSettings('appearance') },
     { id: 'settings', label: 'Open Settings', icon: Settings, keywords: 'preferences options', shortcut: 'Ctrl ,', run: () => openSettings() },
-    { id: 'backup-settings', label: 'Open Backup settings', icon: ArchiveRestore, keywords: 'automatic folder safe storage', run: () => openSettings('backup') },
+    // Each section of Settings by its name ("Open Pages settings"); the shortcuts have their own command below
+    ...SETTINGS_SECTIONS.filter((id) => id !== 'shortcuts').map((id) => {
+      const m = SECTION_META[id]
+      return { id: 'settings-' + id, label: id === 'about' ? 'About Lodoc' : `Open ${m.title} settings`, icon: m.icon, keywords: `settings ${m.keywords}`, run: () => openSettings(id) }
+    }),
     { id: 'contrast', label: highContrast ? 'Turn high contrast off' : 'Turn high contrast on', icon: Contrast, keywords: 'accessibility a11y readable', run: () => updateAppearance({ contrast: highContrast ? 'standard' : 'more' }) },
     { id: 'motion', label: reducedMotion() ? 'Turn reduced motion off' : 'Turn reduced motion on', icon: Waves, keywords: 'accessibility a11y animation', run: () => updateAppearance({ motion: reducedMotion() ? 'full' : 'reduce' }) },
     { id: 'export', label: 'Export backup', icon: ArchiveRestore, keywords: 'all notes save download file', run: async () => { await exportProject(); emitAppEvent('backup-exported') } },
@@ -137,6 +142,10 @@ export function CommandPalette({
           : []),
       ]
     : actions
+  // Single settings by name, while searching: they open Settings at that setting
+  const settingMatches = terms.length
+    ? SETTINGS_INDEX.filter((s) => hasAllTerms(`${s.label} ${s.keywords} ${SECTION_META[s.section].title}`, terms)).slice(0, 5)
+    : []
   const folderName = (id: string | null) => (id ? data?.folders.find((f) => f.id === id)?.name : undefined)
 
   let allNotes: Note[] = []
@@ -245,6 +254,21 @@ export function CommandPalette({
               ))}
             </CommandGroup>
           )}
+          {settingMatches.length > 0 && (
+            <CommandGroup heading="Settings">
+              {settingMatches.map((s) => (
+                <Item
+                  key={s.key}
+                  value={'setting:' + s.key}
+                  icon={SECTION_META[s.section].icon}
+                  onSelect={run(() => openSettings(s.section, s.key))}
+                  hint={SECTION_META[s.section].title}
+                >
+                  {s.label}
+                </Item>
+              ))}
+            </CommandGroup>
+          )}
           {shownActions.length > 0 && (
             <CommandGroup heading="Commands">
               {shownActions.map((a) => (
@@ -270,7 +294,7 @@ function Item({
   children,
 }: {
   value: string
-  icon: LucideIcon
+  icon: Icon
   onSelect: () => void
   hint?: string
   children: ReactNode
