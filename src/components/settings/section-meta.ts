@@ -1,4 +1,4 @@
-import { ArchiveRestore, FileText, Info, Keyboard, Palette, type LucideIcon } from 'lucide-react'
+import { ArchiveRestore, Info, Keyboard, Palette, type LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { UniversalAccess } from '@/components/icons/UniversalAccess'
 import type { SettingsSection } from '@/hooks/useRoute'
@@ -15,15 +15,9 @@ export const SECTION_META: Record<
 > = {
   appearance: {
     title: 'Appearance',
-    description: 'Light or dark, a tint, and how the interface looks',
+    description: 'Style and colours, text size, background and the interface',
     icon: Palette,
-    keywords: 'theme look color mode',
-  },
-  pages: {
-    title: 'Pages',
-    description: 'Font, text size, covers and paper for your notes',
-    icon: FileText,
-    keywords: 'notes typography writing',
+    keywords: 'theme look color mode pages notes typography writing paper texture',
   },
   accessibility: {
     title: 'Accessibility',

@@ -1,6 +1,7 @@
 import type { Edge, Node } from '@xyflow/react'
 import { noteTitle } from '@/lib/note-text'
-import type { BoardEdge, BoardNode, Note, NoteCardView } from '@/db/schema'
+import type { ArrowShape, BoardEdge, BoardNode, Note, NoteCardView } from '@/db/schema'
+import type { Rect } from './geometry'
 
 /**
  * A React Flow node whose `data` is the board node itself. Position and size live on the
@@ -26,15 +27,15 @@ export function toFlowNode(n: BoardNode): BoardFlowNode {
   }
 }
 
-/** An arrow on the canvas; `data` holds the label */
-export type BoardFlowEdge = Edge<{ label?: string }>
+/** An arrow on the canvas; `data` holds its label and shape */
+export type BoardFlowEdge = Edge<{ label?: string; shape?: ArrowShape }>
 
 export const toFlowEdge = (e: BoardEdge): BoardFlowEdge => ({
   id: e.id,
   source: e.source,
   target: e.target,
   type: 'arrow',
-  data: { label: e.label },
+  data: { label: e.label, shape: e.shape },
 })
 
 export const toBoardEdge = (e: BoardFlowEdge): BoardEdge => ({
@@ -42,6 +43,7 @@ export const toBoardEdge = (e: BoardFlowEdge): BoardEdge => ({
   source: e.source,
   target: e.target,
   ...(e.data?.label ? { label: e.data.label } : {}),
+  ...(e.data?.shape === 'curved' ? { shape: 'curved' as const } : {}),
 })
 
 /** Frames first, so they stay behind the items on top of them */
@@ -49,6 +51,16 @@ export const framesFirst = <T extends { data: BoardNode }>(nodes: T[]) => [
   ...nodes.filter((n) => n.data.type === 'frame'),
   ...nodes.filter((n) => n.data.type !== 'frame'),
 ]
+
+/** An item's box as it is now: its set size, or what React Flow measured, or what was saved */
+export function nodeRect(n: BoardFlowNode): Rect {
+  return {
+    x: n.position.x,
+    y: n.position.y,
+    width: n.width ?? n.measured?.width ?? n.data.width,
+    height: n.height ?? n.measured?.height ?? n.data.height,
+  }
+}
 
 /** The items lying completely inside a frame (they move with it) */
 export function insideFrame(frame: BoardFlowNode, nodes: BoardFlowNode[]): BoardFlowNode[] {
@@ -112,6 +124,8 @@ export function itemLabel(n: BoardNode, notes: Map<string, Note>): string {
     }
     case 'text':
       return n.text.trim().split('\n')[0] || 'Text'
+    case 'sticky':
+      return n.text.trim().split('\n')[0] || 'Sticky note'
     case 'frame':
       return frameTitle(n.title)
     case 'image':

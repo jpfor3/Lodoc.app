@@ -1,47 +1,49 @@
-import { NodeResizer, NodeToolbar, Position, type NodeProps } from '@xyflow/react'
-import { Spline } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import { Button } from '@/components/ui/button'
+import { NodeResizer, NodeToolbar, Position, useStore, type NodeProps } from '@xyflow/react'
+import { Spline, Trash2 } from 'lucide-react'
+import { Fragment, useRef } from 'react'
 import type { BoardNode } from '@/db/schema'
 import { cn } from '@/lib/utils'
-import { useBoard } from '../board-context'
+import { severalSelected, useBoard } from '../board-context'
+import { BoardToolbar, ToolbarButton, ToolbarDivider } from '../BoardToolbar'
 import { ConnectHandles } from '../ConnectHandles'
 import type { BoardFlowNode } from '../flow'
+import { useFocusWhenEditing } from './use-focus-when-editing'
 
 type TextItem = Extract<BoardNode, { type: 'text' }>
 
 // Relative to the page text size from the Appearance panel (1rem by default: 16 / 24 / 36 px). On touch screens small
 // text is at least 16px, or iOS zooms into the page when its field gets focus.
 const SIZES = [
-  { size: 's', label: 'Small text', glyph: 'S', className: 'text-[length:var(--page-text-size)] pointer-coarse:text-[length:max(1rem,var(--page-text-size))]' },
+  { size: 's', label: 'Small text', glyph: 'S', className: 'text-[length:var(--page-text-size)] pointer-coarse:text-[length:max(16px,var(--page-text-size))]' },
   { size: 'm', label: 'Medium text', glyph: 'M', className: 'text-[length:calc(var(--page-text-size)*1.5)] leading-tight font-semibold tracking-tight' },
   { size: 'l', label: 'Large text', glyph: 'L', className: 'text-[length:calc(var(--page-text-size)*2.25)] leading-tight font-bold tracking-tight' },
 ] as const
 
-/** A loose annotation that exists only on the canvas: plain text in three sizes. */
+const LINK = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/g
+
+/** The text with its web addresses as links (opened in a new tab; nodrag, so clicking one doesn't start a drag) */
+function Linked({ text }: { text: string }) {
+  const parts = text.split(LINK)
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="nodrag nopan break-all underline underline-offset-2">
+        {part}
+      </a>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  )
+}
+
+/** A loose annotation that exists only on the canvas: plain text in three sizes, its web addresses as links. */
 export function TextNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
   const { text, size } = data as TextItem
   const board = useBoard()
   const editing = board.editingId === id
   const textarea = useRef<HTMLTextAreaElement>(null)
   const sizeClass = SIZES.find((s) => s.size === size)?.className
-
-  useEffect(() => {
-    if (!editing) return
-    let frame = 0
-    let tries = 0
-    const focusField = () => {
-      const el = textarea.current
-      if (!el) return
-      el.focus()
-      // A node that was just added stays visibility:hidden until React Flow has measured it, and
-      // focus() does nothing on a hidden element: try again on the next frames.
-      if (document.activeElement !== el && tries++ < 30) frame = requestAnimationFrame(focusField)
-      else el.setSelectionRange(el.value.length, el.value.length)
-    }
-    focusField()
-    return () => cancelAnimationFrame(frame)
-  }, [editing])
+  const several = useStore(severalSelected)
+  useFocusWhenEditing(textarea, editing)
 
   return (
     <>
@@ -52,26 +54,17 @@ export function TextNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
         onResizeStart={board.beginInteraction}
         onResizeEnd={(_, box) => board.resizeEnd(id, box)}
       />
-      <NodeToolbar isVisible={selected && !editing} position={Position.Top}>
-        <div role="toolbar" aria-label="Text" className="nodrag flex gap-0.5 rounded-lg border bg-popover p-1 shadow-md">
+      <NodeToolbar isVisible={selected && !editing && !several} position={Position.Top}>
+        <BoardToolbar label="Text">
           {SIZES.map((s) => (
-            <Button
-              key={s.size}
-              variant={s.size === size ? 'secondary' : 'ghost'}
-              size="icon-xs"
-              className="pointer-coarse:size-9"
-              aria-label={s.label}
-              aria-pressed={s.size === size}
-              onClick={() => board.setTextSize(id, s.size)}
-            >
+            <ToolbarButton key={s.size} label={s.label} pressed={s.size === size} onClick={() => board.setTextSize(id, s.size)}>
               {s.glyph}
-            </Button>
+            </ToolbarButton>
           ))}
-          <div className="mx-0.5 w-px self-stretch bg-border" />
-          <Button variant="ghost" size="icon-xs" className="pointer-coarse:size-9" aria-label="Connect to…" onClick={() => board.connectFrom(id)}>
-            <Spline />
-          </Button>
-        </div>
+          <ToolbarDivider />
+          <ToolbarButton label="Connect to…" icon={Spline} onClick={() => board.connectFrom(id)} />
+          <ToolbarButton label="Delete" icon={Trash2} onClick={() => board.removeNodes([id])} />
+        </BoardToolbar>
       </NodeToolbar>
       {!editing && <ConnectHandles />}
       <div
@@ -95,7 +88,9 @@ export function TextNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
             onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
           />
         ) : (
-          <p className={cn('font-page break-words whitespace-pre-wrap', sizeClass)}>{text}</p>
+          <p className={cn('font-page break-words whitespace-pre-wrap', sizeClass)}>
+            <Linked text={text} />
+          </p>
         )}
       </div>
     </>

@@ -8,7 +8,7 @@ import './index.css'
 import App from './App.tsx'
 import { applySavedAppearance } from '@/hooks/useAppearance'
 import { setAssetSource } from '@/hooks/useAssetUrl'
-import { db } from '@/db/db'
+import { databaseBlocked, db } from '@/db/db'
 import { purgeOldTrash } from '@/db/trash'
 import { purgeOldActivity } from '@/db/activity'
 import { discardLeftoverNotes } from '@/db/notes'
@@ -60,7 +60,10 @@ window.addEventListener('drop', (e) => {
 // Ask the browser not to evict IndexedDB under storage pressure
 void navigator.storage?.persist?.()
 
-const render = () =>
+let rendered = false
+const render = () => {
+  if (rendered) return
+  rendered = true
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {/* next-themes renders an inline script against a flash of the wrong theme, meant for server rendering: React
@@ -76,6 +79,14 @@ const render = () =>
       </ThemeProvider>
     </StrictMode>,
   )
+}
+// While another tab holds the database (db/db.ts), what start() waits for can't finish yet: the app shows meanwhile,
+// and says so; the note asked for opens once the database does
+const stopWaiting = databaseBlocked.subscribe(() => {
+  if (!databaseBlocked.get()) return
+  stopWaiting()
+  render()
+})
 
 // Opened from another app's share sheet: what was shared (text, a link, images) goes into the collect note
 // first, which then opens
@@ -100,7 +111,7 @@ async function start() {
       .then((id) => (location.hash = `#/note/${encodeURIComponent(id)}`))
       .finally(render)
   } else {
-    // The About page's "Start a note" field (?note=…) and "or start a board" (?board)
+    // The About page's note card (?note=…&text=…), "Start a board" (?board) and "Take the tour" (?guide)
     const failed = await createFromUrl().then(
       () => false,
       () => true,

@@ -14,10 +14,10 @@ export function Welcome() {
     <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center px-6 py-12" data-welcome>
       {/* Friendly: a few buddies saying hello */}
       <div aria-hidden className="mb-5 hidden items-end gap-1 friendly:flex">
-        <Buddy shape="dot" color="sky" face="happy" className="size-12" />
-        <Buddy shape="arch" color="butter" face="glad" className="size-10" />
-        <Buddy shape="bloom" color="mint" face="wink" className="size-9 -rotate-6" />
-        <Buddy shape="pebble" color="peach" face="oh" className="mb-4 size-7 rotate-12" />
+        <Buddy playful shape="dot" color="sky" face="happy" className="size-12" />
+        <Buddy playful shape="arch" color="butter" face="glad" className="size-10" />
+        <Buddy playful shape="bloom" color="mint" face="wink" className="size-9 -rotate-6" />
+        <Buddy playful shape="pebble" color="peach" face="oh" className="mb-4 size-7 rotate-12" />
       </div>
       <h1 className="font-page text-4xl font-bold tracking-tight text-balance">Welcome to Lodoc</h1>
       <p className="mt-3 max-w-prose text-muted-foreground">

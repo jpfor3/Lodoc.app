@@ -1,11 +1,14 @@
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuSeparator,
+  ContextMenuShortcut,
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
@@ -13,20 +16,36 @@ import {
 } from '@/components/ui/context-menu'
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useWideScreen } from '@/hooks/useWideScreen'
-import { isTouchScreen } from '@/lib/keyboard'
+import { isTouchScreen, shortcutLabel } from '@/lib/keyboard'
 
 export type MenuEntry =
-  | { type: 'item'; label: string; icon?: LucideIcon; onSelect: () => void; destructive?: boolean; indent?: number }
+  | {
+      type: 'item'
+      label: string
+      icon?: LucideIcon
+      onSelect: () => void
+      destructive?: boolean
+      indent?: number
+      /** Its keyboard shortcut, written like "Ctrl D" (shown on this keyboard's keys; not on touch screens) */
+      shortcut?: string
+      disabled?: boolean
+      /** A choice that is on or off (a ✓ when on) */
+      checked?: boolean
+      /** A colour dot in place of an icon (a CSS colour) */
+      swatch?: string
+    }
   | { type: 'separator' }
   | { type: 'sub'; label: string; icon?: LucideIcon; entries: MenuEntry[] }
 
@@ -36,6 +55,8 @@ type ShownEntry = MenuEntry | { type: 'label'; label: string; icon?: LucideIcon 
 const parts = {
   context: {
     Item: ContextMenuItem,
+    CheckboxItem: ContextMenuCheckboxItem,
+    Shortcut: ContextMenuShortcut,
     Label: ContextMenuLabel,
     Separator: ContextMenuSeparator,
     Sub: ContextMenuSub,
@@ -44,6 +65,8 @@ const parts = {
   },
   dropdown: {
     Item: DropdownMenuItem,
+    CheckboxItem: DropdownMenuCheckboxItem,
+    Shortcut: DropdownMenuShortcut,
     Label: DropdownMenuLabel,
     Separator: DropdownMenuSeparator,
     Sub: DropdownMenuSub,
@@ -84,7 +107,7 @@ function inlineSubmenus(entries: MenuEntry[]): ShownEntry[] {
   )
 }
 
-function Entries({ entries: rawEntries, kind }: { entries: MenuEntry[]; kind: keyof typeof parts }) {
+export function MenuEntries({ entries: rawEntries, kind }: { entries: MenuEntry[]; kind: keyof typeof parts }) {
   const P = parts[kind]
   const wide = useWideScreen()
   const entries = tidyEntries(wide ? rawEntries : inlineSubmenus(rawEntries))
@@ -106,20 +129,38 @@ function Entries({ entries: rawEntries, kind }: { entries: MenuEntry[]; kind: ke
             {entry.label}
           </P.SubTrigger>
           <P.SubContent className="max-h-80 overflow-y-auto">
-            <Entries entries={entry.entries} kind={kind} />
+            <MenuEntries entries={entry.entries} kind={kind} />
           </P.SubContent>
         </P.Sub>
+      )
+    }
+    const content = (
+      <>
+        {entry.swatch ? (
+          <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-foreground/15" style={{ background: entry.swatch }} />
+        ) : (
+          entry.icon && <entry.icon />
+        )}
+        {entry.label}
+        {entry.shortcut && <P.Shortcut>{shortcutLabel(entry.shortcut)}</P.Shortcut>}
+      </>
+    )
+    if (entry.checked !== undefined) {
+      return (
+        <P.CheckboxItem key={i} checked={entry.checked} disabled={entry.disabled} onSelect={entry.onSelect}>
+          {content}
+        </P.CheckboxItem>
       )
     }
     return (
       <P.Item
         key={i}
         variant={entry.destructive ? 'destructive' : 'default'}
+        disabled={entry.disabled}
         onSelect={entry.onSelect}
         style={entry.indent ? { paddingLeft: `${0.5 + entry.indent * 0.75}rem` } : undefined}
       >
-        {entry.icon && <entry.icon />}
-        {entry.label}
+        {content}
       </P.Item>
     )
   })
@@ -146,7 +187,7 @@ export function RowContextMenu({ entries, children }: { entries: MenuEntry[]; ch
     <ContextMenu modal={modal()}>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent className="w-56" onCloseAutoFocus={keepMovedFocus}>
-        <Entries entries={entries} kind="context" />
+        <MenuEntries entries={entries} kind="context" />
       </ContextMenuContent>
     </ContextMenu>
   )
@@ -165,7 +206,58 @@ export function RowDropdownMenu({
     <DropdownMenu modal={modal()}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-56" onCloseAutoFocus={keepMovedFocus}>
-        <Entries entries={entries} kind="dropdown" />
+        <MenuEntries entries={entries} kind="dropdown" />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/**
+ * A menu that opens at a point on the screen rather than at a button: the right-click menu of a canvas, opened by
+ * the page itself (a long press, Shift+F10), which a ContextMenu can't do. `at` null = closed. When it closes, focus
+ * goes to `returnFocus` (the item it was about), unless the chosen action moved it into a text field.
+ */
+export function PointMenu({
+  at,
+  entries,
+  label,
+  onClose,
+  returnFocus,
+}: {
+  at: { x: number; y: number } | null
+  /** Worked out when the menu opens */
+  entries: () => MenuEntry[]
+  label: string
+  onClose: () => void
+  returnFocus?: () => HTMLElement | null | undefined
+}) {
+  const anchor: CSSProperties = { position: 'fixed', left: at?.x ?? 0, top: at?.y ?? 0, width: 0, height: 0, pointerEvents: 'none' }
+  return (
+    <DropdownMenu open={!!at} onOpenChange={(open) => !open && onClose()} modal={modal()}>
+      {/* In the body: fixed to the screen whatever the page around the canvas does */}
+      {createPortal(
+        <DropdownMenuTrigger asChild>
+          <span aria-hidden tabIndex={-1} style={anchor} />
+        </DropdownMenuTrigger>,
+        document.body,
+      )}
+      <DropdownMenuContent
+        align="start"
+        sideOffset={2}
+        collisionPadding={8}
+        aria-label={label}
+        className="w-60"
+        onCloseAutoFocus={(e) => {
+          keepMovedFocus(e)
+          if (e.defaultPrevented) return
+          // Not to the invisible anchor: to the item the menu was about, or nowhere in particular (the page)
+          e.preventDefault()
+          const el = returnFocus?.()
+          if (el) el.focus({ preventScroll: true })
+          else (document.activeElement as HTMLElement | null)?.blur?.()
+        }}
+      >
+        {at && <MenuEntries entries={entries()} kind="dropdown" />}
       </DropdownMenuContent>
     </DropdownMenu>
   )

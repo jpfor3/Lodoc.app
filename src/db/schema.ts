@@ -9,7 +9,8 @@ export interface Folder {
   createdAt: number
 }
 
-export type NoteCoverValue = { assetId: string } | { gradient: string }
+/** A cover: an uploaded image, a gradient from the palette (lib/gradients.ts) or an illustration (lib/illustrations.ts) */
+export type NoteCoverValue = { assetId: string } | { gradient: string } | { illustration: string }
 
 /** The image asset a cover uses, if it is an image. */
 export const coverAssetId = (note: { cover?: NoteCoverValue | null } | undefined) =>
@@ -79,9 +80,18 @@ export type BoardNode = BoardNodeBase &
     | { type: 'text'; text: string; size: 's' | 'm' | 'l' }
     /** `alt` describes the image (a Polaroid shows it as its caption); `style` missing means 'plain' */
     | { type: 'image'; assetId: string; alt?: string; style?: 'plain' | 'polaroid' }
-    /** An area that groups the items on top of it; moving it moves them along */
-    | { type: 'frame'; title: string }
+    /** A short thought on a coloured paper, living only on the board (unlike a note card) */
+    | { type: 'sticky'; text: string; color: BoardColor }
+    /** An area that groups the items on top of it; moving it moves them along. `color` missing means plain grey. */
+    | { type: 'frame'; title: string; color?: BoardColor }
   )
+
+/** The colours of sticky notes and frames: the app's pastels (--c-*-soft fills, --c-* inks), in palette order */
+export const BOARD_COLORS = ['butter', 'peach', 'rose', 'lilac', 'sky', 'mint'] as const
+export type BoardColor = (typeof BOARD_COLORS)[number]
+
+/** How an arrow runs between its items; missing means straight */
+export type ArrowShape = 'straight' | 'curved'
 
 /** An arrow from one item on a board to another */
 export interface BoardEdge {
@@ -89,6 +99,8 @@ export interface BoardEdge {
   source: string
   target: string
   label?: string
+  /** Missing means straight */
+  shape?: ArrowShape
 }
 
 /** A topic board: free-form canvas with references to notes, text annotations and images. */

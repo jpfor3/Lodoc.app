@@ -4,7 +4,7 @@
 
 /**
  * Tints as oklch hue and chroma; index.css derives every surface color from --tint-h / --tint-c. Neutral is plain
- * grey in every style. Periwinkle is Friendly's and Tactile's own (STYLES), a touch paler than the others, so their
+ * grey in every style. Periwinkle is Friendly's own (STYLES), a touch paler than the others, so their
  * pages stay close to white.
  */
 export const TINTS = [
@@ -41,13 +41,14 @@ export function tintSwatchColor(t: (typeof TINTS)[number], mode: 'light' | 'dark
  * a style starts with. Those stay the user's own settings: a style never changes them behind their back, it only
  * brings its own when it is chosen (withStyle in lib/appearance.ts).
  * - Friendly (the default): a brand colour from the tint, pastel touches, buddies, Google Sans Flex.
- * - Tactile: everything on one surface, raised with soft light and shadow, pressed in when chosen.
+ * - Tactile: like a well-made device: keys and slabs lit from above on a light grey housing, wells for fields and
+ *   what is chosen, one signal colour (orange with Neutral, its own).
  * - Quiet: the plain grey look, colour only where you add it.
  * `gradient: false`: the style doesn't show the Gradient (Tactile's shadows need a flat surface).
  */
 export const STYLES = [
   { id: 'friendly', name: 'Friendly', hint: 'A little colour, rounder shapes', gradient: true, defaults: { tint: 'periwinkle', corners: 'round' } },
-  { id: 'tactile', name: 'Tactile', hint: 'Soft raised shapes, pressed in when chosen', gradient: false, defaults: { tint: 'periwinkle', corners: 'round' } },
+  { id: 'tactile', name: 'Tactile', hint: 'Keys and dials on a light housing, one signal colour', gradient: false, defaults: { tint: 'neutral', corners: 'rounded' } },
   { id: 'quiet', name: 'Quiet', hint: 'Greys only, colour where you add it', gradient: true, defaults: { tint: 'neutral', corners: 'rounded' } },
 ] as const satisfies readonly { id: string; name: string; hint: string; gradient: boolean; defaults: { tint: Tint; corners: Corners } }[]
 export type Style = (typeof STYLES)[number]['id']
@@ -63,12 +64,23 @@ export const RADIUS_PRESETS = [
 ] as const
 export type Corners = (typeof RADIUS_PRESETS)[number]['id']
 
+/** Page textures. `styles`: only offered (and shown) in these styles; Shapes belongs to Friendly's playfulness */
 export const TEXTURES = [
   { id: 'none', name: 'None' },
   { id: 'paper', name: 'Paper' },
   { id: 'laid', name: 'Laid paper' },
   { id: 'dots', name: 'Dot grid' },
-] as const
+  { id: 'shapes', name: 'Shapes', styles: ['friendly'] },
+] as const satisfies readonly { id: string; name: string; styles?: readonly Style[] }[]
 export type Texture = (typeof TEXTURES)[number]['id']
+export const TEXTURE_IDS = TEXTURES.map((t) => t.id) as [Texture, ...Texture[]]
+
+/** The textures a style offers */
+export const texturesFor = (style: Style) =>
+  TEXTURES.filter((t) => !('styles' in t) || (t.styles as readonly Style[]).includes(style))
+
+/** The texture a page shows in a style: one the style doesn't offer shows as none (the choice itself stays) */
+export const textureIn = (texture: Texture, style: Style): Texture =>
+  texturesFor(style).some((t) => t.id === texture) ? texture : 'none'
 /** Texture strength in percent; 50 is each texture's tuned default, 100 twice as strong */
 export const TEXTURE_STRENGTH_DEFAULT = 50

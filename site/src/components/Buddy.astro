@@ -1,6 +1,8 @@
 ---
-// A small shape with a face (src/lib/buddies.ts), the same ones as in the app. Decorative: hidden from screen readers.
-import { buddyMarkup, type BuddyColor, type BuddyFace, type BuddyShape } from '../../../src/lib/buddies'
+// A small shape with a face (src/lib/buddies.ts), the same ones as in the app, that blinks now and then. Decorative:
+// hidden from screen readers. The About page makes them playful (src/lib/buddy-play.ts): they hop when pointed at and
+// can be poked.
+import { blinkDelay, buddyMarkup, type BuddyColor, type BuddyFace, type BuddyShape } from '../../../src/lib/buddies'
 
 interface Props {
   shape: BuddyShape
@@ -9,8 +11,21 @@ interface Props {
   /** A thin dark edge, sticker-like (for the bold colours) */
   outline?: boolean
   class?: string
+  /** Hops with the others of its group when what it belongs to is pointed at (about/index.astro) */
+  'data-hop'?: string
 }
-const { shape, color, face = 'happy', outline = false, class: className } = Astro.props
+const { shape, color, face = 'happy', outline = false, class: className, 'data-hop': hop } = Astro.props
 ---
 
-<svg aria-hidden="true" viewBox="0 0 40 40" class:list={['shrink-0', className]} set:html={buddyMarkup(shape, color, face, outline)} />
+<svg
+  aria-hidden="true"
+  viewBox="0 0 40 40"
+  class:list={['buddy shrink-0', className]}
+  style={`--blink-delay: ${blinkDelay(shape, color, face)}`}
+  data-shape={shape}
+  data-color={color}
+  data-face={face ?? ''}
+  data-outline={String(outline)}
+  data-hop={hop}
+  set:html={buddyMarkup(shape, color, face, outline)}
+/>

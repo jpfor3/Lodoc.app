@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "build:site": "astro build --root site && node scripts/merge-site.mjs",
-    "dev:site": "astro dev --root site"
+    "dev:site": "astro dev --root site",
+    "screenshots:site": "node scripts/site-screenshots.mjs",
+    "test": "node scripts/test.mjs"
   },
   "dependencies": {
     "@blocknote/core": "^0.55.0",
@@ -52,6 +54,7 @@
     "astro": "7.3.8",
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",
-    "vite": "^8.3.0"
+    "vite": "^8.3.0",
+    "vitest": "^5.1.2"
   }
 }

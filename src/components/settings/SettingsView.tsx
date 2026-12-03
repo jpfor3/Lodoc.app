@@ -5,7 +5,6 @@ import { AboutSettings } from '@/components/settings/AboutSettings'
 import { AccessibilitySettings } from '@/components/settings/AccessibilitySettings'
 import { AppearanceSettings } from '@/components/settings/AppearanceSettings'
 import { BackupSettings } from '@/components/settings/BackupSettings'
-import { PagesSettings } from '@/components/settings/PagesSettings'
 import { SECTION_META } from '@/components/settings/section-meta'
 import { ShortcutsSettings } from '@/components/settings/ShortcutsSettings'
 import { useEscapeToLeave } from '@/hooks/useEscapeToLeave'
@@ -22,7 +21,6 @@ import { cn } from '@/lib/utils'
 
 const BODY: Record<SettingsSection, ComponentType> = {
   appearance: AppearanceSettings,
-  pages: PagesSettings,
   accessibility: AccessibilitySettings,
   backup: BackupSettings,
   shortcuts: ShortcutsSettings,

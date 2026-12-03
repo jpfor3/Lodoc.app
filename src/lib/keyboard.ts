@@ -7,6 +7,13 @@ export const keyLabel = (key: string) => (isMac ? ({ Ctrl: '⌘', Alt: '⌥' } a
 /** A shortcut written as "Ctrl Alt N", for this keyboard ("⌘ ⌥ N" on a Mac) */
 export const shortcutLabel = (shortcut: string) => shortcut.split(' ').map(keyLabel).join(' ')
 
+/** Keys typed into a field or the editor are text, not shortcuts ("?" must not open the shortcut list) */
+export const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+
+/** An open menu or dialog has the keyboard (its own typeahead, Escape and Enter): shortcuts wait until it closes */
+export const menuOrDialogOpen = () => !!document.querySelector('[role="menu"], [role="dialog"], [role="alertdialog"]')
+
 /** Touch screens: where an on-screen keyboard appears for text fields */
 export const isTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 

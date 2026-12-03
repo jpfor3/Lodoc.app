@@ -1,21 +1,28 @@
-import { FileText, Image, SquareDashed, Type } from 'lucide-react'
 import { useState } from 'react'
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import type { Note } from '@/db/schema'
 import { itemLabel, type BoardFlowNode } from './flow'
+import { ITEM_ICONS } from './item-icons'
 
-const ICONS = { note: FileText, text: Type, image: Image, frame: SquareDashed }
-
-/** "Connect to…": draws an arrow from one item to the item picked here (the keyboard way to connect). */
+/**
+ * Picks an item on the board from a list: the keyboard way to draw an arrow ("Connect to…") or to attach an arrow's
+ * end to another item ("Change end…").
+ */
 export function ConnectPicker({
-  from,
+  open,
+  title,
+  description,
+  exclude,
   nodes,
   notes,
   onClose,
   onPick,
 }: {
-  /** The item the arrow starts at; null = closed */
-  from: BoardFlowNode | null
+  open: boolean
+  title: string
+  description: string
+  /** Items not to offer (the item the arrow starts at) */
+  exclude: string[]
   nodes: BoardFlowNode[]
   notes: Map<string, Note>
   onClose: () => void
@@ -24,7 +31,7 @@ export function ConnectPicker({
   const [query, setQuery] = useState('')
   const q = query.trim().toLowerCase()
   const items = nodes
-    .filter((n) => n.id !== from?.id)
+    .filter((n) => !exclude.includes(n.id))
     .map((n) => ({ id: n.id, type: n.data.type, label: itemLabel(n.data, notes) }))
     .filter((i) => !q || i.label.toLowerCase().includes(q))
 
@@ -34,19 +41,14 @@ export function ConnectPicker({
   }
 
   return (
-    <CommandDialog
-      open={!!from}
-      onOpenChange={(open) => !open && close()}
-      title={`Connect “${from ? itemLabel(from.data, notes) : ''}” to…`}
-      description="Pick the item the arrow points to."
-    >
+    <CommandDialog open={open} onOpenChange={(isOpen) => !isOpen && close()} title={title} description={description}>
       <Command shouldFilter={false} label="Search items on this board">
         <CommandInput placeholder="Search items on this board…" value={query} onValueChange={setQuery} />
         <CommandList>
           <CommandEmpty>Nothing else on this board matches.</CommandEmpty>
           <CommandGroup>
             {items.map((item) => {
-              const Icon = ICONS[item.type]
+              const Icon = ITEM_ICONS[item.type]
               return (
                 <CommandItem
                   key={item.id}

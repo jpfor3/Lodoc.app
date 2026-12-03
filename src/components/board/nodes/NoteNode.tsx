@@ -62,7 +62,7 @@ export function NoteNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
         data-testid="board-note"
         data-editing={editing}
         className={cn(
-          'group/board-card flex h-full w-full flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm',
+          'board-note group/board-card flex h-full w-full flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm',
           selected && 'border-ring',
           editing && 'ring-2 ring-ring/40',
         )}

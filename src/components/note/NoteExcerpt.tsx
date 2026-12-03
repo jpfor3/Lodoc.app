@@ -34,10 +34,10 @@ function Line({ line }: { line: ExcerptLine }) {
     case 'quote':
       return (
         // A bar in the indent, as on the page; quote lines in a row join into one bar
-        <p className="truncate border-l-2 border-foreground/20 pl-2">{line.text}</p>
+        <p className="excerpt-quote truncate border-l-2 border-foreground/20 pl-2">{line.text}</p>
       )
     case 'code':
-      return <p className="my-0.5 truncate rounded-sm bg-foreground/5 px-1.5 font-mono text-xs leading-relaxed">{line.text}</p>
+      return <p className="excerpt-code my-0.5 truncate rounded-sm bg-foreground/5 px-1.5 font-mono text-xs leading-relaxed">{line.text}</p>
     case 'callout': {
       const Icon = CALLOUT_ICONS[line.tone]
       return (
@@ -74,7 +74,7 @@ function Line({ line }: { line: ExcerptLine }) {
         </p>
       )
     case 'image':
-      return <img src={line.url} alt="" loading="lazy" draggable={false} className="my-1 h-12 w-auto max-w-full rounded-sm object-cover" />
+      return <img src={line.url} alt="" loading="lazy" draggable={false} className="excerpt-image my-1 h-12 w-auto max-w-full rounded-sm object-cover" />
   }
 }
 

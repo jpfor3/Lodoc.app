@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, BookText, Info, Lock, Sparkles } from 'lucide-react'
+import { ArrowUpRight, BookOpen, BookText, Info, ListChecks, Lock, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { SettingRow, SettingsPanel } from '@/components/settings/controls'
 import { useStorageUsed } from '@/components/settings/useStorageUsed'
@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { openNote } from '@/hooks/useRoute'
 import { formatDate } from '@/lib/format'
 import { openGuideNote } from '@/lib/guide'
+import { showFirstSteps } from '@/lib/first-steps'
 
 const release = __LODOC_RELEASE__
 
@@ -55,6 +56,23 @@ export function AboutSettings() {
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">Getting started guide</span>
             <span className="block text-xs text-muted-foreground">A note that shows you around, inside Lodoc</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            showFirstSteps()
+            openNote(null)
+          }}
+          className="flex w-full items-center gap-3 px-4 py-3 text-left outline-none hover:bg-accent/60 focus-visible:bg-accent"
+          data-show-first-steps
+        >
+          <RowIcon>
+            <ListChecks />
+          </RowIcon>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium">Show first steps again</span>
+            <span className="block text-xs text-muted-foreground">Six things to try, on the Overview</span>
           </span>
         </button>
         <LinkRow href="./docs/privacy/" icon={<Lock />} label="Privacy" hint="What Lodoc does and doesn't do with your data" />

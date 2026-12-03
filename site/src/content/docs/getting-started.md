@@ -26,6 +26,12 @@ There is no Save button: everything is kept as you type. A new note that you lea
 - **Search** at the top of the sidebar, or `Ctrl` + `K`, finds any note by its title or text, and runs commands.
 - **Lodoc ⌄** next to the name opens this documentation, what's new, the getting-started guide and all keyboard shortcuts.
 
+## First steps
+
+Once your first note exists, the overview shows **First steps**: six things to try once. Write a note, shape it with `/`, pick your look, find anything with search, start a board and keep a copy. Each step has a short explanation and a button to do it right away, and it ticks itself off when you've done it, wherever you did it. **Pick your look** lets you choose a style (Friendly, Tactile or Quiet) and light or dark right there; the rest is in [Settings › Appearance](../appearance/).
+
+If you came straight into a note, a small **First steps** button sits at the bottom of the page and opens the same list. Fold the list away with its heading, or **Hide** it. *Show first steps again* in **Settings › About Lodoc**, or *First steps* in the command palette, brings it back.
+
 ## Take the tour
 
 **Take the tour** on the welcome screen (or *Getting started guide* in the command palette) adds a note that shows the basics by example, with a short checklist to try them. Edit it, tick things off, and delete it when you're done.

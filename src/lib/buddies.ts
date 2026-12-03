@@ -15,7 +15,7 @@ export const BUDDY_FACES = ['happy', 'glad', 'wink', 'calm', 'oh'] as const
 export type BuddyFace = (typeof BUDDY_FACES)[number]
 
 /** Fills: the pastels a few shades fuller, so a buddy reads on the page and on its soft fill, in light and dark */
-const FILLS: Record<BuddyColor, string> = {
+export const BUDDY_FILLS: Record<BuddyColor, string> = {
   sky: 'oklch(0.8 0.1 235)',
   peach: 'oklch(0.8 0.12 48)',
   butter: 'oklch(0.89 0.13 95)',
@@ -30,7 +30,7 @@ const FILLS: Record<BuddyColor, string> = {
   paper: 'oklch(0.995 0 0)',
 }
 /** The face: one dark ink on every fill (they are all light) */
-const INK = 'oklch(0.24 0.03 270)'
+export const BUDDY_INK = 'oklch(0.24 0.03 270)'
 
 /** A circle with a wavy edge: `bumps` bumps of `depth` around radius `r` */
 function scallop(bumps: number, r: number, depth: number) {
@@ -57,7 +57,8 @@ const SHAPES: Record<BuddyShape, string> = {
 
 /** Eyes and mouth, drawn with round strokes */
 function face(kind: BuddyFace, y: number) {
-  const eye = (x: number) => `<circle cx="${x}" cy="${y}" r="1.9" fill="${INK}" stroke="none"/>`
+  // buddy-eye: the website lets open eyes blink now and then (site.css)
+  const eye = (x: number) => `<circle class="buddy-eye" cx="${x}" cy="${y}" r="1.9" fill="${BUDDY_INK}" stroke="none"/>`
   const smile = `<path d="M15.6 ${y + 5} Q20 ${y + 9} 24.4 ${y + 5}"/>`
   const lid = (x: number) => `<path d="M${x - 2} ${y + 0.6} Q${x} ${y - 1.8} ${x + 2} ${y + 0.6}"/>`
   const shut = (x: number) => `<path d="M${x - 2} ${y - 0.4} Q${x} ${y + 1.8} ${x + 2} ${y - 0.4}"/>`
@@ -82,10 +83,10 @@ function face(kind: BuddyFace, y: number) {
 export function buddyMarkup(shape: BuddyShape, color: BuddyColor, kind: BuddyFace | null = 'happy', outline = false) {
   // Faces sit a little lower in shapes that are wider at the bottom
   const y = shape === 'arch' || shape === 'peak' ? 22 : 19
-  const edge = outline ? ` stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"` : ''
+  const edge = outline ? ` stroke="${BUDDY_INK}" stroke-width="1.1" stroke-linejoin="round"` : ''
   return (
-    `<g fill="${FILLS[color]}"${edge}>${SHAPES[shape]}</g>` +
-    (kind ? `<g fill="none" stroke="${INK}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${face(kind, y)}</g>` : '')
+    `<g fill="${BUDDY_FILLS[color]}"${edge}>${SHAPES[shape]}</g>` +
+    (kind ? `<g fill="none" stroke="${BUDDY_INK}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${face(kind, y)}</g>` : '')
   )
 }
 
@@ -99,4 +100,12 @@ export function buddyFor(seed: string): { shape: BuddyShape; color: BuddyColor; 
     color: SOFT_COLORS[(n >>> 8) % SOFT_COLORS.length],
     face: BUDDY_FACES[(n >>> 16) % 3],
   }
+}
+
+/** When a buddy blinks in its cycle (styles/buddies.css): picked from what it is, so buddies side by side blink at
+    different moments, and each always at the same one (0 to about 6 s) */
+export function blinkDelay(shape: string, color: string, face: string | null) {
+  let n = 7
+  for (const c of `${shape}${color}${face}`) n = (n * 31 + c.charCodeAt(0)) >>> 0
+  return `${((n % 60) / 10).toFixed(1)}s`
 }

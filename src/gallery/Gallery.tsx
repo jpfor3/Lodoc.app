@@ -5,9 +5,9 @@ import { TexturePreview } from '@/components/settings/previews'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { updateAppearance, useAppearance } from '@/hooks/useAppearance'
-import { RADIUS_PRESETS, STYLES, TEXT_SIZES, TEXTURES, TINTS, tintSwatchColor, type Appearance } from '@/lib/appearance'
+import { RADIUS_PRESETS, STYLES, TEXT_SIZE_NAMES, TEXTURES, TINTS, tintSwatchColor, type Appearance, type TextSize } from '@/lib/appearance'
 import { cn } from '@/lib/utils'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Boards } from './sections/Boards'
 import { Cards } from './sections/Cards'
 import { Foundations } from './sections/Foundations'
@@ -29,17 +29,13 @@ const NAV = [
  * (vite.components.config.ts refuses to build it with one), so it can never touch anyone's notes.
  */
 export function Gallery() {
-  const { sidebar, textSize } = useAppearance()
+  const { sidebar } = useAppearance()
   // A floating sidebar makes the top bar float, on every screen, like on the website
   const floating = sidebar === 'floating'
   return (
-    // relative: the page texture (index.css) is a layer that fills its surface. --page-scale: the reading text follows
-    // Text size (gallery.css, .page-scaled), the components keep their size as in the app
-    <div
-      className="relative min-h-dvh bg-background text-foreground"
-      data-texture-surface=""
-      style={{ '--page-scale': parseFloat(TEXT_SIZES[textSize]) } as CSSProperties}
-    >
+    // relative: the page texture (index.css) is a layer that fills its surface. Text size scales the whole page, as in
+    // the app (index.css: html font-size)
+    <div className="relative min-h-dvh bg-background text-foreground" data-texture-surface="">
       <header className={cn('sticky top-0 z-20', floating ? 'px-2 pt-2' : 'border-b bg-background/90 backdrop-blur')}>
         <div className={cn(floating && 'mx-auto max-w-7xl rounded-xl border bg-background/85 shadow-sm backdrop-blur')}>
           <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
@@ -182,11 +178,7 @@ function AppearanceSheet() {
               label="Text size"
               value={a.textSize}
               onChange={choose('textSize')}
-              options={[
-                { value: 's', name: 'Small' },
-                { value: 'm', name: 'Default' },
-                { value: 'l', name: 'Large' },
-              ]}
+              options={(Object.keys(TEXT_SIZE_NAMES) as TextSize[]).map((id) => ({ value: id, name: TEXT_SIZE_NAMES[id] }))}
             />
           </SheetOption>
           <SheetOption label="Corners">

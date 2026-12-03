@@ -1,18 +1,20 @@
 import { useId } from 'react'
 import { noteTitle } from '@/lib/note-text'
 import type { Board, BoardNode, Note } from '@/db/schema'
-import { useAppearance } from '@/hooks/useAppearance'
 import { useAssetUrl } from '@/hooks/useAssetUrl'
 import { resolveCover } from '@/lib/cover'
 import { gradientById } from '@/lib/gradients'
+import { ILLUSTRATION_VIEWBOX, illustrationMarkup } from '@/lib/illustrations'
 import { cn } from '@/lib/utils'
+import { curveControl } from './geometry'
 
 /** At most this many images are drawn as pictures; the rest as plain blocks */
 const MAX_PICTURES = 8
 
 /**
- * A small drawing of a board for its card, the way the board looks: frames with their names, note cards with their
- * cover, title and a few lines for the text, text items as lines, images as themselves, arrows as thin lines.
+ * A small drawing of a board for its card, the way the board looks: frames with their names (and color), note cards
+ * with their cover, title and a few lines for the text, sticky notes as colored squares, text items as lines, images
+ * as themselves, arrows as thin lines (curved ones curved).
  * Decorative; the card's title and footer say what it is. Display only: BoardMap looks up the notes on it.
  */
 export function BoardMapView({ board, notes, className }: { board: Board; notes: Map<string, Note>; className?: string }) {
@@ -25,7 +27,7 @@ export function BoardMapView({ board, notes, className }: { board: Board; notes:
   const maxY = Math.max(...nodes.map((n) => n.y + n.height))
   const pad = Math.max(maxX - minX, maxY - minY) * 0.06
   const byId = new Map(nodes.map((n) => [n.id, n]))
-  const center = (n: BoardNode) => [n.x + n.width / 2, n.y + n.height / 2]
+  const center = (n: BoardNode) => ({ x: n.x + n.width / 2, y: n.y + n.height / 2 })
   let pictures = 0
   return (
     <div aria-hidden className={cn('overflow-hidden bg-muted', className)}>
@@ -33,8 +35,18 @@ export function BoardMapView({ board, notes, className }: { board: Board; notes:
         {nodes
           .filter((n) => n.type === 'frame')
           .map((n) => (
-            <g key={n.id}>
-              <rect x={n.x} y={n.y} width={n.width} height={n.height} rx={14} className="fill-background/70 stroke-muted-foreground/50" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+            <g key={n.id} className={n.color && 'board-color'} data-color={n.color}>
+              <rect
+                x={n.x}
+                y={n.y}
+                width={n.width}
+                height={n.height}
+                rx={14}
+                className="fill-background/70 stroke-muted-foreground/50"
+                style={n.color ? { fill: 'var(--board-fill)', stroke: 'color-mix(in oklch, var(--board-ink) 45%, transparent)' } : undefined}
+                strokeWidth={1.5}
+                vectorEffect="non-scaling-stroke"
+              />
               {n.title && (
                 <text x={n.x + 14} y={n.y + 26} className="fill-foreground font-sans" fontSize={16} fontWeight={600}>
                   {n.title}
@@ -46,15 +58,24 @@ export function BoardMapView({ board, notes, className }: { board: Board; notes:
           const from = byId.get(e.source)
           const to = byId.get(e.target)
           if (!from || !to) return null
-          const [x1, y1] = center(from)
-          const [x2, y2] = center(to)
-          return <line key={e.id} x1={x1} y1={y1} x2={x2} y2={y2} className="stroke-muted-foreground/60" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          const a = center(from)
+          const b = center(to)
+          const c = e.shape === 'curved' ? curveControl(a, b) : null
+          const d = c ? `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}` : `M${a.x} ${a.y}L${b.x} ${b.y}`
+          return <path key={e.id} d={d} className="fill-none stroke-muted-foreground/60" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         })}
         {nodes.map((n) => {
           if (n.type === 'note') return <MapCard key={n.id} node={n} note={notes.get(n.noteId)} clipId={`${uid}-${n.id}`} />
           if (n.type === 'text') {
             const line = { s: 16, m: 24, l: 36 }[n.size]
             return <rect key={n.id} x={n.x} y={n.y + (n.height - line) / 2} width={n.width * 0.8} height={line * 0.6} rx={line * 0.3} className="fill-muted-foreground/60" />
+          }
+          if (n.type === 'sticky') {
+            return (
+              <g key={n.id} className="board-color" data-color={n.color}>
+                <rect x={n.x} y={n.y} width={n.width} height={n.height} rx={4} style={{ fill: 'var(--board-fill)' }} />
+              </g>
+            )
           }
           if (n.type === 'image') {
             pictures++
@@ -69,8 +90,7 @@ export function BoardMapView({ board, notes, className }: { board: Board; notes:
 
 /** A note card: its cover (a chosen one as the top part, an automatic one as a band), its title, lines for its text */
 function MapCard({ node, note, clipId }: { node: Extract<BoardNode, { type: 'note' }>; note: Note | undefined; clipId: string }) {
-  const { autoCover } = useAppearance()
-  const cover = note ? resolveCover(note, autoCover) : null
+  const cover = note ? resolveCover(note) : null
   const coverUrl = useAssetUrl(cover?.kind === 'image' ? cover.assetId : '')
   const { x, y, width: w, height: h } = node
   const titleOnly = node.view === 'title'
@@ -96,6 +116,18 @@ function MapCard({ node, note, clipId }: { node: Extract<BoardNode, { type: 'not
         {coverHeight > 0 &&
           (cover?.kind === 'image' ? (
             coverUrl && <image href={coverUrl} x={x} y={y} width={w} height={coverHeight} preserveAspectRatio="xMidYMid slice" />
+          ) : cover?.kind === 'illustration' ? (
+            <svg
+              x={x}
+              y={y}
+              width={w}
+              height={coverHeight}
+              viewBox={ILLUSTRATION_VIEWBOX}
+              preserveAspectRatio="xMidYMid slice"
+              className="cover-illustration"
+              // Static markup from lib/illustrations.ts, no user content
+              dangerouslySetInnerHTML={{ __html: illustrationMarkup(cover.id) }}
+            />
           ) : (
             <rect x={x} y={y} width={w} height={coverHeight} fill={`url(#${clipId}-g)`} />
           ))}

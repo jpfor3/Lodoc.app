@@ -149,10 +149,14 @@ const nodes: BoardNode[] = [
   { id: 'text', type: 'text', text: 'Plan the first days around the ferry', size: 'm', x: 340, y: 160, width: 280, height: 80 },
   { id: 'plain', type: 'image', assetId: 'fjord', alt: 'The fjord', x: 720, y: 20, width: 240, height: 180 },
   { id: 'polaroid', type: 'image', assetId: 'sunset', alt: 'Sunset in Reine', style: 'polaroid', x: 740, y: 240, width: 220, height: 200 },
+  { id: 'ideas', type: 'frame', title: 'Ideas', color: 'mint', x: 0, y: 440, width: 660, height: 280 },
+  { id: 'sticky1', type: 'sticky', text: 'Rent bikes in Reine?', color: 'butter', x: 30, y: 500, width: 180, height: 180 },
+  { id: 'sticky2', type: 'sticky', text: 'Pack the rain jackets', color: 'sky', x: 240, y: 500, width: 180, height: 180 },
 ]
 const edges: BoardEdge[] = [
   { id: 'e1', source: 'trip', target: 'text' },
   { id: 'e2', source: 'text', target: 'polaroid', label: 'then' },
+  { id: 'e3', source: 'sticky1', target: 'sticky2', shape: 'curved' },
 ]
 export const BOARD: Board = { id: 'sample-board', title: 'Launch board', nodes, edges, viewport: { x: 30, y: 30, zoom: 0.75 }, createdAt: now - 96 * hour, updatedAt: now - hour }
 

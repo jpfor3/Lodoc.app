@@ -13,11 +13,11 @@ import { crossfade, playOnce } from '@/lib/joy'
 import { APPEARANCE_SECTIONS, randomAppearance, resetKeys, type Appearance } from '@/lib/appearance'
 
 /** The look's own groups (lib/appearance.ts); contrast and motion are in Accessibility */
-type Group = 'theme' | 'pages' | 'interface'
+type Group = Exclude<keyof typeof APPEARANCE_SECTIONS, 'accessibility'>
 
 /**
- * What Appearance and Pages share: changing a setting, resetting a group, and Randomize and Reset all with an Undo
- * beside them until the next change. Light or dark is next-themes' own, so it is kept beside the rest.
+ * Editing the look in Settings › Appearance: changing a setting, resetting a group, and Randomize and Reset all with
+ * an Undo beside them until the next change. Light or dark is next-themes' own, so it is kept beside the rest.
  */
 export function useLookEditing() {
   const a = useAppearance()
@@ -38,10 +38,7 @@ export function useLookEditing() {
     setUndo(null)
   }
 
-  /**
-   * A panel's Reset, only while its settings differ from the defaults: a group of lib/appearance.ts, or a part of one
-   * (Pages has Text and Paper). The theme group includes light or dark.
-   */
+  /** A panel's Reset, only while its settings differ from the defaults: a group of lib/appearance.ts. Theme includes light or dark. */
   const resetFor = (group: Group, keys: readonly (keyof Appearance)[] = APPEARANCE_SECTIONS[group]) => {
     const withMode = group === 'theme'
     // The defaults in the style (Quiet's corners are its own), or for a reset of the style, the first style's

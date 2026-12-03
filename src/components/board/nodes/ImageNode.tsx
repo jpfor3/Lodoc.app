@@ -1,21 +1,16 @@
-import { NodeResizer, NodeToolbar, Position, type NodeProps } from '@xyflow/react'
-import { Captions, Image as ImageIcon, ImageOff, PanelBottom, Spline } from 'lucide-react'
+import { NodeResizer, NodeToolbar, Position, useStore, type NodeProps } from '@xyflow/react'
+import { Captions, Image as ImageIcon, ImageOff, PanelBottom, Spline, Trash2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { Button } from '@/components/ui/button'
 import type { BoardNode } from '@/db/schema'
 import { useAssetUrl } from '@/hooks/useAssetUrl'
 import { cn } from '@/lib/utils'
-import { useBoard } from '../board-context'
+import { severalSelected, useBoard } from '../board-context'
+import { BoardToolbar, ToolbarButton, ToolbarDivider } from '../BoardToolbar'
 import { ConnectHandles } from '../ConnectHandles'
 import type { BoardFlowNode } from '../flow'
+import { tiltOf } from '../geometry'
 
 type ImageItem = Extract<BoardNode, { type: 'image' }>
-
-/** A slight tilt for a Polaroid, always the same for the same image: 0.6° to 2.1° either way */
-function tilt(id: string) {
-  const t = (([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000) / 1000) * 3 - 1.5
-  return `${(t < 0 ? t - 0.6 : t + 0.6).toFixed(2)}deg`
-}
 
 /**
  * An image from the assets table, resizable with its aspect ratio locked. Plain, or as a Polaroid: a white frame with
@@ -27,6 +22,7 @@ export function ImageNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
   const url = useAssetUrl(assetId)
   const polaroid = style === 'polaroid'
   const editing = board.editingId === id
+  const several = useStore(severalSelected)
 
   const picture = url ? (
     <img src={url} alt={alt ?? ''} draggable={false} className={cn('h-full w-full select-none', polaroid ? 'object-cover' : 'object-fill')} />
@@ -49,45 +45,22 @@ export function ImageNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
         onResizeStart={board.beginInteraction}
         onResizeEnd={(_, box) => board.resizeEnd(id, box)}
       />
-      <NodeToolbar isVisible={selected && !editing} position={Position.Top}>
-        <div role="toolbar" aria-label="Image" className="nodrag flex gap-0.5 rounded-lg border bg-popover p-1 shadow-md">
-          <Button
-            variant={polaroid ? 'ghost' : 'secondary'}
-            size="icon-xs"
-            className="pointer-coarse:size-9"
-            aria-label="Plain"
-            aria-pressed={!polaroid}
-            onClick={() => board.setImageStyle(id, 'plain')}
-          >
-            <ImageIcon />
-          </Button>
-          <Button
-            variant={polaroid ? 'secondary' : 'ghost'}
-            size="icon-xs"
-            className="pointer-coarse:size-9"
-            aria-label="Polaroid"
-            aria-pressed={polaroid}
-            onClick={() => board.setImageStyle(id, 'polaroid')}
-          >
-            <PanelBottom />
-          </Button>
-          {polaroid && (
-            <Button variant="ghost" size="icon-xs" className="pointer-coarse:size-9" aria-label="Caption" onClick={() => board.setEditingId(id)}>
-              <Captions />
-            </Button>
-          )}
-          <div className="mx-0.5 w-px self-stretch bg-border" />
-          <Button variant="ghost" size="icon-xs" className="pointer-coarse:size-9" aria-label="Connect to…" onClick={() => board.connectFrom(id)}>
-            <Spline />
-          </Button>
-        </div>
+      <NodeToolbar isVisible={selected && !editing && !several} position={Position.Top}>
+        <BoardToolbar label="Image">
+          <ToolbarButton label="Plain" icon={ImageIcon} pressed={!polaroid} onClick={() => board.setImageStyle(id, 'plain')} />
+          <ToolbarButton label="Polaroid" icon={PanelBottom} pressed={polaroid} onClick={() => board.setImageStyle(id, 'polaroid')} />
+          {polaroid && <ToolbarButton label="Caption" icon={Captions} onClick={() => board.setEditingId(id)} />}
+          <ToolbarDivider />
+          <ToolbarButton label="Connect to…" icon={Spline} onClick={() => board.connectFrom(id)} />
+          <ToolbarButton label="Delete" icon={Trash2} onClick={() => board.removeNodes([id])} />
+        </BoardToolbar>
       </NodeToolbar>
       <ConnectHandles />
       {polaroid ? (
         <div
           data-testid="board-image"
           className={cn('polaroid flex h-full w-full flex-col', selected ? 'outline-2 outline-offset-2 outline-ring/60' : 'polaroid-tilt')}
-          style={{ '--tilt': tilt(id) } as CSSProperties}
+          style={{ '--tilt': tiltOf(id) } as CSSProperties}
         >
           <div className="min-h-0 flex-1 overflow-hidden">{picture}</div>
           {editing ? (
@@ -115,7 +88,7 @@ export function ImageNode({ id, data, selected }: NodeProps<BoardFlowNode>) {
           )}
         </div>
       ) : (
-        <div data-testid="board-image" className={cn('h-full w-full overflow-hidden rounded-md', selected && 'ring-2 ring-ring/60')}>
+        <div data-testid="board-image" className={cn('board-image-plain h-full w-full overflow-hidden rounded-md', selected && 'ring-2 ring-ring/60')}>
           {picture}
         </div>
       )}

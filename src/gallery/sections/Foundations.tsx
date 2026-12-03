@@ -76,9 +76,9 @@ export function Foundations() {
             <Caption>In the page font, as chosen under Appearance</Caption>
           </div>
           <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 font-page">
-            {Object.entries(TEXT_SIZES).map(([id, size]) => (
-              <span key={id} style={{ fontSize: size }}>
-                Text {id.toUpperCase()} · {size}
+            {Object.entries(TEXT_SIZES).map(([id, scale]) => (
+              <span key={id} style={{ fontSize: `${scale}rem` }}>
+                Text {id.toUpperCase()} · {Math.round(scale * 100)}%
               </span>
             ))}
           </div>

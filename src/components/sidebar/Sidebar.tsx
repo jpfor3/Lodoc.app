@@ -427,7 +427,7 @@ function Section({
   return (
     <section ref={setNodeRef} className={cn('mt-4 rounded-md', highlighted && 'bg-sidebar-accent/60 ring-2 ring-primary/50')}>
       <div className="flex h-7 items-center justify-between pr-1 pl-2">
-        <h2 className="text-xs font-medium text-muted-foreground">
+        <h2 className="sidebar-section-label text-xs font-medium text-muted-foreground">
           {collapsible ? (
             <button
               type="button"

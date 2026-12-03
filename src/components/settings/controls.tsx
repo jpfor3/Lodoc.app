@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Lock } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -35,7 +35,7 @@ export function SettingsPanel({
       {title && (
         <div className="flex min-h-7 items-end justify-between gap-2 px-1">
           <div>
-            <h2 className="text-sm font-semibold">{title}</h2>
+            <h2 className="settings-panel-title text-sm font-semibold">{title}</h2>
             {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
           </div>
           {onReset && (
@@ -63,10 +63,13 @@ export function SettingRow({
   setting,
   stacked = false,
   nowrap = false,
+  disabledReason,
   children,
 }: {
   label: ReactNode
   hint?: ReactNode
+  /** Why the setting can't be changed now (the style or another setting decides it): the row steps back and says so */
+  disabledReason?: ReactNode
   /** The control's id, so the name is its label (switches) */
   htmlFor?: string
   setting?: string
@@ -78,6 +81,7 @@ export function SettingRow({
   return (
     <div
       data-setting={setting}
+      data-disabled={disabledReason ? true : undefined}
       className={cn(
         'scroll-mt-24 px-4 py-3.5 transition-colors data-[found=true]:bg-accent',
         stacked
@@ -87,13 +91,20 @@ export function SettingRow({
     >
       <div className={cn('min-w-0 space-y-0.5', nowrap ? 'flex-1' : 'sm:max-w-[60%]')}>
         {htmlFor ? (
-          <Label htmlFor={htmlFor} className="leading-normal">
+          <Label htmlFor={htmlFor} className={cn('leading-normal', disabledReason && 'text-muted-foreground')}>
             {label}
           </Label>
         ) : (
-          <div className="text-sm font-medium">{label}</div>
+          <div className={cn('text-sm font-medium', disabledReason && 'text-muted-foreground')}>{label}</div>
         )}
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        {disabledReason ? (
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Lock aria-hidden className="size-3 shrink-0" />
+            {disabledReason}
+          </p>
+        ) : (
+          hint && <p className="text-xs text-muted-foreground">{hint}</p>
+        )}
       </div>
       {children}
     </div>
@@ -220,7 +231,7 @@ export function PreviewTiles<T extends string>({
               <span aria-hidden className="relative block aspect-[16/7] w-full overflow-hidden border-b bg-muted/40">
                 {o.preview}
                 {chosen && (
-                  <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow-sm ring-2 ring-background friendly:bg-brand friendly:text-primary-foreground">
+                  <span className="settings-tile-check absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow-sm ring-2 ring-background friendly:bg-brand friendly:text-primary-foreground">
                     <Check className="size-3!" strokeWidth={3} />
                   </span>
                 )}
@@ -292,7 +303,7 @@ export function SwitchRow({
   hint,
   checked,
   onChange,
-  disabled,
+  disabledReason,
   setting,
 }: {
   id: string
@@ -300,17 +311,18 @@ export function SwitchRow({
   hint?: ReactNode
   checked: boolean
   onChange: (checked: boolean) => void
-  disabled?: boolean
+  /** Why it can't be switched now: the switch is off and disabled, and the row says why */
+  disabledReason?: ReactNode
   setting?: string
 }) {
   return (
-    <SettingRow label={label} hint={hint} htmlFor={id} setting={setting} nowrap>
+    <SettingRow label={label} hint={hint} htmlFor={id} setting={setting} disabledReason={disabledReason} nowrap>
       {/* An outlined track and a solid knob when off, so the switch and its state show at 3:1 or more */}
       <Switch
         id={id}
-        checked={checked}
+        checked={checked && !disabledReason}
         onCheckedChange={onChange}
-        disabled={disabled}
+        disabled={!!disabledReason}
         className="ml-auto shrink-0 data-unchecked:border-control-border data-unchecked:bg-muted dark:data-unchecked:bg-muted data-unchecked:**:data-[slot=switch-thumb]:bg-foreground/70"
       />
     </SettingRow>

@@ -1,0 +1,91 @@
+/* Shared by the app (index.css) and the website (site/: the appearance demo shows a texture per style). */
+
+/* Textures (Appearance panel): a layer that never takes clicks. The page texture lies on the background of
+   each [data-texture-surface] (the page; never on a board, which keeps just its dots), under everything on it:
+   cards, buttons and fields with a fill stay plain. The interface grain lies over the sidebar, menus, panels
+   and dialogs. Each texture sets
+   its image, tile size, strength and blend; the preview tiles in the panel use the same variables. */
+:root {
+    /* The interface grain */
+    --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --texture-blend: multiply;
+}
+:root.dark {
+    --texture-blend: soft-light;
+}
+/* Paper and Laid paper: tiles rendered by a shader (lib/paper-texture.ts sets --texture-paper-image,
+   --texture-laid-image and --paper-size); until then, or without WebGL, a CSS stand-in */
+:root[data-texture='paper'],
+[data-texture-sample='paper'] {
+    --texture: var(--texture-paper-image, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"));
+    --texture-size: var(--paper-size, 320px);
+    --texture-opacity: 0.18;
+}
+:root[data-texture='laid'],
+[data-texture-sample='laid'] {
+    --texture: var(--texture-laid-image, repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.35) 0 1px, transparent 1px 5px));
+    --texture-size: var(--paper-size, 100% 5px);
+    --texture-opacity: 0.18;
+}
+:root.dark:is([data-texture='paper'], [data-texture='laid']),
+.dark :is([data-texture-sample='paper'], [data-texture-sample='laid']) {
+    --texture-opacity: 0.22;
+}
+/* The papers are mostly light: in dark mode invert them and add only their highlights, so the page does not wash out */
+:root.dark:is([data-texture='paper'], [data-texture='laid']) [data-texture-surface]::after,
+.dark :is([data-texture-sample='paper'], [data-texture-sample='laid'])::after {
+    filter: invert(1);
+    mix-blend-mode: screen;
+}
+/* Dot grid: plain CSS, crisp at any zoom; drawn in the text color, so it follows tint and dark mode */
+:root[data-texture='dots'],
+[data-texture-sample='dots'] {
+    --texture: radial-gradient(circle, var(--foreground) 0.9px, transparent 1.4px);
+    --texture-size: 20px 20px;
+    --texture-opacity: 0.14;
+    --texture-blend: normal;
+}
+[data-texture-sample='dots'] {
+    --texture-size: 7px 7px;
+}
+/* Shapes (Friendly only, lib/appearance-options.ts): a small Memphis pattern in the characters' soft colours
+   (lib/buddies.ts): dots, rings, triangles, arches, squiggles, pluses and dashes, one to a cell of a 4×4 grid so they
+   spread evenly, none crossing the tile's edge. Faint: a sprinkle under the text, not a print. */
+:root[data-texture='shapes'],
+[data-texture-sample='shapes'] {
+    --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cpath d='M35.8 40.3q2.9 -5.8 5.8 0t5.8 0 5.8 0 5.8 0' fill='none' stroke='%237ac8f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='rotate(-15 47 40)'/%3E%3Cpath d='M112.3 67.9a6.7 6.7 0 0 1 13.4 0z' fill='%23faa6b2' transform='rotate(15 119 65)'/%3E%3Cpolygon points='232.9,15.8 240.8,29.5 225.0,29.5' fill='%23c2a7f4' stroke='%23c2a7f4' stroke-width='3' stroke-linejoin='round' transform='rotate(30 233 25)'/%3E%3Cpath d='M322.8 59.9h10.1M327.9 54.8v10.1' fill='none' stroke='%2384deaf' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='rotate(0 328 60)'/%3E%3Cpath d='M43.8 152.4q2.8 -5.6 5.6 0t5.6 0 5.6 0 5.6 0' fill='none' stroke='%2384deaf' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='rotate(45 55 152)'/%3E%3Cpath d='M123.4 149.6a8.2 8.2 0 0 1 16.4 0z' fill='%23f6da6f' transform='rotate(30 132 145)'/%3E%3Cpath d='M237.8 152.4h14.5' fill='none' stroke='%23fda578' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='rotate(-30 245 152)'/%3E%3Ccircle cx='315' cy='124' r='5.0' fill='%237ac8f5'/%3E%3Ccircle cx='51' cy='216' r='6.6' fill='none' stroke='%237ac8f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='130.8' cy='226.6' r='1.8' fill='%23faa6b2' transform='rotate(15 138 227)'/%3E%3Ccircle cx='138.4' cy='226.6' r='1.8' fill='%23faa6b2' transform='rotate(15 138 227)'/%3E%3Ccircle cx='146.0' cy='226.6' r='1.8' fill='%23faa6b2' transform='rotate(15 138 227)'/%3E%3Cpath d='M235.9 233.4h15.3' fill='none' stroke='%23c2a7f4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='rotate(-30 244 233)'/%3E%3Cpath d='M330.7 232.9h13.8M337.6 226.0v13.8' fill='none' stroke='%2384deaf' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='rotate(-15 338 233)'/%3E%3Cpolygon points='37.0,307.9 44.8,321.4 29.2,321.4' fill='%2384deaf' stroke='%2384deaf' stroke-width='3' stroke-linejoin='round' transform='rotate(30 37 317)'/%3E%3Ccircle cx='145' cy='302' r='6.2' fill='%23f6da6f'/%3E%3Ccircle cx='208' cy='314' r='6.2' fill='none' stroke='%23fda578' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='288.1' cy='328.8' r='1.8' fill='%237ac8f5' transform='rotate(15 296 329)'/%3E%3Ccircle cx='296.1' cy='328.8' r='1.8' fill='%237ac8f5' transform='rotate(15 296 329)'/%3E%3Ccircle cx='304.0' cy='328.8' r='1.8' fill='%237ac8f5' transform='rotate(15 296 329)'/%3E%3C/svg%3E");
+    --texture-size: 360px;
+    --texture-opacity: 0.35;
+    --texture-blend: normal;
+}
+:root.dark[data-texture='shapes'],
+.dark [data-texture-sample='shapes'] {
+    --texture-opacity: 0.14;
+}
+[data-texture-sample='shapes'] {
+    --texture-size: 200px;
+}
+[data-texture-sample='none'] {
+    --texture: none;
+}
+[data-texture-surface] {
+    isolation: isolate;
+}
+:root[data-texture]:not([data-texture='none']) [data-texture-surface]::after,
+[data-texture-sample]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Behind the surface's content, above its own background (the surface is isolated) */
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--texture);
+    background-size: var(--texture-size);
+    opacity: calc(var(--texture-opacity) * var(--texture-strength, 1));
+    mix-blend-mode: var(--texture-blend);
+}
+[data-texture-sample] {
+    position: relative;
+    isolation: isolate;
+}

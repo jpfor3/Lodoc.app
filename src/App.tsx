@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { PanelLeftOpen, Search, SquarePen } from 'lucide-react'
 import { MissingPage } from '@/components/MissingPage'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { BoardBreadcrumb } from '@/components/board/BoardBreadcrumb'
 import { CommandPalette } from '@/components/CommandPalette'
+import { DatabaseBlocked } from '@/components/DatabaseBlocked'
+import { FirstStepsPill } from '@/components/first-steps/FirstStepsPill'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { AppDnd } from '@/components/dnd/AppDnd'
 import { FolderView } from '@/components/folder/FolderView'
@@ -22,7 +24,7 @@ import { Sidebar } from '@/components/sidebar/Sidebar'
 import { Tip } from '@/components/Tip'
 import { Button } from '@/components/ui/button'
 import { boardTitle } from '@/db/boards'
-import { db } from '@/db/db'
+import { databaseBlocked, db } from '@/db/db'
 import { createNote, noteTitle } from '@/db/notes'
 import { useSidebarSwipe } from '@/hooks/useSidebarSwipe'
 import { useDiscardUntouchedNote } from '@/hooks/useDiscardUntouchedNote'
@@ -31,6 +33,7 @@ import { useMarkdownImport } from '@/hooks/useMarkdownImport'
 import { openNote, openSettings, useActivityTab, useRoute, useSettingsTab, useTagRoute } from '@/hooks/useRoute'
 import { useAppEvent } from '@/lib/app-events'
 import { WIDE_SCREEN } from '@/lib/appearance'
+import { isTyping } from '@/lib/keyboard'
 import { cn } from '@/lib/utils'
 
 // The editor is the bulk of the bundle; load it separately so the shell appears fast
@@ -45,9 +48,6 @@ const BoardPage = lazy(() => import('@/components/board/BoardPage'))
 const NoteHistoryDialog = lazy(() => import('@/components/note/NoteHistoryDialog'))
 
 const isNarrow = () => !window.matchMedia(WIDE_SCREEN).matches
-/** Typing "?" in a field or the editor must not open the shortcut list */
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 const LOADING = Symbol('loading')
 
 export default function App() {
@@ -86,6 +86,8 @@ export default function App() {
     LOADING,
   )
   const loading = page === LOADING || page.key !== routeKey
+  // Nothing can load while another tab holds an older version of the database open: say so, rather than an empty page
+  const blocked = useSyncExternalStore(databaseBlocked.subscribe, databaseBlocked.get)
   const note = loading ? undefined : page.note
   const folder = loading ? undefined : page.folder
   const board = loading ? undefined : page.board
@@ -272,7 +274,9 @@ export default function App() {
             className={onBoard ? 'min-h-0 flex-1 overflow-hidden' : '@container min-h-0 flex-1 overflow-y-auto'}
             onScroll={(e) => setScrolledPage(e.currentTarget.scrollTop > 4 ? location.hash : null)}
           >
-            {loading ? null : current?.type === 'note' ? (
+            {blocked ? (
+              <DatabaseBlocked />
+            ) : loading ? null : current?.type === 'note' ? (
               <Suspense fallback={null}>
                 <NoteEditor key={current.note.id} note={current.note} />
               </Suspense>
@@ -295,6 +299,8 @@ export default function App() {
               <HomeView empty={<Welcome />} />
             )}
           </div>
+          {/* The first steps, small, for whoever came straight into a note (components/first-steps) */}
+          {!blocked && (current?.type === 'note' || current?.type === 'folder') && <FirstStepsPill />}
         </main>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} newNoteFolderId={newNoteFolderId} />

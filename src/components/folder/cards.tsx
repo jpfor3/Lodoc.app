@@ -42,7 +42,7 @@ export function CardShell({
     <RowContextMenu entries={entries}>
       <div
         className={cn(
-          'group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card shadow-xs transition-colors hover:border-ring/60 hover:bg-accent/40 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring/60',
+          'card-shell group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card shadow-xs transition-colors hover:border-ring/60 hover:bg-accent/40 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring/60',
           className,
         )}
       >

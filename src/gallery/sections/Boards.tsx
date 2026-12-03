@@ -8,6 +8,7 @@ import { toFlowEdge, toFlowNode, withCardView, type BoardFlowEdge, type BoardFlo
 import { FrameNode } from '@/components/board/nodes/FrameNode'
 import { ImageNode } from '@/components/board/nodes/ImageNode'
 import { NoteNode } from '@/components/board/nodes/NoteNode'
+import { StickyNode } from '@/components/board/nodes/StickyNode'
 import { TextNode } from '@/components/board/nodes/TextNode'
 import { ZoomSlider } from '@/components/board/ZoomSlider'
 import type { BoardNode } from '@/db/schema'
@@ -15,7 +16,7 @@ import { GalleryEditor } from '../GalleryEditor'
 import { BOARD, SYNC, TRIP } from '../samples'
 import { Example, Section } from '../Example'
 
-const nodeTypes = { note: NoteNode, text: TextNode, image: ImageNode, frame: FrameNode }
+const nodeTypes = { note: NoteNode, text: TextNode, sticky: StickyNode, image: ImageNode, frame: FrameNode }
 const edgeTypes = { arrow: ArrowEdge }
 const notes = new Map([TRIP, SYNC].map((n) => [n.id, n]))
 const nothing = () => undefined
@@ -25,7 +26,7 @@ export function Boards() {
     <Section
       id="boards"
       title="Boards"
-      intro="The app's board items on a canvas: a frame, note cards, a text, a plain picture and a Polaroid, with arrows. Drag, resize, zoom, select an item for its toolbar, double-click a text to edit it. Nothing is saved."
+      intro="The app's board items on a canvas: frames (one coloured), note cards, a text, sticky notes, a plain picture and a Polaroid, with straight and curved arrows. Drag, resize, zoom, select an item for its toolbar, double-click a text or a sticky note to edit it. Nothing is saved."
     >
       <Example title="A board" source="components/board/nodes/, components/board/ArrowEdge.tsx" plain>
         <div className="relative h-[40rem] overflow-hidden rounded-xl border max-sm:h-[32rem]">
@@ -74,12 +75,17 @@ function Canvas() {
         patch(id, (d) => ({ ...d, alt }) as BoardNode)
         done()
       },
+      setColor: (id, color) => patch(id, (d) => ({ ...d, color }) as BoardNode),
       connectFrom: nothing,
       setEdgeLabel: (id, label) => {
-        setEdges((es) => es.map((e) => (e.id === id ? { ...e, data: { label: label.trim() || undefined } } : e)))
+        setEdges((es) => es.map((e) => (e.id === id ? { ...e, data: { ...e.data, label: label.trim() || undefined } } : e)))
         done()
       },
       reverseEdge: (id) => setEdges((es) => es.map((e) => (e.id === id ? { ...e, source: e.target, target: e.source } : e))),
+      setEdgeShape: (id, shape) => setEdges((es) => es.map((e) => (e.id === id ? { ...e, data: { ...e.data, shape } } : e))),
+      reconnectEdge: (id, end, nodeId) =>
+        setEdges((es) => es.map((e) => (e.id === id && (end === 'source' ? e.target : e.source) !== nodeId ? { ...e, [end]: nodeId } : e))),
+      pickEdgeEnd: nothing,
       removeEdges: (ids) => setEdges((es) => es.filter((e) => !ids.includes(e.id))),
       beginInteraction: nothing,
     }

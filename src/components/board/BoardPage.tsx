@@ -7,66 +7,64 @@ import {
   ReactFlow,
   ReactFlowProvider,
   applyEdgeChanges,
-  applyNodeChanges,
   useNodesInitialized,
   useReactFlow,
   useStore,
   type Connection,
   type EdgeChange,
-  type NodeChange,
   type XYPosition,
 } from '@xyflow/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { nanoid } from 'nanoid'
 import { useTheme } from 'next-themes'
 import { LayoutGrid } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { useBottomUi } from '@/hooks/useBottomUi'
+import { openNote } from '@/hooks/useRoute'
+import { useWideScreen } from '@/hooks/useWideScreen'
+import { PointMenu } from '@/components/ItemMenu'
 import { Tip } from '@/components/Tip'
 import { Button } from '@/components/ui/button'
 import { useAppEvent } from '@/lib/app-events'
-import { motionMs, playOnce, reducedMotion } from '@/lib/joy'
-import { isTouchScreen } from '@/lib/keyboard'
-import { BoardTitle } from './BoardTitle'
-import { FIT_PADDING } from './board-context'
+import { playOnce, reducedMotion, motionMs } from '@/lib/joy'
+import { isTouchScreen, isTyping } from '@/lib/keyboard'
 import { notify } from '@/lib/notify'
 import { useRegisterCanvasDrop } from '@/components/dnd/dnd-registry'
 import type { DndData } from '@/components/sidebar/tree-dnd'
-import { addImageAsset, isImageFile } from '@/db/assets'
-import { updateBoard } from '@/db/boards'
+import { isImageFile } from '@/db/assets'
+import { putBackBoardItems, updateBoard } from '@/db/boards'
 import { db } from '@/db/db'
-import type { Board, BoardNode, Note, NoteCardView } from '@/db/schema'
+import type { ArrowShape, Board, BoardColor, BoardNode, Note, NoteCardView } from '@/db/schema'
 import { cn } from '@/lib/utils'
+import { align as alignItems, bringToFront, carryAlong, distribute as distributeItems, sendToBack, topLevel, type Alignment, type Item, type Moves } from './arrange'
 import { ArrowEdge } from './ArrowEdge'
-import { BoardContext, type Box } from './board-context'
-import { BoardFab } from './BoardFab'
+import { BoardContext, FIT_PADDING, HEADER_HEIGHT, type BoardContextValue, type Box } from './board-context'
+import { menuEntries, menuLabel, type MenuActions, type MenuTarget } from './board-menu-entries'
+import { BoardEmptyHint } from './BoardEmptyHint'
+import { BoardTitle } from './BoardTitle'
 import { CardViewMenu } from './CardViewMenu'
 import { ConnectPicker } from './ConnectPicker'
 import { NodeSearch } from './NodeSearch'
-import { tidyLayout } from './tidy'
+import { NotePicker } from './NotePicker'
+import { SelectionToolbar } from './SelectionToolbar'
+import { SnapGuides } from './SnapGuides'
+import { ToolDock } from './ToolDock'
+import { bounds, center } from './geometry'
+import { rememberStickyColor, useAddItems } from './use-add-items'
+import { useBoardClipboard } from './use-board-clipboard'
+import { openBoard, useBoardDocument } from './use-board-document'
+import { useBoardDrag } from './use-board-drag'
+import { useBoardShortcuts, type Tool } from './use-board-shortcuts'
+import { useLongPress } from './use-long-press'
 import { useMinimapSetting } from './use-minimap'
+import { useTidy } from './use-tidy'
 import { ZoomSlider } from './ZoomSlider'
-import {
-  DEFAULT_CARD_HEIGHT,
-  TITLE_HEIGHT,
-  framesFirst,
-  insideFrame,
-  itemLabel,
-  toBoardEdge,
-  toBoardNode,
-  toFlowEdge,
-  toFlowNode,
-  withCardView,
-  type BoardFlowEdge,
-  type BoardFlowNode,
-} from './flow'
+import { itemLabel, nodeRect, toBoardEdge, toBoardNode, toFlowEdge, withCardView, type BoardFlowEdge, type BoardFlowNode } from './flow'
 import { FrameNode } from './nodes/FrameNode'
 import { ImageNode } from './nodes/ImageNode'
 import { NoteNode } from './nodes/NoteNode'
+import { StickyNode } from './nodes/StickyNode'
 import { TextNode } from './nodes/TextNode'
-
-/** Height of the page header that floats over the canvas (App.tsx, h-12) */
-const HEADER_HEIGHT = 48
 
 // The editor is the heaviest part of the app; it is only loaded once a card is edited (or a note is opened)
 const NoteEditor = lazy(() => import('@/components/editor/NoteEditor').then((m) => ({ default: m.NoteEditor })))
@@ -77,11 +75,10 @@ const renderEditor = (note: Note) => (
   </Suspense>
 )
 
-const nodeTypes = { note: NoteNode, text: TextNode, image: ImageNode, frame: FrameNode }
+const nodeTypes = { note: NoteNode, text: TextNode, sticky: StickyNode, image: ImageNode, frame: FrameNode }
 const edgeTypes = { arrow: ArrowEdge }
 const NO_NOTES = new Map<string, Note>()
-/** Where an item goes (frames also get a size) */
-type Move = { x: number; y: number; width?: number; height?: number }
+const KIND_NAMES: Record<BoardNode['type'], string> = { note: 'Note', text: 'Text', sticky: 'Sticky note', image: 'Image', frame: 'Frame' }
 
 /** The board canvas. Loaded lazily, so React Flow is its own chunk. */
 export default function BoardPage({ board }: { board: Board }) {
@@ -92,33 +89,16 @@ export default function BoardPage({ board }: { board: Board }) {
   )
 }
 
-/*
- * State model (see the spike findings in the plan):
- *  - The database is the source of truth; React Flow runs controlled with a local copy of the nodes.
- *  - Every save is computed from an explicit next state (never from a ref that may lag a render).
- *  - Changes arriving from the database are applied only while nothing is being dragged, resized or
- *    typed; if one arrives in between, it is applied as soon as the interaction ends.
- */
+/** The arrow tool: waiting for the item an arrow starts at (from: null), then for the one it points to */
+type ArrowMode = { from: string | null } | null
+
 function Canvas({ board }: { board: Board }) {
   const { resolvedTheme } = useTheme()
-  // Notifications keep clear of the + button and the zoom bar
+  // Notifications keep clear of the tools and the zoom bar
   useBottomUi('board')
-  const [nodes, setNodes] = useState<BoardFlowNode[]>(() => board.nodes.map(toFlowNode))
-  const [edges, setEdges] = useState<BoardFlowEdge[]>(() => (board.edges ?? []).map(toFlowEdge))
-  const [interacting, setInteracting] = useState(false)
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [seededAt, setSeededAt] = useState(board.updatedAt)
-
-  // Database → canvas, keeping the selection. (Render-time update: the documented way to derive state from props.)
-  if (seededAt !== board.updatedAt && !interacting && editingId === null) {
-    setSeededAt(board.updatedAt)
-    setNodes((prev) =>
-      board.nodes.map((n) => ({ ...toFlowNode(n), selected: prev.find((p) => p.id === n.id)?.selected })),
-    )
-    setEdges((prev) =>
-      (board.edges ?? []).map((e) => ({ ...toFlowEdge(e), selected: prev.find((p) => p.id === e.id)?.selected })),
-    )
-  }
+  const wide = useWideScreen()
+  const doc = useBoardDocument(board)
+  const { nodes, edges, setNodes, setEdges, nodesRef, edgesRef, editingId, setEditingId, commit, interacting } = doc
 
   const rf = useReactFlow()
   const container = useRef<HTMLDivElement | null>(null)
@@ -129,12 +109,16 @@ function Canvas({ board }: { board: Board }) {
   })
   const noteOver = isOver && dragged?.data.current?.type === 'note'
   const [filesOver, setFilesOver] = useState(false)
-  const nodesRef = useRef(nodes)
-  const edgesRef = useRef(edges)
-  useEffect(() => {
-    nodesRef.current = nodes
-    edgesRef.current = edges
-  }, [nodes, edges])
+
+  /** An item's box as drawn: a text item grows past its set height with its text */
+  const drawnRect = useCallback(
+    (n: BoardFlowNode) => {
+      const measured = rf.getInternalNode(n.id)?.measured
+      const r = nodeRect(n)
+      return { ...r, width: measured?.width ?? r.width, height: measured?.height ?? r.height }
+    },
+    [rf],
+  )
 
   // A saved view can show nothing on another screen (a board arranged on a wide desktop, opened on a phone):
   // when no item is in view on opening, everything is fitted in once
@@ -148,16 +132,12 @@ function Canvas({ board }: { board: Board }) {
     const from = rf.screenToFlowPosition({ x: r.left, y: r.top + HEADER_HEIGHT })
     const to = rf.screenToFlowPosition({ x: r.right, y: r.bottom })
     const inView = nodesRef.current.some((n) => {
-      const { x, y } = rf.getInternalNode(n.id)?.internals.positionAbsolute ?? n.position
-      const w = n.width ?? n.measured?.width ?? n.data.width
-      const h = n.height ?? n.measured?.height ?? n.data.height
       // In view = its middle is on screen (a card peeking in at the edge doesn't count)
-      const cx = x + w / 2
-      const cy = y + h / 2
-      return cx > from.x && cx < to.x && cy > from.y && cy < to.y
+      const c = center(drawnRect(n))
+      return c.x > from.x && c.x < to.x && c.y > from.y && c.y < to.y
     })
     if (!inView) void rf.fitView({ padding: FIT_PADDING, maxZoom: 1 })
-  }, [nodesInitialized, rf])
+  }, [nodesInitialized, rf, nodesRef, drawnRect])
 
   // ---- sparks of joy: items settle where they land, new arrows draw themselves in ---------
 
@@ -189,471 +169,10 @@ function Canvas({ board }: { board: Board }) {
     )
   }, [])
 
-  /**
-   * Shows the new state at once and saves it; the interaction ends when the save is done. Arrows whose
-   * items are gone are dropped here, whichever way the items were removed.
-   */
-  const commit = useCallback(
-    async (next: BoardFlowNode[], { edges: nextEdges = edgesRef.current, ...extra }: { noteView?: NoteCardView; edges?: BoardFlowEdge[] } = {}) => {
-      const ids = new Set(next.map((n) => n.id))
-      const kept = nextEdges.filter((e) => ids.has(e.source) && ids.has(e.target))
-      // Synchronously, so a second change before the next render builds on this one
-      nodesRef.current = next
-      edgesRef.current = kept
-      setNodes(next)
-      setEdges(kept)
-      try {
-        await updateBoard(board.id, { nodes: next.map(toBoardNode), edges: kept.map(toBoardEdge), ...extra })
-      } finally {
-        setInteracting(false)
-      }
-    },
-    [board.id],
-  )
-
-  const removeNodes = useCallback(
-    (ids: string[]) => void commit(nodesRef.current.filter((n) => !ids.includes(n.id))),
-    [commit],
-  )
-
-  const resizeEnd = useCallback(
-    (id: string, box: Box) =>
-      void commit(
-        nodesRef.current.map((n) =>
-          n.id === id ? { ...n, position: { x: box.x, y: box.y }, width: box.width, height: box.height } : n,
-        ),
-      ),
-    [commit],
-  )
-
   const noteView = board.noteView ?? 'full'
-
-  const setCardView = useCallback(
-    (id: string, view: NoteCardView) =>
-      void commit(nodesRef.current.map((n) => (n.id === id ? withCardView(n, view) : n))),
-    [commit],
-  )
-
-  /** The toolbar: every note card switches, and new cards start in this view */
-  const setAllCardViews = useCallback(
-    (view: NoteCardView) => void commit(nodesRef.current.map((n) => withCardView(n, view)), { noteView: view }),
-    [commit],
-  )
-
-  const withData = (n: BoardFlowNode, patch: Partial<Extract<BoardNode, { type: 'text' }>>): BoardFlowNode => ({
-    ...n,
-    data: { ...n.data, ...patch } as BoardNode,
-  })
-
-  const growText = useCallback((id: string, textarea: HTMLTextAreaElement) => {
-    // Measure what the text needs (auto height), and only ever grow the box while typing
-    textarea.style.height = 'auto'
-    const needed = Math.ceil(textarea.scrollHeight) + 16
-    textarea.style.height = ''
-    setNodes((ns) => ns.map((n) => (n.id === id && (n.height ?? 0) < needed ? { ...n, height: needed } : n)))
-  }, [])
-
-  const commitText = useCallback(
-    (id: string, text: string) => {
-      setEditingId(null)
-      void commit(
-        text.trim() === ''
-          ? nodesRef.current.filter((n) => n.id !== id) // an empty annotation is removed
-          : nodesRef.current.map((n) => (n.id === id ? withData(n, { text }) : n)),
-      )
-    },
-    [commit],
-  )
-
-  const setTextSize = useCallback(
-    (id: string, size: 's' | 'm' | 'l') =>
-      void commit(nodesRef.current.map((n) => (n.id === id ? withData(n, { size }) : n))),
-    [commit],
-  )
-
-  const renameFrame = useCallback(
-    (id: string, title: string) => {
-      setEditingId(null)
-      void commit(
-        nodesRef.current.map((n) =>
-          n.id === id && n.data.type === 'frame' ? { ...n, data: { ...n.data, title: title.trim() } } : n,
-        ),
-      )
-    },
-    [commit],
-  )
-
-  const setImageStyle = useCallback(
-    (id: string, style: 'plain' | 'polaroid') =>
-      void commit(nodesRef.current.map((n) => (n.id === id && n.data.type === 'image' ? { ...n, data: { ...n.data, style } } : n))),
-    [commit],
-  )
-
-  const setImageCaption = useCallback(
-    (id: string, caption: string) => {
-      setEditingId(null)
-      const alt = caption.trim()
-      void commit(
-        nodesRef.current.map((n) => {
-          if (n.id !== id || n.data.type !== 'image') return n
-          const data = { ...n.data }
-          if (alt) data.alt = alt
-          else delete data.alt
-          return { ...n, data }
-        }),
-      )
-    },
-    [commit],
-  )
-
-  // ---- arrows ----------------------------------------------------------------------------
-
-  const commitEdges = useCallback(
-    (next: BoardFlowEdge[]) => void commit(nodesRef.current, { edges: next }),
-    [commit],
-  )
-
-  /** A new arrow (selected), unless the same one exists already */
-  const connect = useCallback(
-    (source: string, target: string) => {
-      if (source === target) return
-      if (edgesRef.current.some((e) => e.source === source && e.target === target)) return
-      const id = nanoid()
-      commitEdges([
-        ...edgesRef.current.map((e) => (e.selected ? { ...e, selected: false } : e)),
-        { ...toFlowEdge({ id, source, target }), selected: true },
-      ])
-      drawIn(id)
-    },
-    [commitEdges, drawIn],
-  )
-
-  const setEdgeLabel = useCallback(
-    (id: string, label: string) => {
-      setEditingId(null)
-      commitEdges(edgesRef.current.map((e) => (e.id === id ? { ...e, data: { label: label.trim() || undefined } } : e)))
-    },
-    [commitEdges],
-  )
-
-  const reverseEdge = useCallback(
-    (id: string) =>
-      commitEdges(edgesRef.current.map((e) => (e.id === id ? { ...e, source: e.target, target: e.source } : e))),
-    [commitEdges],
-  )
-
-  const removeEdges = useCallback(
-    (ids: string[]) => commitEdges(edgesRef.current.filter((e) => !ids.includes(e.id))),
-    [commitEdges],
-  )
-
-  // "Connect to…": the item the picker draws an arrow from
-  const [connectingFrom, setConnectingFrom] = useState<string | null>(null)
-
-  // ---- frames carry what lies on them ----------------------------------------------------
-
-  /** Set when a drag starts with frames in it: those frames' start positions and the items inside them */
-  const carried = useRef<{ frames: Map<string, XYPosition>; items: Map<string, { frame: string; start: XYPosition }> } | null>(
-    null,
-  )
-
-  const startDrag = useCallback((dragged: BoardFlowNode[]) => {
-    setInteracting(true)
-    const frames = dragged.filter((n) => n.data.type === 'frame')
-    carried.current = null
-    if (!frames.length) return
-    const draggedIds = new Set(dragged.map((n) => n.id))
-    const items = new Map<string, { frame: string; start: XYPosition }>()
-    for (const frame of frames) {
-      for (const n of insideFrame(frame, nodesRef.current)) {
-        if (!draggedIds.has(n.id) && !items.has(n.id)) items.set(n.id, { frame: frame.id, start: n.position })
-      }
-    }
-    carried.current = { frames: new Map(frames.map((f) => [f.id, f.position])), items }
-  }, [])
-
-  /** Where the carried items are now, given where the dragged frames are */
-  const carriedPositions = useCallback((dragged: BoardFlowNode[]) => {
-    const c = carried.current
-    if (!c?.items.size) return new Map<string, XYPosition>()
-    const now = new Map(dragged.map((n) => [n.id, n.position]))
-    return new Map(
-      [...c.items].map(([id, { frame, start }]) => {
-        const from = c.frames.get(frame)!
-        const to = now.get(frame) ?? from
-        return [id, { x: start.x + to.x - from.x, y: start.y + to.y - from.y }] as const
-      }),
-    )
-  }, [])
-
-  const drag = useCallback(
-    (dragged: BoardFlowNode[]) => {
-      const positions = carriedPositions(dragged)
-      if (positions.size) setNodes((ns) => ns.map((n) => (positions.has(n.id) ? { ...n, position: positions.get(n.id)! } : n)))
-    },
-    [carriedPositions],
-  )
-
-  const stopDrag = useCallback(
-    (dragged: BoardFlowNode[]) => {
-      const positions = carriedPositions(dragged)
-      carried.current = null
-      for (const n of dragged) positions.set(n.id, n.position)
-      void commit(nodesRef.current.map((n) => (positions.has(n.id) ? { ...n, position: positions.get(n.id)! } : n)))
-      settle(dragged.map((n) => n.id))
-    },
-    [carriedPositions, commit, settle],
-  )
-
-  // ---- adding items ----------------------------------------------------------------------
-
-  const viewportCenter = useCallback((): XYPosition => {
-    // The visible middle: the part of the canvas below the header that floats over it
-    const r = container.current!.getBoundingClientRect()
-    return rf.screenToFlowPosition({ x: r.left + r.width / 2, y: r.top + HEADER_HEIGHT + (r.height - HEADER_HEIGHT) / 2 })
-  }, [rf])
-
-  /**
-   * Top-left for a new item. Dropped somewhere (`at`): right there, nudged so it never lands exactly on
-   * another item. Added with a button: the free spot closest to the middle of the view, so items don't pile
-   * up; frames don't count as taken, since items are meant to go inside them.
-   */
-  const place = useCallback(
-    (size: { width: number; height: number }, at?: XYPosition) => {
-      if (at) {
-        let x = at.x - size.width / 2
-        let y = at.y - size.height / 2
-        while (nodesRef.current.some((n) => Math.abs(n.position.x - x) < 12 && Math.abs(n.position.y - y) < 12)) {
-          x += 24
-          y += 24
-        }
-        return { x, y }
-      }
-      const GAP = 24
-      const center = viewportCenter()
-      const taken = nodesRef.current
-        .filter((n) => n.type !== 'frame')
-        .map((n) => ({
-          x: n.position.x,
-          y: n.position.y,
-          // What is drawn (React Flow's measurement): a text item grows past its set height with its text
-          w: rf.getInternalNode(n.id)?.measured.width ?? n.width ?? n.data.width,
-          h: rf.getInternalNode(n.id)?.measured.height ?? n.height ?? n.data.height,
-        }))
-      const free = (x: number, y: number) =>
-        taken.every((t) => x + size.width + GAP <= t.x || t.x + t.w + GAP <= x || y + size.height + GAP <= t.y || t.y + t.h + GAP <= y)
-      // Candidate spots on a grid of the item's own size around the middle, nearest first
-      const stepX = size.width + GAP
-      const stepY = size.height + GAP
-      const spots: XYPosition[] = []
-      for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) spots.push({ x: center.x - size.width / 2 + i * stepX, y: center.y - size.height / 2 + j * stepY })
-      const distance = (s: XYPosition) => Math.hypot(s.x + size.width / 2 - center.x, s.y + size.height / 2 - center.y)
-      spots.sort((a, b) => distance(a) - distance(b))
-      return spots.find((s) => free(s.x, s.y)) ?? { x: center.x - size.width / 2, y: center.y - size.height / 2 }
-    },
-    [viewportCenter, rf],
-  )
-
-  /** Adds an item, selects it (and only it). Text items are not saved until they have text. */
-  const addNode = useCallback(
-    (node: BoardNode, { persist = true } = {}) => {
-      const next = framesFirst([
-        ...nodesRef.current.map((n) => (n.selected ? { ...n, selected: false } : n)),
-        { ...toFlowNode(node), selected: true },
-      ])
-      if (persist) void commit(next)
-      else {
-        nodesRef.current = next
-        setNodes(next)
-      }
-      settle([node.id])
-    },
-    [commit, settle],
-  )
-
-  /** Selects an item (only it) and zooms to it, also when it is far outside the view. */
-  const focusNode = useCallback(
-    (id: string) => {
-      setNodes((ns) => ns.map((n) => ({ ...n, selected: n.id === id })))
-      void rf.fitView({ nodes: [{ id }], duration: motionMs(300), padding: 0.4, maxZoom: 1 })
-    },
-    [rf],
-  )
-
-  const addNote = useCallback(
-    (noteId: string, at?: XYPosition) => {
-      const existing = nodesRef.current.find((n) => n.data.type === 'note' && n.data.noteId === noteId)
-      if (existing) {
-        // One card per note per board: show the one that is already there
-        focusNode(existing.id)
-        return
-      }
-      const collapsed = noteView === 'title'
-      const size = { width: 300, height: collapsed ? TITLE_HEIGHT : DEFAULT_CARD_HEIGHT }
-      addNode({
-        id: nanoid(),
-        type: 'note',
-        noteId,
-        ...(noteView === 'full' ? {} : { view: noteView }),
-        ...(collapsed ? { restoreHeight: DEFAULT_CARD_HEIGHT } : {}),
-        ...place(size, at),
-        ...size,
-      })
-    },
-    [addNode, place, focusNode, noteView],
-  )
-
-  const addText = useCallback(
-    (at?: XYPosition) => {
-      const size = { width: 240, height: 48 }
-      const id = nanoid()
-      // Room for a line of text: an empty text item is shorter than it will be once typed in
-      addNode({ id, type: 'text', text: '', size: 'm', ...place({ ...size, height: 80 }, at), ...size }, { persist: false })
-      setEditingId(id)
-    },
-    [addNode, place],
-  )
-
-  const addImages = useCallback(
-    async (files: File[], at?: XYPosition) => {
-      for (const file of files) {
-        try {
-          const asset = await addImageAsset(file)
-          // Show at most 320 px on the long side (and at least 96, so tiny icons can still be grabbed)
-          const side = Math.max(asset.width, asset.height)
-          const scale = Math.min(Math.max(side, 96), 320) / side
-          const size = { width: Math.round(asset.width * scale), height: Math.round(asset.height * scale) }
-          addNode({ id: nanoid(), type: 'image', assetId: asset.id, ...place(size, at), ...size })
-        } catch (error) {
-          notify(error instanceof Error ? error.message : 'Could not add the image.', { level: 'error' })
-        }
-      }
-    },
-    [addNode, place],
-  )
-
-  /** A frame around the selected items, or an empty one in the middle of the view; its name is edited right away */
-  const addFrame = useCallback(() => {
-    const selected = nodesRef.current.filter((n) => n.selected)
-    let box = { width: 560, height: 360, ...place({ width: 560, height: 360 }) }
-    if (selected.length) {
-      const PAD = 32
-      const left = Math.min(...selected.map((n) => n.position.x))
-      const top = Math.min(...selected.map((n) => n.position.y))
-      const right = Math.max(...selected.map((n) => n.position.x + (n.width ?? n.measured?.width ?? n.data.width)))
-      const bottom = Math.max(...selected.map((n) => n.position.y + (n.height ?? n.measured?.height ?? n.data.height)))
-      // Extra room at the top for the frame's name
-      box = { x: left - PAD, y: top - PAD - 40, width: right - left + 2 * PAD, height: bottom - top + 2 * PAD + 40 }
-    }
-    const id = nanoid()
-    addNode({ id, type: 'frame', title: '', ...box })
-    setEditingId(id)
-  }, [addNode, place])
-
-  // ---- tidy up ---------------------------------------------------------------------------
-
-  /** The items glide to new boxes (unless motion is reduced), then the result is saved */
-  const moveTo = useCallback(
-    (boxes: Map<string, Move>) => {
-      const from = nodesRef.current
-      const target = from.map((n) => {
-        const box = boxes.get(n.id)
-        if (!box) return n
-        return { ...n, position: { x: box.x, y: box.y }, ...(box.width !== undefined ? { width: box.width, height: box.height } : {}) }
-      })
-      const done = () => {
-        void commit(target)
-        void rf.fitView({ padding: FIT_PADDING, maxZoom: 1, duration: motionMs(300) })
-      }
-      if (reducedMotion()) return done()
-      setInteracting(true)
-      const DURATION = 320
-      const start = performance.now()
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / DURATION)
-        const k = 1 - (1 - t) ** 3 // ease out
-        const mix = (a: number, b: number) => a + (b - a) * k
-        setNodes(
-          from.map((n, i) => {
-            const to = target[i]
-            if (to === n) return n
-            return {
-              ...n,
-              position: { x: mix(n.position.x, to.position.x), y: mix(n.position.y, to.position.y) },
-              ...(to.width !== n.width ? { width: mix(n.width ?? to.width!, to.width!), height: mix(n.height ?? to.height!, to.height!) } : {}),
-            }
-          }),
-        )
-        if (t < 1) requestAnimationFrame(step)
-        else done()
-      }
-      requestAnimationFrame(step)
-    },
-    [commit, rf],
-  )
-
-  /** The last tidy-up: where the items were before, and where it put them */
-  const lastTidy = useRef<{ previous: Map<string, Move>; tidied: Map<string, Move> } | null>(null)
-
-  /**
-   * Every item in neat rows, without overlaps (see tidy.ts). Quietly, without a message: the change is right
-   * there to see. Ctrl+Z puts them back where they were, as long as nothing has moved since.
-   */
-  const tidyUp = useCallback(() => {
-    const before = nodesRef.current
-    if (before.length < 2) return
-    const size = (n: BoardFlowNode) => {
-      // What is drawn: a text item grows past its set height with its text
-      const measured = rf.getInternalNode(n.id)?.measured
-      return { width: measured?.width ?? n.width ?? n.data.width, height: measured?.height ?? n.height ?? n.data.height }
-    }
-    const boxes = tidyLayout(
-      before.map((n) => ({ id: n.id, frame: n.data.type === 'frame', x: n.position.x, y: n.position.y, ...size(n) })),
-    )
-    // Only frames change size; everything else keeps its own
-    const frames = new Set(before.filter((n) => n.data.type === 'frame').map((n) => n.id))
-    const moves = new Map<string, Move>([...boxes].map(([id, box]) => [id, frames.has(id) ? box : { x: box.x, y: box.y }]))
-    const previous = new Map<string, Move>(before.map((n) => [n.id, { x: n.position.x, y: n.position.y, width: n.width, height: n.height }]))
-    lastTidy.current = { previous, tidied: moves }
-    moveTo(moves)
-  }, [rf, moveTo])
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return
-      if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable="true"]')) return
-      const last = lastTidy.current
-      if (!last) return
-      // Only while the board still looks the way the tidy-up left it
-      const untouched = nodesRef.current.every((n) => {
-        const box = last.tidied.get(n.id)
-        return !box || (Math.abs(n.position.x - box.x) < 0.5 && Math.abs(n.position.y - box.y) < 0.5)
-      })
-      lastTidy.current = null
-      if (!untouched) return
-      e.preventDefault()
-      moveTo(last.previous)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [moveTo])
-
-  useAppEvent('tidy-board', tidyUp)
-
-  useRegisterCanvasDrop(({ noteId, x, y }) => addNote(noteId, rf.screenToFlowPosition({ x, y })))
-
-  // Paste images with Ctrl+V (unless the user is typing somewhere)
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable="true"]')) return
-      const files = [...(e.clipboardData?.files ?? [])].filter(isImageFile)
-      if (!files.length) return
-      e.preventDefault()
-      void addImages(files)
-    }
-    window.addEventListener('paste', onPaste)
-    return () => window.removeEventListener('paste', onPaste)
-  }, [addImages])
+  const add = useAddItems(doc, container, { noteView, settle })
+  const { onNodesChange, startDrag, stopDrag, guides, dropFrameId } = useBoardDrag(doc, container, settle)
+  const { tidyUp, finishTidy } = useTidy(doc)
 
   // Referenced notes: one query for the whole board, so a rename or edit anywhere updates every card
   const idsKey = useMemo(
@@ -668,8 +187,364 @@ function Canvas({ board }: { board: Board }) {
     [idsKey],
     NO_NOTES,
   )
-
   const noteIdsOnBoard = useMemo(() => new Set(idsKey ? idsKey.split(',') : []), [idsKey])
+
+  // ---- removing, with a way back ---------------------------------------------------------
+
+  /**
+   * Removes items and arrows in one step. Removing items says so, with Undo: that puts them back wherever the board
+   * is by then (even after leaving it). Arrows alone go quietly; Ctrl+Z brings them back.
+   */
+  const removeItems = useCallback(
+    (nodeIds: string[], edgeIds: string[], verb = 'Removed') => {
+      const gone = new Set(nodeIds)
+      const goneEdges = new Set(edgeIds)
+      const removed = nodesRef.current.filter((n) => gone.has(n.id))
+      const kept = nodesRef.current.filter((n) => !gone.has(n.id))
+      const keptIds = new Set(kept.map((n) => n.id))
+      const removedEdges = edgesRef.current.filter((e) => goneEdges.has(e.id) || !keptIds.has(e.source) || !keptIds.has(e.target))
+      commit(kept, { edges: edgesRef.current.filter((e) => !goneEdges.has(e.id)) })
+      if (!removed.length) return
+      const items = { nodes: removed.map(toBoardNode), edges: removedEdges.map(toBoardEdge) }
+      const what = removed.length === 1 ? `“${itemLabel(removed[0].data, notes)}”` : `${removed.length} items`
+      const boardId = board.id
+      notify(verb === 'Removed' ? `Removed ${what} from the board` : `${verb} ${what}`, {
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            const open = openBoard(boardId)
+            if (open) open(items)
+            else void putBackBoardItems(boardId, items.nodes, items.edges)
+          },
+        },
+      })
+    },
+    [commit, nodesRef, edgesRef, notes, board.id],
+  )
+  const removeNodes = useCallback((ids: string[]) => removeItems(ids, []), [removeItems])
+
+  const clipboard = useBoardClipboard(doc, add, { container, notes, settle, removeItems })
+
+  // ---- changing items --------------------------------------------------------------------
+
+  const patch = useCallback(
+    (id: string, change: (data: BoardNode) => BoardNode, merge?: string) =>
+      commit(nodesRef.current.map((n) => (n.id === id ? { ...n, data: change(n.data) } : n)), { merge }),
+    [commit, nodesRef],
+  )
+
+  const resizeEnd = useCallback(
+    (id: string, box: Box) =>
+      commit(nodesRef.current.map((n) => (n.id === id ? { ...n, position: { x: box.x, y: box.y }, width: box.width, height: box.height } : n))),
+    [commit, nodesRef],
+  )
+
+  const setCardView = useCallback(
+    (id: string, view: NoteCardView) => commit(nodesRef.current.map((n) => (n.id === id ? withCardView(n, view) : n))),
+    [commit, nodesRef],
+  )
+
+  /** The toolbar: every note card switches, and new cards start in this view */
+  const setAllCardViews = useCallback(
+    (view: NoteCardView) => commit(nodesRef.current.map((n) => withCardView(n, view)), { noteView: view }),
+    [commit, nodesRef],
+  )
+
+  const growText = useCallback(
+    (id: string, textarea: HTMLTextAreaElement) => {
+      // Measure what the text needs (auto height), and only ever grow the box while typing
+      textarea.style.height = 'auto'
+      const needed = Math.ceil(textarea.scrollHeight) + 16
+      textarea.style.height = ''
+      setNodes((ns) => ns.map((n) => (n.id === id && (n.height ?? 0) < needed ? { ...n, height: needed } : n)))
+    },
+    [setNodes],
+  )
+
+  const commitText = useCallback(
+    (id: string, text: string) => {
+      setEditingId(null)
+      const node = nodesRef.current.find((n) => n.id === id)
+      // An empty text item is removed; an empty sticky note stays (the paper itself is something)
+      if (node?.data.type === 'text' && text.trim() === '') commit(nodesRef.current.filter((n) => n.id !== id))
+      else patch(id, (d) => ({ ...d, text }) as BoardNode)
+    },
+    [commit, patch, nodesRef, setEditingId],
+  )
+
+  const setTextSize = useCallback((id: string, size: 's' | 'm' | 'l') => patch(id, (d) => ({ ...d, size }) as BoardNode), [patch])
+
+  const renameFrame = useCallback(
+    (id: string, title: string) => {
+      setEditingId(null)
+      patch(id, (d) => (d.type === 'frame' ? { ...d, title: title.trim() } : d))
+    },
+    [patch, setEditingId],
+  )
+
+  const setImageStyle = useCallback(
+    (id: string, style: 'plain' | 'polaroid') => patch(id, (d) => (d.type === 'image' ? { ...d, style } : d)),
+    [patch],
+  )
+
+  const setImageCaption = useCallback(
+    (id: string, caption: string) => {
+      setEditingId(null)
+      const alt = caption.trim()
+      patch(id, (d) => {
+        if (d.type !== 'image') return d
+        const data = { ...d }
+        if (alt) data.alt = alt
+        else delete data.alt
+        return data
+      })
+    },
+    [patch, setEditingId],
+  )
+
+  /** Quick clicks through the colours are one undo step */
+  const setColor = useCallback(
+    (id: string, color: BoardColor | undefined) => {
+      patch(
+        id,
+        (d) => {
+          if (d.type === 'sticky') return color ? { ...d, color } : d
+          if (d.type !== 'frame') return d
+          const data = { ...d }
+          if (color) data.color = color
+          else delete data.color
+          return data
+        },
+        `color:${id}`,
+      )
+      if (color && nodesRef.current.find((n) => n.id === id)?.data.type === 'sticky') rememberStickyColor(color)
+    },
+    [patch, nodesRef],
+  )
+
+  // ---- arrows ----------------------------------------------------------------------------
+
+  const commitEdges = useCallback((next: BoardFlowEdge[]) => commit(nodesRef.current, { edges: next }), [commit, nodesRef])
+
+  /** A new arrow (selected), unless the same one exists already */
+  const connect = useCallback(
+    (source: string, target: string) => {
+      if (source === target) return
+      if (edgesRef.current.some((e) => e.source === source && e.target === target)) return
+      const id = nanoid()
+      commitEdges([...edgesRef.current.map((e) => (e.selected ? { ...e, selected: false } : e)), { ...toFlowEdge({ id, source, target }), selected: true }])
+      drawIn(id)
+    },
+    [commitEdges, drawIn, edgesRef],
+  )
+
+  const setEdgeLabel = useCallback(
+    (id: string, label: string) => {
+      setEditingId(null)
+      commitEdges(edgesRef.current.map((e) => (e.id === id ? { ...e, data: { ...e.data, label: label.trim() || undefined } } : e)))
+    },
+    [commitEdges, edgesRef, setEditingId],
+  )
+
+  const reverseEdge = useCallback(
+    (id: string) => commitEdges(edgesRef.current.map((e) => (e.id === id ? { ...e, source: e.target, target: e.source } : e))),
+    [commitEdges, edgesRef],
+  )
+
+  const setEdgeShape = useCallback(
+    (id: string, shape: ArrowShape) => commitEdges(edgesRef.current.map((e) => (e.id === id ? { ...e, data: { ...e.data, shape } } : e))),
+    [commitEdges, edgesRef],
+  )
+
+  /** One end of an arrow on another item; not onto the item at its other end, nor where the same arrow exists */
+  const reconnectEdge = useCallback(
+    (id: string, end: 'source' | 'target', nodeId: string) => {
+      const edge = edgesRef.current.find((e) => e.id === id)
+      if (!edge) return
+      const source = end === 'source' ? nodeId : edge.source
+      const target = end === 'target' ? nodeId : edge.target
+      if (source === target) return
+      if (edgesRef.current.some((e) => e.id !== id && e.source === source && e.target === target)) {
+        notify('These two items are already connected by an arrow that way.')
+        return
+      }
+      commitEdges(edgesRef.current.map((e) => (e.id === id ? { ...e, source, target, selected: true } : e)))
+    },
+    [commitEdges, edgesRef],
+  )
+
+  const removeEdges = useCallback((ids: string[]) => commitEdges(edgesRef.current.filter((e) => !ids.includes(e.id))), [commitEdges, edgesRef])
+
+  // "Connect to…": the item the picker draws an arrow from; "Change start/end…": the arrow end the picker moves
+  const [connectingFrom, setConnectingFrom] = useState<string | null>(null)
+  const [edgeEnd, setEdgeEnd] = useState<{ id: string; end: 'source' | 'target' } | null>(null)
+  const [arrowMode, setArrowMode] = useState<ArrowMode>(null)
+
+  // ---- arranging -------------------------------------------------------------------------
+
+  /** Moves the selected items (frames take what lies on them along), as one step */
+  const arrangeSelection = useCallback(
+    (layout: (items: Item[]) => Moves) => {
+      const all = nodesRef.current
+      const items = all.map((n): Item => ({ id: n.id, frame: n.data.type === 'frame', ...drawnRect(n) }))
+      const selected = new Set(all.filter((n) => n.selected).map((n) => n.id))
+      const moves = carryAlong(items, layout(topLevel(items.filter((i) => selected.has(i.id)))))
+      commit(
+        all.map((n) => {
+          const to = moves.get(n.id)
+          return to && (to.x !== n.position.x || to.y !== n.position.y) ? { ...n, position: to } : n
+        }),
+      )
+    },
+    [commit, nodesRef, drawnRect],
+  )
+
+  const selectOnly = useCallback(
+    (ids: string[]) => {
+      const chosen = new Set(ids)
+      setNodes((ns) => ns.map((n) => (!!n.selected === chosen.has(n.id) ? n : { ...n, selected: chosen.has(n.id) })))
+      setEdges((es) => es.map((e) => (e.selected ? { ...e, selected: false } : e)))
+    },
+    [setNodes, setEdges],
+  )
+
+  const selectAll = useCallback(() => selectOnly(nodesRef.current.map((n) => n.id)), [selectOnly, nodesRef])
+
+  // ---- adding with the tools, the menu and the keys --------------------------------------
+
+  const [notePicker, setNotePicker] = useState<{ at?: XYPosition } | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const imageAt = useRef<XYPosition | undefined>(undefined)
+
+  const applyTool = useCallback(
+    (tool: Tool, at?: XYPosition) => {
+      if (tool !== 'arrow') setArrowMode(null)
+      switch (tool) {
+        case 'note':
+          return setNotePicker({ at })
+        case 'text':
+          return add.addText(at)
+        case 'sticky':
+          return add.addSticky(at)
+        case 'image':
+          imageAt.current = at
+          return fileInput.current?.click()
+        case 'frame':
+          return add.addFrame(at)
+        case 'arrow': {
+          if (arrowMode) return setArrowMode(null)
+          // From the one selected item: pick where it points from a list (also the keyboard way)
+          const selected = nodesRef.current.filter((n) => n.selected)
+          if (selected.length === 1) return setConnectingFrom(selected[0].id)
+          return setArrowMode({ from: null })
+        }
+      }
+    },
+    [add, arrowMode, nodesRef],
+  )
+
+  // ---- the board's menu: right-click, long press, Shift+F10 ----------------------------------
+
+  const [menu, setMenu] = useState<{ target: MenuTarget; x: number; y: number } | null>(null)
+
+  /** Not in a text field or a card's editor: there the browser's own menu (spelling, paste) stays */
+  const menuAllowed = (e: ReactMouseEvent) => !isTyping(e.target) && !(e.target as Element).closest?.('.bn-editor, input, textarea')
+
+  const ignoreNativeMenu = useLongPress(container, (x, y, el) => {
+    if (el.closest('.react-flow__panel, .react-flow__node-toolbar, input, textarea, [contenteditable="true"], button, a')) return
+    const nodeEl = el.closest<HTMLElement>('.react-flow__node[data-id]')
+    const edgeEl = el.closest<HTMLElement>('.react-flow__edge[data-id]')
+    if (nodeEl?.dataset.id) {
+      const id = nodeEl.dataset.id
+      const node = nodesRef.current.find((n) => n.id === id)
+      const ids = node?.selected ? nodesRef.current.filter((n) => n.selected).map((n) => n.id) : [id]
+      if (!node?.selected) selectOnly([id])
+      setMenu({ target: { kind: 'nodes', ids }, x, y })
+    } else if (edgeEl?.dataset.id) {
+      const id = edgeEl.dataset.id
+      setEdges((es) => es.map((e) => ({ ...e, selected: e.id === id })))
+      setMenu({ target: { kind: 'edge', id }, x, y })
+    } else if (el.closest('.react-flow__nodesselection-rect')) {
+      setMenu({ target: { kind: 'nodes', ids: nodesRef.current.filter((n) => n.selected).map((n) => n.id) }, x, y })
+    } else if (el.closest('.react-flow__pane')) {
+      setMenu({ target: { kind: 'pane', at: rf.screenToFlowPosition({ x, y }) }, x, y })
+    }
+  })
+
+  const openMenu = (e: ReactMouseEvent, target: MenuTarget) => {
+    e.preventDefault()
+    // A long press opened it already (phones send their own menu event as well)
+    if (!ignoreNativeMenu()) setMenu({ target, x: e.clientX, y: e.clientY })
+  }
+
+  /** Shift+F10 or the menu key: the menu of what is selected, at its middle (or of the board, in the middle) */
+  const openMenuFromKeyboard = () => {
+    const selected = nodesRef.current.filter((n) => n.selected)
+    const edge = edgesRef.current.find((e) => e.selected)
+    if (selected.length) {
+      const p = rf.flowToScreenPosition(center(bounds(selected.map(drawnRect))))
+      setMenu({ target: { kind: 'nodes', ids: selected.map((n) => n.id) }, ...p })
+    } else if (edge) {
+      const a = nodesRef.current.find((n) => n.id === edge.source)
+      const b = nodesRef.current.find((n) => n.id === edge.target)
+      if (!a || !b) return
+      const ca = center(drawnRect(a))
+      const cb = center(drawnRect(b))
+      setMenu({ target: { kind: 'edge', id: edge.id }, ...rf.flowToScreenPosition({ x: (ca.x + cb.x) / 2, y: (ca.y + cb.y) / 2 }) })
+    } else {
+      const at = add.viewportCenter()
+      setMenu({ target: { kind: 'pane', at }, ...rf.flowToScreenPosition(at) })
+    }
+  }
+
+  const actions: MenuActions = {
+    canUndo: doc.canUndo,
+    canRedo: doc.canRedo,
+    undo: doc.undo,
+    redo: doc.redo,
+    selectAll,
+    paste: (at) => void clipboard.pasteHere(at),
+    addNote: (at) => applyTool('note', at),
+    addText: (at) => applyTool('text', at),
+    addSticky: (at) => applyTool('sticky', at),
+    addImage: (at) => applyTool('image', at),
+    addFrame: (at) => applyTool('frame', at),
+    copy: () => void clipboard.copySelection(),
+    duplicate: clipboard.duplicate,
+    bringToFront: (ids) => commit(bringToFront(nodesRef.current, new Set(ids))),
+    sendToBack: (ids) => commit(sendToBack(nodesRef.current, new Set(ids))),
+    align: (how: Alignment) => arrangeSelection((items) => alignItems(items, how)),
+    distribute: (axis) => arrangeSelection((items) => distributeItems(items, axis)),
+    openNote,
+  }
+
+  useBoardShortcuts(container, {
+    undo: () => {
+      finishTidy()
+      doc.undo()
+    },
+    redo: () => {
+      finishTidy()
+      doc.redo()
+    },
+    selectAll,
+    duplicate: clipboard.duplicate,
+    escape: () => {
+      if (arrowMode) {
+        setArrowMode(null)
+        return true
+      }
+      if (!nodesRef.current.some((n) => n.selected) && !edgesRef.current.some((e) => e.selected)) return false
+      selectOnly([])
+      return true
+    },
+    openMenu: openMenuFromKeyboard,
+    tool: (tool) => applyTool(tool),
+  })
+
+  useAppEvent('tidy-board', tidyUp)
+
+  useRegisterCanvasDrop(({ noteId, x, y }) => add.addNote(noteId, rf.screenToFlowPosition({ x, y })))
 
   // Only one editor is live at a time; opening one from a very zoomed-out view zooms in so it is readable
   const editNote = useCallback(
@@ -678,7 +553,7 @@ function Canvas({ board }: { board: Board }) {
       // The editor needs room: a collapsed card opens up first
       if (node?.data.type === 'note' && node.data.view === 'title') {
         node = withCardView(node, 'full')
-        void commit(nodesRef.current.map((n) => (n.id === id ? node! : n)))
+        commit(nodesRef.current.map((n) => (n.id === id ? node! : n)))
       }
       setEditingId(id)
       if (node && rf.getZoom() < 0.75) {
@@ -688,10 +563,10 @@ function Canvas({ board }: { board: Board }) {
         })
       }
     },
-    [rf, commit],
+    [rf, commit, nodesRef, setEditingId],
   )
 
-  const context = useMemo(
+  const context = useMemo<BoardContextValue>(
     () => ({
       notes,
       editingId,
@@ -707,13 +582,17 @@ function Canvas({ board }: { board: Board }) {
       renameFrame,
       setImageStyle,
       setImageCaption,
+      setColor,
       connectFrom: setConnectingFrom,
       setEdgeLabel,
       reverseEdge,
+      setEdgeShape,
+      reconnectEdge,
+      pickEdgeEnd: (id, end) => setEdgeEnd({ id, end }),
       removeEdges,
-      beginInteraction: () => setInteracting(true),
+      beginInteraction: () => doc.setInteracting(true),
     }),
-    [notes, editingId, editNote, removeNodes, setCardView, resizeEnd, growText, commitText, setTextSize, renameFrame, setImageStyle, setImageCaption, setEdgeLabel, reverseEdge, removeEdges],
+    [notes, editingId, setEditingId, editNote, removeNodes, setCardView, resizeEnd, growText, commitText, setTextSize, renameFrame, setImageStyle, setImageCaption, setColor, setEdgeLabel, reverseEdge, setEdgeShape, reconnectEdge, removeEdges, doc],
   )
 
   const [minimap, setMinimap] = useMinimapSetting()
@@ -730,8 +609,22 @@ function Canvas({ board }: { board: Board }) {
 
   // Touch screens: an item moves only once it is selected (tap it, then drag), so a swipe that starts on a card
   // pans the board instead of moving the card. React Flow pans wherever an item can't be dragged.
+  // Every item is named for screen readers; a frame something is being dragged into is lit up.
   const touch = isTouchScreen()
-  const flowNodes = useMemo(() => (touch ? nodes.map((n) => (n.selected ? n : { ...n, draggable: false })) : nodes), [nodes, touch])
+  const flowNodes = useMemo(
+    () =>
+      nodes.map((n) => ({
+        ...n,
+        ariaLabel: `${KIND_NAMES[n.data.type]}: ${itemLabel(n.data, notes)}`,
+        ...(touch && !n.selected ? { draggable: false } : {}),
+        ...(n.id === dropFrameId ? { className: 'frame-drop-target' } : {}),
+      })),
+    [nodes, notes, touch, dropFrameId],
+  )
+
+  const menuNodes = menu?.target.kind === 'nodes' ? menu.target.ids : []
+  const connectFromNode = nodes.find((n) => n.id === connectingFrom)
+  const endEdge = edgeEnd ? edges.find((e) => e.id === edgeEnd.id) : undefined
 
   return (
     <BoardContext.Provider value={context}>
@@ -742,7 +635,8 @@ function Canvas({ board }: { board: Board }) {
         }}
         data-testid="board-page"
         data-board-id={board.id}
-        className={cn('relative h-full w-full', (filesOver || noteOver) && 'ring-2 ring-ring/60 ring-inset')}
+        data-arrow-mode={arrowMode ? '' : undefined}
+        className={cn('board-canvas relative h-full w-full', (filesOver || noteOver) && 'ring-2 ring-ring/60 ring-inset')}
         // Images dragged in from the desktop (notes dragged from the sidebar are handled separately)
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes('Files')) {
@@ -758,7 +652,7 @@ function Canvas({ board }: { board: Board }) {
           const files = [...e.dataTransfer.files].filter(isImageFile)
           if (!files.length) return
           e.preventDefault()
-          void addImages(files, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
+          void add.addImages(files, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
         }}
       >
         <ReactFlow
@@ -766,28 +660,52 @@ function Canvas({ board }: { board: Board }) {
           edges={labelledEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
-          onNodesChange={(changes: NodeChange<BoardFlowNode>[]) => setNodes((ns) => applyNodeChanges(changes, ns))}
+          onNodesChange={onNodesChange}
           onEdgesChange={(changes: EdgeChange<BoardFlowEdge>[]) => setEdges((es) => applyEdgeChanges(changes, es))}
-          onNodeDragStart={(_, __, dragged) => startDrag(dragged)}
-          onNodeDrag={(_, __, dragged) => drag(dragged)}
-          onNodeDragStop={(_, __, dragged) => stopDrag(dragged)}
-          onSelectionDragStart={(_, dragged) => startDrag(dragged)}
-          onSelectionDrag={(_, dragged) => drag(dragged)}
-          onSelectionDragStop={(_, dragged) => stopDrag(dragged)}
+          onNodeDragStart={(_, __, draggedNodes) => startDrag(draggedNodes)}
+          onNodeDragStop={stopDrag}
+          onSelectionDragStart={(_, draggedNodes) => startDrag(draggedNodes)}
+          onSelectionDragStop={stopDrag}
           onConnect={(c: Connection) => connect(c.source, c.target)}
           isValidConnection={(c) => c.source !== c.target}
-          // React Flow has already applied the removal locally; save what remains in one go (items and arrows)
-          onDelete={({ nodes: gone, edges: goneEdges }) => {
-            const nodeIds = new Set(gone.map((n) => n.id))
-            const edgeIds = new Set(goneEdges.map((e) => e.id))
-            void commit(nodesRef.current.filter((n) => !nodeIds.has(n.id)), {
-              edges: edgesRef.current.filter((e) => !edgeIds.has(e.id)),
-            })
+          // Delete / Backspace: removed here, in one step with a way back (React Flow's own removal is skipped)
+          onBeforeDelete={async ({ nodes: gone, edges: goneEdges }) => {
+            removeItems(
+              gone.map((n) => n.id),
+              goneEdges.map((e) => e.id),
+            )
+            return false
           }}
           onEdgeDoubleClick={(_, edge) => setEditingId(edge.id)}
           // Clicking anywhere else ends in-place editing (a click inside the edited card does not)
-          onPaneClick={() => setEditingId(null)}
-          onNodeClick={(_, node) => editingId && node.id !== editingId && setEditingId(null)}
+          onPaneClick={() => {
+            setEditingId(null)
+            setArrowMode(null)
+          }}
+          onNodeClick={(_, node) => {
+            if (arrowMode) {
+              if (!arrowMode.from) setArrowMode({ from: node.id })
+              else {
+                connect(arrowMode.from, node.id)
+                setArrowMode(null)
+              }
+              return
+            }
+            if (editingId && node.id !== editingId) setEditingId(null)
+          }}
+          onPaneContextMenu={(e) => menuAllowed(e as ReactMouseEvent) && openMenu(e as ReactMouseEvent, { kind: 'pane', at: rf.screenToFlowPosition({ x: e.clientX, y: e.clientY }) })}
+          onNodeContextMenu={(e, node) => {
+            if (!menuAllowed(e)) return
+            const ids = node.selected ? nodesRef.current.filter((n) => n.selected).map((n) => n.id) : [node.id]
+            if (!node.selected) selectOnly([node.id])
+            openMenu(e, { kind: 'nodes', ids })
+          }}
+          onSelectionContextMenu={(e, selected) => menuAllowed(e) && openMenu(e, { kind: 'nodes', ids: selected.map((n) => n.id) })}
+          onEdgeContextMenu={(e, edge) => {
+            if (!menuAllowed(e)) return
+            setEdges((es) => es.map((x) => (x.selected === (x.id === edge.id) ? x : { ...x, selected: x.id === edge.id })))
+            openMenu(e, { kind: 'edge', id: edge.id })
+          }}
           deleteKeyCode={['Backspace', 'Delete']}
           // The canvas runs behind the page header; saved viewports stay relative to the area below it
           onMoveEnd={(_, viewport) => void updateBoard(board.id, { viewport: { ...viewport, y: viewport.y - HEADER_HEIGHT } })}
@@ -797,22 +715,28 @@ function Canvas({ board }: { board: Board }) {
           zoomOnDoubleClick={false}
           onlyRenderVisibleElements
           colorMode={resolvedTheme === 'dark' ? 'dark' : 'light'}
-          // In the corner below the + button, not under the zoom bar where it looked like a stray label
+          // In the corner, below the tool bar's height
           attributionPosition="bottom-right"
         >
           <Background gap={20} size={1} />
           <ZoomVar />
+          <SnapGuides guides={guides} />
           <ZoomSlider minimap={minimap} onMinimapChange={setMinimap} />
           {minimap && nodes.length > 0 && (
             <MiniMap
               position="bottom-left"
-              className="!mb-16 overflow-hidden rounded-lg border shadow-sm"
+              className={cn('overflow-hidden rounded-lg border shadow-sm', wide ? '!mb-16' : '!mb-[calc(15px+7rem)]')}
               ariaLabel="Minimap"
               pannable
               zoomable
               bgColor="var(--background)"
               maskColor="color-mix(in oklab, var(--muted) 70%, transparent)"
-              nodeColor={(n) => (n.type === 'frame' ? 'var(--muted)' : 'var(--muted-foreground)')}
+              nodeColor={(n) => {
+                const d = n.data as BoardNode
+                if (d.type === 'sticky') return `var(--c-${d.color}-soft)`
+                if (d.type === 'frame') return d.color ? `var(--c-${d.color}-soft)` : 'var(--muted)'
+                return 'var(--muted-foreground)'
+              }}
               nodeBorderRadius={4}
             />
           )}
@@ -825,7 +749,7 @@ function Canvas({ board }: { board: Board }) {
             </div>
             {/* Positioned, so the Find field opens under the controls, right-aligned */}
             <div className="nopan nowheel pointer-events-auto relative ml-auto flex shrink-0 gap-1.5">
-              {nodes.length > 0 && <NodeSearch nodes={nodes} notes={notes} onFind={focusNode} />}
+              {nodes.length > 0 && <NodeSearch nodes={nodes} notes={notes} onFind={add.focusNode} />}
               {nodes.length > 1 && (
                 <Tip label="Tidy up">
                   <Button variant="outline" size="icon-sm" className="nodrag bg-background shadow-sm" onClick={tidyUp} aria-label="Tidy up">
@@ -836,21 +760,85 @@ function Canvas({ board }: { board: Board }) {
               <CardViewMenu value={noteView} onChange={setAllCardViews} />
             </div>
           </Panel>
+          {arrowMode && (
+            <Panel position="top-center" className="nodrag nopan !mt-[calc(3rem+4.25rem)]">
+              <div role="status" className="flex items-center gap-2 rounded-full border bg-background py-1 pr-1 pl-3 text-sm shadow-md">
+                {arrowMode.from ? 'Now click the item the arrow points to' : 'Click the item the arrow starts at'}
+                <Button variant="ghost" size="xs" className="rounded-full" onClick={() => setArrowMode(null)}>
+                  Cancel
+                </Button>
+              </div>
+            </Panel>
+          )}
+          <SelectionToolbar
+            hidden={interacting}
+            actions={actions}
+            onFrame={() => add.addFrame()}
+            onDuplicate={clipboard.duplicate}
+            onRemove={removeNodes}
+          />
+          <ToolDock
+            arrowMode={!!arrowMode}
+            canUndo={doc.canUndo}
+            canRedo={doc.canRedo}
+            onTool={(tool) => applyTool(tool)}
+            onUndo={() => {
+              finishTidy()
+              doc.undo()
+            }}
+            onRedo={doc.redo}
+          />
         </ReactFlow>
-        <BoardFab
-          empty={nodes.length === 0}
-          excludeNoteIds={noteIdsOnBoard}
-          onPickNote={(noteId) => addNote(noteId)}
-          onAddText={() => addText()}
-          onAddImages={(files) => void addImages(files)}
-          onAddFrame={addFrame}
+        {nodes.length === 0 && <BoardEmptyHint />}
+
+        <PointMenu
+          at={menu && { x: menu.x, y: menu.y }}
+          label={menu ? menuLabel(menu.target, menuNodes.length) : 'Board'}
+          entries={() => (menu ? menuEntries(menu.target, { nodes, edges, notes, board: context, actions }) : [])}
+          onClose={() => setMenu(null)}
+          returnFocus={() =>
+            menuNodes.length ? container.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(menuNodes[0])}"]`) : null
+          }
+        />
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          aria-hidden
+          tabIndex={-1}
+          onChange={(e) => {
+            const files = [...(e.target.files ?? [])]
+            e.target.value = ''
+            if (files.length) void add.addImages(files, imageAt.current)
+          }}
+        />
+        <NotePicker
+          open={!!notePicker}
+          onOpenChange={(open) => !open && setNotePicker(null)}
+          excludeIds={noteIdsOnBoard}
+          onPick={(noteId) => add.addNote(noteId, notePicker?.at)}
         />
         <ConnectPicker
-          from={nodes.find((n) => n.id === connectingFrom) ?? null}
+          open={!!connectFromNode}
+          title={`Connect “${connectFromNode ? itemLabel(connectFromNode.data, notes) : ''}” to…`}
+          description="Pick the item the arrow points to."
+          exclude={connectingFrom ? [connectingFrom] : []}
           nodes={nodes}
           notes={notes}
           onClose={() => setConnectingFrom(null)}
           onPick={(target) => connectingFrom && connect(connectingFrom, target)}
+        />
+        <ConnectPicker
+          open={!!endEdge}
+          title={edgeEnd?.end === 'source' ? 'Start the arrow at…' : 'Point the arrow to…'}
+          description={edgeEnd?.end === 'source' ? 'Pick the item the arrow starts at.' : 'Pick the item the arrow points to.'}
+          exclude={endEdge ? [edgeEnd?.end === 'source' ? endEdge.target : endEdge.source] : []}
+          nodes={nodes}
+          notes={notes}
+          onClose={() => setEdgeEnd(null)}
+          onPick={(nodeId) => edgeEnd && reconnectEdge(edgeEnd.id, edgeEnd.end, nodeId)}
         />
       </div>
     </BoardContext.Provider>

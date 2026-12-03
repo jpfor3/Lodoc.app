@@ -20,6 +20,7 @@ import {
   Waves,
   History,
   type LucideIcon,
+  ListChecks,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
@@ -45,6 +46,7 @@ import { emitAppEvent } from '@/lib/app-events'
 import { reducedMotion } from '@/lib/joy'
 import { isTouchScreen } from '@/lib/keyboard'
 import { openGuideNote } from '@/lib/guide'
+import { markStep, showFirstSteps } from '@/lib/first-steps'
 import { openTodaysJournal } from '@/lib/journal'
 import { createFromNote, createFromTemplate, TEMPLATES } from '@/lib/templates'
 import { exportProject } from '@/lib/project-file'
@@ -86,6 +88,10 @@ export function CommandPalette({
   const returnFocus = useRef<HTMLElement | null>(null)
   const ran = useRef(false)
   const visibleHeight = useVisibleHeight(open)
+  // A first step: finding things (lib/first-steps.ts)
+  useEffect(() => {
+    if (open) markStep('find')
+  }, [open])
   const close = (o: boolean) => {
     onOpenChange(o)
     if (!o) {
@@ -124,6 +130,7 @@ export function CommandPalette({
     { id: 'activity', label: 'Open Activity', icon: History, keywords: 'changes log history messages notifications', run: () => openActivity() },
     { id: 'trash', label: 'Open Trash', icon: Trash2, keywords: 'deleted restore activity', run: () => openActivity('trash') },
     { id: 'guide', label: 'Getting started guide', icon: BookOpen, keywords: 'help tutorial welcome', run: async () => openNote(await openGuideNote()) },
+    { id: 'first-steps', label: 'First steps', icon: ListChecks, keywords: 'help onboarding checklist tour welcome start', run: () => { showFirstSteps(); openNote(null) } },
     // Not on touch screens, which have no keys for them (with a keyboard attached, ? still opens the list)
     ...(isTouchScreen() ? [] : [{ id: 'shortcuts', label: 'Keyboard shortcuts', icon: Keyboard, keywords: 'help keys', shortcut: '?', run: () => emitAppEvent('open-shortcuts') }]),
   ]

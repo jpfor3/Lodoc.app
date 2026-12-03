@@ -6,13 +6,13 @@ import { CardViewToggle } from '@/components/note/CardViewToggle'
 import { Buddy } from '@/components/Buddy'
 import { NewMenu } from '@/components/NewMenu'
 import { OverviewPad } from './OverviewPad'
+import { FirstSteps } from '@/components/first-steps/FirstSteps'
 import { NoteCover } from '@/components/note/NoteCover'
 import { Button } from '@/components/ui/button'
 import { sortBoards } from '@/db/boards'
 import { db } from '@/db/db'
 import { createNote, isListed, latestNotesIn, notePreview, noteTitle, sortNotes } from '@/db/notes'
 import type { Board, Folder, Note } from '@/db/schema'
-import { useAppearance } from '@/hooks/useAppearance'
 import { useNoteCardView } from '@/hooks/useNoteCardView'
 import { openNote } from '@/hooks/useRoute'
 import { sortFolders } from '@/lib/folder-tree'
@@ -65,6 +65,8 @@ export function HomeView({ empty }: { empty: React.ReactNode }) {
       <OverviewPad />
 
       {continueWith && <ContinueCard note={continueWith} />}
+
+      <FirstSteps />
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Button onClick={async () => openNote(await createNote())}>
@@ -125,9 +127,9 @@ function OverviewBuddies() {
   })
   return (
     <div aria-hidden className="hidden shrink-0 items-end friendly:flex">
-      <Buddy shape="arch" color="sky" face={late ? 'calm' : 'happy'} className="size-11" />
-      <Buddy shape="bloom" color="butter" face={late ? 'calm' : 'glad'} className="-ml-1.5 size-9 -rotate-6" />
-      <Buddy shape="pebble" color="peach" face={late ? 'calm' : 'wink'} className="-ml-1 mb-3 size-7 rotate-12" />
+      <Buddy playful shape="arch" color="sky" face={late ? 'calm' : 'happy'} className="size-11" />
+      <Buddy playful shape="bloom" color="butter" face={late ? 'calm' : 'glad'} className="-ml-1.5 size-9 -rotate-6" />
+      <Buddy playful shape="pebble" color="peach" face={late ? 'calm' : 'wink'} className="-ml-1 mb-3 size-7 rotate-12" />
     </div>
   )
 }
@@ -142,8 +144,7 @@ function greeting(hour: number) {
 
 /** The note you had open last (or else the one edited last), as the obvious way back into your work */
 function ContinueCard({ note }: { note: Note }) {
-  const { autoCover } = useAppearance()
-  const cover = resolveCover(note, autoCover)
+  const cover = resolveCover(note)
   const preview = notePreview(note, 140)
   return (
     <a

@@ -1,8 +1,8 @@
 ---
 import '../styles/site.css'
 import '../styles/text-size.css'
-import { RADIUS_PRESETS, STYLES, TEXTURE_STRENGTH_DEFAULT, TINTS } from '../../../src/lib/appearance-options'
-import { APPEARANCE_KEY, TEXT_SIZES } from '../../../src/lib/appearance'
+import { APPEARANCE_KEY } from '../../../src/lib/appearance'
+import { siteLookAttributes } from '../lib/site-look'
 import SiteMenu from '../components/SiteMenu.astro'
 import ThemeToggle from '../components/ThemeToggle.astro'
 
@@ -30,7 +30,7 @@ const nav = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" {...siteLookAttributes}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -48,10 +48,10 @@ const nav = [
     <link rel="alternate" type="application/rss+xml" title="Lodoc: what's new" href={`${base}changelog/rss.xml`} />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
-    <!-- The theme and look chosen in the app (same site, same storage), before the first paint, so pages don't flash
-         in the plain look. The same attributes and variables as applyAppearance (src/lib/appearance.ts), from the
-         app's own lists; scripts/look.ts runs applyAppearance itself once the page has loaded. -->
-    <script is:inline define:vars={{ key: APPEARANCE_KEY, tints: TINTS, radii: RADIUS_PRESETS, sizes: TEXT_SIZES, strength: TEXTURE_STRENGTH_DEFAULT, styles: STYLES.map((s) => ({ id: s.id, defaults: s.defaults })) }}>
+    <!-- Light or dark (one setting with the app) and the app's Contrast and Motion, before the first paint. The rest
+         of the look is fixed (SITE_LOOK, on <html> above); scripts/look.ts runs applyAppearance with it once the page
+         has loaded. -->
+    <script is:inline define:vars={{ key: APPEARANCE_KEY }}>
       try {
         const root = document.documentElement
         const media = (query) => matchMedia(query).matches
@@ -61,36 +61,10 @@ const nav = [
         try {
           a = JSON.parse(localStorage.getItem(key) ?? '{}') ?? {}
         } catch {}
-        const one = (value, options, fallback) => (options.includes(value) ? value : fallback)
-        const contrast = one(a.contrast, ['system', 'more', 'standard'], 'system')
-        const high = contrast === 'system' ? media('(prefers-contrast: more)') : contrast === 'more'
+        const high = a.contrast === 'more' || (a.contrast !== 'standard' && media('(prefers-contrast: more)'))
         root.dataset.contrast = high ? 'high' : 'standard'
-        // The style (Friendly by default) and the tint and corners it starts with. A look saved before there were
-        // styles was Quiet's and becomes Friendly, with Friendly's own where it had Quiet's (lib/appearance.ts, withStyle)
-        const before = !('style' in a) && Object.keys(a).length > 0
-        const style = styles.find((s) => s.id === a.style) ?? styles[0]
-        const quiet = styles.find((s) => s.id === 'quiet').defaults
-        const own = (key) => (a[key] === undefined || (before && a[key] === quiet[key]) ? style.defaults[key] : a[key])
-        root.dataset.style = style.id
-        const tint = tints.find((t) => t.id === own('tint')) ?? tints.find((t) => t.id === style.defaults.tint)
-        root.dataset.tint = tint.id
-        root.style.setProperty('--tint-h', tint.hue)
-        root.style.setProperty('--tint-c', tint.chroma)
-        root.dataset.textTint = a.tintedText === true ? tint.id : 'neutral'
-        root.style.setProperty('--text-h', tint.hue)
-        root.style.setProperty('--text-c', tint.chroma)
-        const corners = radii.find((r) => r.id === own('corners')) ?? radii.find((r) => r.id === style.defaults.corners)
-        root.style.setProperty('--radius', `${corners.px / 16}rem`)
-        root.dataset.pageFont = one(a.pageFont, ['sans', 'serif'], 'sans')
-        const size = sizes[one(a.textSize, ['s', 'm', 'l'], 'm')]
-        root.style.setProperty('--page-text-size', size)
-        // The factor the reading text is scaled by (site.css, .page-scaled)
-        root.style.setProperty('--page-scale', parseFloat(size))
-        root.dataset.texture = one(a.texture, ['none', 'paper', 'laid', 'dots'], 'none')
-        const amount = typeof a.textureStrength === 'number' ? a.textureStrength : strength
-        root.style.setProperty('--texture-strength', (amount / strength) * (high ? 0.4 : 1))
-        // The top bar floats with a floating sidebar, on every screen (scripts/show-look.ts)
-        root.dataset.siteNav = a.sidebar === 'floating' ? 'floating' : 'attached'
+        const less = a.motion === 'reduce' || (a.motion !== 'full' && media('(prefers-reduced-motion: reduce)'))
+        root.dataset.motion = less ? 'reduce' : 'full'
       } catch {}
     </script>
     <script>
@@ -99,8 +73,8 @@ const nav = [
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2">Skip to content</a>
-    <!-- Attached to the top, or with a floating sidebar in the app a floating bar, like that sidebar (rounded, a border
-         all round, a little room around it) -->
+    <!-- A floating bar, like Friendly's floating sidebar in the app (rounded, a border all round, a little room around
+         it); the floating: classes keep the attached version for a look without it -->
     <header class="sticky top-0 z-10 border-b bg-background/85 backdrop-blur floating:border-b-0 floating:bg-transparent floating:px-2 floating:pt-2 floating:backdrop-blur-none">
       <div
         class:list={[
@@ -132,7 +106,7 @@ const nav = [
           <ThemeToggle />
           <a
             href={app}
-            class="site-button inline-flex h-9 shrink-0 items-center rounded-lg bg-primary px-3 friendly:rounded-full friendly:px-4 tactile:px-4 whitespace-nowrap sm:px-3.5 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60"
+            class="site-button inline-flex h-9 shrink-0 items-center rounded-lg bg-primary px-3 friendly:rounded-full friendly:px-4 whitespace-nowrap sm:px-3.5 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             Open app
           </a>
@@ -140,7 +114,6 @@ const nav = [
         </div>
       </div>
     </header>
-    <!-- page-scaled: the reading text follows the Text size chosen in the app (site.css) -->
     <main id="main" class:list={['page-scaled mx-auto px-4 pt-12 pb-24', width]}>
       <slot />
     </main>

@@ -6,11 +6,12 @@ import { parseAppearance, type Appearance } from './appearance'
 import { getAppearance } from '@/hooks/useAppearance'
 import { coverAssetId, type Asset, type Board, type Folder, type Note, type TrashEntry } from '@/db/schema'
 import { forgetOverviewNote } from '@/db/notes'
+import { boardEdgeSchema, boardNodeSchema, cardViewSchema } from './board-schema'
 
 // Version 2 adds boards and the images they use; version 3 adds note covers and card views; version 4 adds
-// the theme and appearance settings; version 5 the style of images on boards (plain or Polaroid). Older files
-// still import (and leave the current settings as they are).
-const FORMAT_VERSION = 5
+// the theme and appearance settings; version 5 the style of images on boards (plain or Polaroid); version 6 sticky
+// notes, frame colours and curved arrows. Older files still import (and leave the current settings as they are).
+const FORMAT_VERSION = 6
 const LAST_EXPORT_KEY = 'localnotes:lastExport'
 
 const folderSchema = z.object({
@@ -32,40 +33,12 @@ const noteSchema = z.object({
   favorite: z.boolean(),
   pinned: z.boolean(),
   tags: z.array(z.string()).default([]),
-  cover: z.union([z.object({ assetId: z.string() }), z.object({ gradient: z.string() })]).nullable().optional(),
+  cover: z.union([z.object({ assetId: z.string() }), z.object({ gradient: z.string() }), z.object({ illustration: z.string() })]).nullable().optional(),
   journal: z.string().optional(),
   template: z.boolean().optional(),
   overview: z.boolean().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
-})
-
-const nodeBase = {
-  id: z.string().min(1),
-  x: z.number(),
-  y: z.number(),
-  width: z.number(),
-  height: z.number(),
-}
-
-const cardViewSchema = z.enum(['full', 'cover', 'title'])
-
-const boardNodeSchema = z.discriminatedUnion('type', [
-  z.object({ ...nodeBase, type: z.literal('note'),
-    noteId: z.string(),
-    view: cardViewSchema.optional(),
-    restoreHeight: z.number().optional(),
-  }),
-  z.object({ ...nodeBase, type: z.literal('text'), text: z.string(), size: z.enum(['s', 'm', 'l']) }),
-  z.object({ ...nodeBase, type: z.literal('image'), assetId: z.string(), alt: z.string().optional(), style: z.enum(['plain', 'polaroid']).optional() }),
-  z.object({ ...nodeBase, type: z.literal('frame'), title: z.string() }),
-])
-
-const boardEdgeSchema = z.object({
-  id: z.string().min(1),
-  source: z.string(),
-  target: z.string(),
-  label: z.string().optional(),
 })
 
 const boardSchema = z.object({
