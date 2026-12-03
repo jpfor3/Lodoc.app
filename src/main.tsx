@@ -19,6 +19,7 @@ import { followThemeColor } from '@/lib/theme-color'
 import { collectShared, markArrived, takeShared } from '@/lib/collect'
 import { openTodaysJournal, takeJournalFromUrl } from '@/lib/journal'
 import { notify } from '@/lib/notify'
+import { createFromUrl } from '@/lib/new-from-url'
 
 // Images in notes, covers and boards come from the database
 setAssetSource((id) => db.assets.get(id).then((asset) => asset?.blob))
@@ -97,7 +98,13 @@ async function start() {
       .then((id) => (location.hash = `#/note/${encodeURIComponent(id)}`))
       .finally(render)
   } else {
+    // The About page's "Start a note" field (?note=…) and "or start a board" (?board)
+    const failed = await createFromUrl().then(
+      () => false,
+      () => true,
+    )
     render()
+    if (failed) notify('Could not create the new note', { level: 'error' })
   }
 }
 void start()

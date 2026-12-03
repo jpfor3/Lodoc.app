@@ -1,6 +1,6 @@
 # Lodoc
 
-A minimalist, Notion-like note-taking app that runs entirely in the browser. There is no server: notes and boards are stored in the browser's IndexedDB and can be exported/imported as a JSON backup file.
+A calm, private app for notes and boards that runs entirely in the browser. There is no server: notes and boards are stored in the browser's IndexedDB and can be exported/imported as a JSON backup file.
 
 [Try it out on lodoc.app](https://lodoc.app/)
 

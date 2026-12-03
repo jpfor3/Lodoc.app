@@ -86,20 +86,46 @@ const more = [
       Notes that stay on your device.
     </h1>
     <p class="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-      Lodoc is a free app for notes and boards. It runs in your browser, on computers and phones, and keeps everything you write on your device.
+      A free app for notes and boards. It runs in your browser, needs no account, and keeps everything on your device.
     </p>
-    <div class="page-unscaled mt-8 flex flex-wrap justify-center gap-3">
-      <a href={base} class="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60">
-        Open Lodoc <Icon icon={arrow} class="size-4" />
-      </a>
-      <a href={`${base}docs/getting-started/`} class="inline-flex h-11 items-center rounded-lg border border-control-border px-5 font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60">
-        Get started
-      </a>
+    {/* Type a title and Lodoc opens with that note (the app reads ?note=, lib/new-from-url.ts); a plain form, so it
+        works without scripts too. An empty field just opens Lodoc. */}
+    <form
+      action={base}
+      method="get"
+      class="page-unscaled mx-auto mt-8 flex w-full max-w-md items-center gap-1.5 rounded-xl border border-control-border bg-card p-1.5 text-left shadow-sm focus-within:ring-2 focus-within:ring-ring/60"
+    >
+      <label for="start-note" class="sr-only">The title of a new note</label>
+      <input
+        id="start-note"
+        name="note"
+        type="text"
+        maxlength="200"
+        autocomplete="off"
+        enterkeyhint="go"
+        placeholder="Start a note…"
+        class="h-10 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground"
+      />
+      <button
+        type="submit"
+        class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60"
+      >
+        Write <Icon icon={arrow} class="size-4" />
+      </button>
+    </form>
+    <p class="page-unscaled mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+      <a href={base} class="rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/60">Open Lodoc</a>
+      <span aria-hidden="true">·</span>
+      <a href={`${base}?board`} class="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60">or start a board</a>
+      <span aria-hidden="true">·</span>
+      <a href={`${base}docs/getting-started/`} class="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60">Get started</a>
+    </p>
+    <div class="hero-stage mt-12 rounded-2xl p-3 sm:p-8 md:px-12 md:pt-10 md:pb-0">
+      <figure class="shot hero-shot max-w-4xl">
+        <img src={img('about/overview-light.png')} class="dark:hidden" alt="Lodoc's overview: the Scratchpad with this week's plan, the note to continue with, and recently edited notes as cards" width="1280" height="800" />
+        <img src={img('about/overview-dark.png')} class="hidden dark:block" alt="" width="1280" height="800" />
+      </figure>
     </div>
-    <figure class="shot mx-auto mt-12 max-w-4xl">
-      <img src={img('about/overview-light.png')} class="dark:hidden" alt="Lodoc's overview: the Scratchpad with this week's plan, the note to continue with, and recently edited notes as cards" width="1280" height="800" />
-      <img src={img('about/overview-dark.png')} class="hidden dark:block" alt="" width="1280" height="800" />
-    </figure>
   </section>
 
   <section aria-label="Why Lodoc" class="mt-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
