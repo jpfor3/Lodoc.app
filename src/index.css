@@ -1161,9 +1161,17 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     border-color: transparent;
     box-shadow: var(--raise-lg);
   }
-  /* The sidebar: no line beside it; floating, a raised panel */
-  aside[data-sidebar-panel] {
+  /* The sidebar: no line beside it or above its footer. Connected, a slab raised from the page along its edge (a soft
+     shadow to the right, over the page beside it); floating, a raised panel */
+  aside[data-sidebar-panel],
+  .sidebar-footer {
     border-color: transparent;
+  }
+  &:not([data-sidebar='floating']) aside[data-sidebar-panel] {
+    z-index: 1;
+    box-shadow:
+      inset -1px 0 0 var(--tactile-hi),
+      6px 0 16px -8px var(--tactile-lo);
   }
   &[data-sidebar='floating'] aside[data-sidebar-panel] {
     box-shadow: var(--raise);
