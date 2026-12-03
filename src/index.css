@@ -1067,8 +1067,9 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
    brand colour, a pastel wash for Gradient, and sparks in the pastels. Ghost buttons with text keep their corners
    (they sit in lists and toolbars). */
 :root[data-style='friendly'] {
-  [data-slot='button']:is([data-variant='default'], [data-variant='outline'], [data-variant='secondary'], [data-variant='destructive']),
-  [data-slot='button'][data-size^='icon'] {
+  /* Buttons, also when they open a menu (a trigger takes over their data-slot) */
+  [data-variant]:is([data-slot='button'], [data-slot$='-trigger']):is([data-variant='default'], [data-variant='outline'], [data-variant='secondary'], [data-variant='destructive']),
+  [data-size^='icon']:is([data-slot='button'], [data-slot$='-trigger']) {
     border-radius: 9999px;
   }
   input[type='checkbox'],
@@ -1121,9 +1122,10 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
 :root[data-style='friendly']:not([data-tint='neutral']) {
   --wash-a: oklch(0.93 0.06 var(--tint-h));
 }
+/* Dark: lilac, rose and sky (a dark peach turns brown) */
 :root.dark[data-style='friendly'] {
-  --wash-a: oklch(0.27 0.05 45);
-  --wash-b: oklch(0.25 0.045 350);
+  --wash-a: oklch(0.25 0.045 300);
+  --wash-b: oklch(0.24 0.04 350);
   --wash-c: oklch(0.25 0.04 235);
 }
 :root.dark[data-style='friendly']:not([data-tint='neutral']) {
@@ -1135,4 +1137,122 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     radial-gradient(45% 40% at 45% 0%, var(--wash-b), transparent 70%),
     radial-gradient(40% 35% at 85% 0%, var(--wash-c), transparent 70%);
   background-color: var(--background);
+}
+
+/* ── Style: Tactile (tokens.css has its surface, accent and the shadows) ────────────────────────────────────────
+   Raised: cards, panels, buttons, tiles, menus (--raise…, light from the top left). Pressed in: what is chosen or
+   held (the open page's row, a chosen tile, the segmented control's track, a button while pressed) and where you
+   type (fields, search). Lines give way to the shadows, except on controls, which keep a 3:1 outline. The page itself
+   and the text on it stay flat. Not with high contrast: that keeps the clear lines of the plain look. */
+:root[data-style='tactile']:not([data-contrast='high']) {
+  /* Cards, panels and floating bars: no line, raised */
+  :is(.bg-card, .bg-background, .bg-popover, .bg-sidebar).border:is(.shadow-xs, .shadow-sm),
+  [data-slot='card'] {
+    border-color: transparent;
+    box-shadow: var(--raise);
+  }
+  /* Menus, popovers and dialogs float higher */
+  :is([data-slot$='menu-content'], [data-slot$='menu-sub-content'], [data-slot='popover-content'], [data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='command-dialog']) {
+    border-color: transparent;
+    box-shadow: var(--raise-lg);
+  }
+  /* The sidebar: no line beside it; floating, a raised panel */
+  aside[data-sidebar-panel] {
+    border-color: transparent;
+  }
+  &[data-sidebar='floating'] aside[data-sidebar-panel] {
+    box-shadow: var(--raise);
+  }
+  /* The open page's row and the search field: pressed into the surface */
+  .sidebar-row.row-current,
+  .settings-nav-current,
+  .settings-tab-current {
+    background-color: var(--background);
+    color: var(--foreground);
+    box-shadow: var(--press);
+  }
+  .sidebar-row.row-current svg {
+    color: var(--brand);
+  }
+  .sidebar-search,
+  [data-overview-pad] {
+    border-color: transparent;
+    box-shadow: var(--press);
+  }
+  /* Buttons: raised pills, pressed while held; ghost buttons stay flat until pressed */
+  [data-variant]:is([data-slot='button'], [data-slot$='-trigger']):is([data-variant='default'], [data-variant='outline'], [data-variant='secondary'], [data-variant='destructive']) {
+    border-radius: 9999px;
+    border-color: transparent;
+    box-shadow: var(--raise-sm);
+    transition: box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  [data-variant]:is([data-slot='button'], [data-slot$='-trigger']):is([data-variant='outline'], [data-variant='secondary']) {
+    background-color: var(--background);
+  }
+  [data-variant]:is([data-slot='button'], [data-slot$='-trigger']):is([data-variant='default'], [data-variant='outline'], [data-variant='secondary'], [data-variant='destructive']):active,
+  [data-variant='ghost']:is([data-slot='button'], [data-slot$='-trigger']):active {
+    box-shadow: var(--press);
+  }
+  [data-size^='icon']:is([data-slot='button'], [data-slot$='-trigger']) {
+    border-radius: 9999px;
+  }
+  /* Fields: pressed in, with a fine outline so they read as fields (3:1) */
+  :is([data-slot='input'], [data-slot='textarea'], [data-slot='input-group']) {
+    background-color: var(--background);
+    border-color: color-mix(in oklch, var(--control-border) 70%, var(--background));
+    box-shadow: var(--press);
+  }
+  /* Switches: a pressed-in track, a raised knob; on, the track in the accent */
+  [data-slot='switch'] {
+    box-shadow: var(--press);
+  }
+  [data-slot='switch-thumb'] {
+    box-shadow: 1px 1px 3px var(--tactile-lo);
+  }
+  /* Settings: tiles raised, the chosen one pressed in with its check in the accent; the segmented control a
+     pressed-in track with a raised fill */
+  .settings-tile {
+    border-color: transparent;
+    box-shadow: var(--raise-sm);
+  }
+  .settings-tile[data-state='on'] {
+    border-color: transparent;
+    --tw-ring-shadow: 0 0 #0000;
+    box-shadow: var(--press);
+  }
+  .settings-tile[data-state='on'] .bg-foreground {
+    background-color: var(--brand);
+    color: var(--primary-foreground);
+  }
+  .settings-segmented {
+    border-color: transparent;
+    background-color: var(--background);
+    box-shadow: var(--press);
+  }
+  .settings-segment-fill {
+    background-color: var(--background);
+    box-shadow: var(--raise-sm);
+  }
+  .settings-segmented [data-slot='toggle-group-item'][data-state='on'],
+  .settings-segmented [data-slot='toggle-group-item'][data-state='on']:hover {
+    color: var(--foreground);
+  }
+  /* Checkboxes in the accent */
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--brand);
+  }
+  .bn-root .bn-block-content[data-content-type='checkListItem'] > div > input:checked {
+    background-color: var(--brand);
+  }
+  .bn-root .bn-block-content[data-content-type='checkListItem'] > div > input:checked::before {
+    background-color: var(--primary-foreground);
+  }
+  /* Callouts and code in a note: slightly pressed in; the rest of the page stays flat for reading */
+  .bn-root :is([data-content-type='codeBlock'], [data-content-type='callout']) {
+    box-shadow: var(--press);
+  }
+}
+:root[data-style='tactile'][data-motion='reduce'] [data-slot='button'] {
+  transition: none;
 }

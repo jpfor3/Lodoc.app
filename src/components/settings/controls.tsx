@@ -135,7 +135,7 @@ export function Segmented<T extends string>({
       aria-label={label}
       spacing={0}
       className={cn(
-        'relative grid w-full rounded-lg border border-control-border bg-muted/60 p-0.5 sm:w-auto sm:min-w-64',
+        'settings-segmented relative grid w-full rounded-lg border border-control-border bg-muted/60 p-0.5 sm:w-auto sm:min-w-64',
         className,
       )}
       style={
@@ -146,7 +146,7 @@ export function Segmented<T extends string>({
     >
       <span
         aria-hidden
-        className="absolute inset-y-0.5 left-0.5 rounded-md bg-foreground shadow-sm transition-transform duration-200 ease-out"
+        className="settings-segment-fill absolute inset-y-0.5 left-0.5 rounded-md bg-foreground shadow-sm transition-transform duration-200 ease-out friendly:bg-brand"
         style={{
           width: `calc((100% - 0.25rem) / ${options.length})`,
           transform: `translateX(${index * 100}%)`,
@@ -157,7 +157,7 @@ export function Segmented<T extends string>({
           key={o.value}
           value={o.value}
           aria-label={o.ariaLabel}
-          className="relative z-10 h-8 min-w-0 gap-1.5 rounded-md! px-3 font-normal transition-colors hover:bg-transparent hover:text-foreground data-[state=on]:bg-transparent data-[state=on]:font-medium data-[state=on]:text-background data-[state=on]:hover:text-background pointer-coarse:h-10 [&_svg]:size-4"
+          className="relative z-10 h-8 min-w-0 gap-1.5 rounded-md! px-3 font-normal transition-colors hover:bg-transparent hover:text-foreground data-[state=on]:bg-transparent data-[state=on]:font-medium data-[state=on]:text-background data-[state=on]:hover:text-background friendly:data-[state=on]:text-primary-foreground friendly:data-[state=on]:hover:text-primary-foreground pointer-coarse:h-10 [&_svg]:size-4"
         >
           {o.icon && (
             <span aria-hidden className="flex shrink-0 items-center opacity-85">
@@ -186,7 +186,8 @@ export function PreviewTiles<T extends string>({
   label: string
   value: T
   onChange: (value: T) => void
-  options: (Option<T> & { preview: ReactNode })[]
+  /** `hint`: a short line under the name (the styles) */
+  options: (Option<T> & { preview: ReactNode; hint?: string })[]
   /** Tiles per row where there is room; in a narrow space up to three in a row, four as two rows of two */
   columns?: number
 }) {
@@ -214,17 +215,20 @@ export function PreviewTiles<T extends string>({
               key={o.value}
               value={o.value}
               aria-label={o.ariaLabel}
-              className="h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden rounded-[calc(var(--radius)+0.125rem)]! border border-control-border bg-background p-0 text-left font-normal select-none hover:bg-background hover:text-foreground data-[state=on]:border-foreground data-[state=on]:bg-background data-[state=on]:ring-1 data-[state=on]:ring-foreground"
+              className="settings-tile h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden rounded-[calc(var(--radius)+0.125rem)]! border border-control-border bg-background p-0 text-left font-normal select-none hover:bg-background hover:text-foreground data-[state=on]:border-foreground data-[state=on]:bg-background data-[state=on]:ring-1 data-[state=on]:ring-foreground friendly:data-[state=on]:border-brand friendly:data-[state=on]:ring-brand"
             >
               <span aria-hidden className="relative block aspect-[16/10] w-full overflow-hidden border-b bg-muted/40">
                 {o.preview}
                 {chosen && (
-                  <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow-sm ring-2 ring-background">
+                  <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow-sm ring-2 ring-background friendly:bg-brand friendly:text-primary-foreground">
                     <Check className="size-3!" strokeWidth={3} />
                   </span>
                 )}
               </span>
-              <span className={cn('block truncate px-2.5 py-2 text-sm', chosen && 'font-medium')}>{o.name}</span>
+              <span className="block px-2.5 py-2">
+                <span className={cn('block truncate text-sm', chosen && 'font-medium')}>{o.name}</span>
+                {o.hint && <span className="mt-0.5 line-clamp-2 text-xs whitespace-normal leading-snug text-muted-foreground">{o.hint}</span>}
+              </span>
             </ToggleGroupItem>
           )
         })}
@@ -269,7 +273,7 @@ export function SwatchPicker<T extends string>({
               <span
                 className={cn(
                   'flex size-7 items-center justify-center rounded-full border border-control-border text-foreground ring-offset-2 ring-offset-card transition-shadow',
-                  o.value === value && 'ring-2 ring-foreground',
+                  o.value === value && 'ring-2 ring-foreground friendly:ring-brand',
                 )}
                 style={{ backgroundColor: o.color }}
               >

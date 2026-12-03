@@ -237,7 +237,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
             aria-label="Search and commands"
             aria-keyshortcuts="Control+K"
             // A fine outline sets it apart from the rows below it
-            className="flex h-9 w-full items-center gap-2 rounded-md border border-sidebar-border pr-1.5 pl-2.5 text-sm text-muted-foreground outline-none hover:border-control-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="sidebar-search flex h-9 w-full items-center gap-2 rounded-md border border-sidebar-border pr-1.5 pl-2.5 text-sm text-muted-foreground outline-none hover:border-control-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <Search aria-hidden className="size-(--icon) shrink-0" />
             <span className="flex-1 text-left">Search…</span>

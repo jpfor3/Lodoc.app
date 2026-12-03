@@ -12,7 +12,7 @@ import { ModePreview, SidebarPreview, StylePreview } from '@/components/settings
 import { useLookEditing } from '@/components/settings/useLookEditing'
 import { useRootData } from '@/hooks/useRootData'
 import { useWideScreen } from '@/hooks/useWideScreen'
-import { RADIUS_PRESETS, STYLES, TINTS, tintSwatchColor } from '@/lib/appearance'
+import { RADIUS_PRESETS, STYLES, styleOf, TINTS, tintSwatchColor } from '@/lib/appearance'
 
 /**
  * Settings › Appearance: light or dark, the tint, and the interface around the pages. The app around it shows each
@@ -29,12 +29,12 @@ export function AppearanceSettings() {
   return (
     <div className="space-y-8">
       <SettingsPanel title="Theme" onReset={resetFor('theme')}>
-        <SettingRow label="Style" hint="Friendly brings a little colour and rounder shapes; Quiet keeps to greys" setting="style" stacked>
+        <SettingRow label="Style" hint="The character of Lodoc: shapes, depth and small touches. Your tint colors each one." setting="style" stacked>
           <PreviewTiles
             label="Style"
             value={a.style}
             onChange={choose('style')}
-            options={STYLES.map((s) => ({ value: s.id, name: s.name, preview: <StylePreview style={s.id} /> }))}
+            options={STYLES.map((s) => ({ value: s.id, name: s.name, hint: s.hint, preview: <StylePreview style={s.id} /> }))}
             columns={3}
           />
         </SettingRow>
@@ -51,7 +51,7 @@ export function AppearanceSettings() {
             columns={3}
           />
         </SettingRow>
-        <SettingRow label="Tint" hint="A hint of color on every surface" setting="tint" stacked>
+        <SettingRow label="Tint" hint="The accent and surface color, in every style" setting="tint" stacked>
           <SwatchPicker
             label="Tint"
             value={a.tint}
@@ -69,8 +69,11 @@ export function AppearanceSettings() {
             id="ap-gradient"
             setting="gradient"
             label="Gradient"
-            hint="A soft glow of the tint from the top left"
-            checked={a.gradient}
+            hint={
+              styleOf(a.style).gradient ? 'A soft glow of the tint from the top' : `${styleOf(a.style).name} keeps one flat surface for its shadows`
+            }
+            disabled={!styleOf(a.style).gradient}
+            checked={a.gradient && styleOf(a.style).gradient}
             onChange={(gradient) => change({ gradient })}
           />
         )}

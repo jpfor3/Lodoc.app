@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { showPaperTexture } from './paper-texture'
-import { cornerRadius, RADIUS_PRESETS, STYLES, TEXTURE_STRENGTH_DEFAULT, TEXTURES, TINTS, type Tint } from './appearance-options'
+import { cornerRadius, RADIUS_PRESETS, STYLE_IDS, STYLES, styleOf, TEXTURE_STRENGTH_DEFAULT, TEXTURES, TINTS, type Tint } from './appearance-options'
 
 export * from './appearance-options'
 
@@ -18,7 +18,7 @@ export const WIDE_SCREEN = '(min-width: 48rem) and (min-height: 32rem), (min-wid
 
 const schema = z.object({
   /** Friendly or Quiet (appearance-options.ts); saved looks from before there was a choice become Friendly */
-  style: z.enum(['friendly', 'quiet']).catch('friendly'),
+  style: z.enum(STYLE_IDS).catch('friendly'),
   tint: z.enum(TINTS.map((t) => t.id) as [Tint, ...Tint[]]).catch('neutral'),
   /** A soft wash of colour from the top (Friendly: pastels; Quiet: the tint from the top left). On for new looks */
   gradient: z.boolean().catch(true),
@@ -116,12 +116,13 @@ export function applyAppearance(a: Appearance) {
   const high = a.contrast === 'system' ? system(MORE_CONTRAST) : a.contrast === 'more'
   root.dataset.contrast = high ? 'high' : 'standard'
   root.dataset.motion = (a.motion === 'system' ? system(LESS_MOTION) : a.motion === 'reduce') ? 'reduce' : 'full'
-  // High contrast: no gradient behind the text, and textures and grain at less than half their strength
+  // High contrast: no gradient behind the text, and textures and grain at less than half their strength. A style
+  // may leave the gradient out too (Tactile).
   const textureScale = high ? 0.4 : 1
   root.dataset.style = a.style
   root.dataset.pageFont = a.pageFont
   root.dataset.tint = a.tint
-  root.dataset.gradient = String(a.gradient && !high)
+  root.dataset.gradient = String(a.gradient && !high && styleOf(a.style).gradient)
   root.dataset.sidebar = a.sidebar === 'floating' && window.matchMedia(WIDE_SCREEN).matches ? 'floating' : 'connected'
   root.dataset.texture = a.texture
   // The paper textures are rendered by a shader on first use; until then (or without WebGL) index.css shows a stand-in

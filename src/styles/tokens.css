@@ -7,6 +7,9 @@
 /* The Friendly style (Appearance › Style; lib/appearance.ts sets data-style on <html>, the website's demo on its
    [data-look]). Components add a little colour with it: friendly:text-sky */
 @custom-variant friendly (&:is([data-style='friendly'] *, [data-style='friendly']));
+/* The Tactile style: everything on one surface, raised and pressed (index.css). For the odd touch in components:
+   tactile:… */
+@custom-variant tactile (&:is([data-style='tactile'] *, [data-style='tactile']));
 
 /* Icon sizes: 16px for repeating rows (the tree's notes, folders, boards), 18px by default (buttons, menus, nav
    rows), 20px for prominent single actions (page header, sidebar top bar, Settings tabs). Used as size-(--icon). */
@@ -393,4 +396,78 @@
     --on-brand-container: oklch(0.97 0.02 var(--brand-h));
     --focus: oklch(1 0 0);
     --ring: oklch(0.85 0 0);
+}
+
+/* ── Style: Tactile ──────────────────────────────────────────────────────────────────────────────────────────────
+   One surface for everything (page, sidebar, cards, menus), a little tinted; depth comes from light and shadow
+   (--raise, --press, used in index.css), not lines. The accent comes from the tint (a calm blue-grey without one)
+   and is used sparingly: the main button, a check, a switch that's on. Not with high contrast, which keeps its own
+   clear lines and colours. Text stays at 4.5:1 or more on the surface, outlines of controls at 3:1. */
+:root[data-style='tactile'],
+[data-look][data-style='tactile'] {
+    --tactile-h: 255;
+    --tactile-c: 0.012;
+}
+:root[data-style='tactile']:not([data-tint='neutral']),
+[data-look][data-style='tactile']:not([data-tint='neutral']) {
+    --tactile-h: var(--tint-h);
+    --tactile-c: 0.018;
+}
+:root:root:not(.dark)[data-style='tactile']:not([data-contrast='high']),
+[data-look][data-look]:not(.dark)[data-style='tactile']:not([data-contrast='high']) {
+    --background: oklch(0.948 var(--tactile-c) var(--tactile-h));
+    --card: var(--background);
+    --popover: var(--background);
+    --sidebar: var(--background);
+    --secondary: var(--background);
+    --secondary-foreground: oklch(0.2 0.02 var(--tactile-h));
+    --muted: oklch(0.925 calc(var(--tactile-c) * 1.2) var(--tactile-h));
+    --muted-foreground: oklch(0.48 0.02 var(--tactile-h));
+    --accent: oklch(0.925 calc(var(--tactile-c) * 1.2) var(--tactile-h));
+    --sidebar-accent: oklch(0.925 calc(var(--tactile-c) * 1.2) var(--tactile-h));
+    --border: oklch(0.89 calc(var(--tactile-c) * 1.2) var(--tactile-h));
+    --sidebar-border: oklch(0.9 calc(var(--tactile-c) * 1.2) var(--tactile-h));
+    --input: oklch(0.86 calc(var(--tactile-c) * 1.4) var(--tactile-h));
+    --control-border: oklch(0.62 0.02 var(--tactile-h));
+    --primary: oklch(0.5 0.11 var(--tactile-h));
+    --primary-foreground: oklch(0.99 0 0);
+    --brand: var(--primary);
+    --brand-container: oklch(0.9 0.04 var(--tactile-h));
+    --on-brand-container: oklch(0.32 0.09 var(--tactile-h));
+    --ring: oklch(0.6 0.1 var(--tactile-h));
+    /* Light from the top left, shadow to the bottom right */
+    --tactile-hi: oklch(1 0 0 / 0.9);
+    --tactile-lo: oklch(0.55 0.04 var(--tactile-h) / 0.3);
+}
+:root:root.dark[data-style='tactile']:not([data-contrast='high']),
+[data-look][data-look].dark[data-style='tactile']:not([data-contrast='high']) {
+    --background: oklch(0.255 calc(var(--tactile-c) * 0.9) var(--tactile-h));
+    --card: var(--background);
+    --popover: var(--background);
+    --sidebar: var(--background);
+    --secondary: var(--background);
+    --secondary-foreground: oklch(0.95 0.01 var(--tactile-h));
+    --muted: oklch(0.23 var(--tactile-c) var(--tactile-h));
+    --muted-foreground: oklch(0.74 0.015 var(--tactile-h));
+    --accent: oklch(0.29 var(--tactile-c) var(--tactile-h));
+    --sidebar-accent: oklch(0.29 var(--tactile-c) var(--tactile-h));
+    --border: oklch(0.31 var(--tactile-c) var(--tactile-h));
+    --sidebar-border: oklch(0.3 var(--tactile-c) var(--tactile-h));
+    --input: oklch(0.36 var(--tactile-c) var(--tactile-h));
+    --control-border: oklch(0.58 0.02 var(--tactile-h));
+    --primary: oklch(0.8 0.09 var(--tactile-h));
+    --primary-foreground: oklch(0.2 0.04 var(--tactile-h));
+    --brand: var(--primary);
+    --brand-container: oklch(0.34 0.05 var(--tactile-h));
+    --on-brand-container: oklch(0.92 0.04 var(--tactile-h));
+    --ring: oklch(0.72 0.09 var(--tactile-h));
+    --tactile-hi: oklch(0.34 calc(var(--tactile-c) * 1.2) var(--tactile-h) / 0.75);
+    --tactile-lo: oklch(0.08 0.01 var(--tactile-h) / 0.65);
+}
+:root[data-style='tactile'],
+[data-look][data-style='tactile'] {
+    --raise-sm: -2px -2px 5px var(--tactile-hi), 2px 2px 6px var(--tactile-lo);
+    --raise: -4px -4px 10px var(--tactile-hi), 4px 4px 12px var(--tactile-lo);
+    --raise-lg: -6px -6px 16px var(--tactile-hi), 10px 10px 28px var(--tactile-lo);
+    --press: inset 2px 2px 5px var(--tactile-lo), inset -2px -2px 5px var(--tactile-hi);
 }

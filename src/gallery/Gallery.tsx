@@ -5,7 +5,7 @@ import { TexturePreview } from '@/components/settings/previews'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { updateAppearance, useAppearance } from '@/hooks/useAppearance'
-import { RADIUS_PRESETS, TEXT_SIZES, TEXTURES, TINTS, type Appearance } from '@/lib/appearance'
+import { RADIUS_PRESETS, STYLES, TEXT_SIZES, TEXTURES, TINTS, type Appearance } from '@/lib/appearance'
 import { cn } from '@/lib/utils'
 import type { CSSProperties, ReactNode } from 'react'
 import { Boards } from './sections/Boards'
@@ -143,6 +143,9 @@ function AppearanceSheet() {
           <SheetDescription>Applies to Lodoc and its website on this device.</SheetDescription>
         </SheetHeader>
         <div className="space-y-6 px-4 pb-6">
+          <SheetOption label="Style">
+            <Segmented label="Style" value={a.style} onChange={choose('style')} options={STYLES.map((s) => ({ value: s.id, name: s.name }))} />
+          </SheetOption>
           <SheetOption label="Mode">
             <Segmented
               label="Color mode"
