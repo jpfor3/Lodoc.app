@@ -198,6 +198,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
   const recent = [...notes].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, RECENT_COUNT)
   const unfiled = notesByFolder.get(null) ?? []
   const topBoards = boardsByFolder.get(null) ?? []
+  const empty = !folders.length && !boards.length && !notes.length
   const folderName = (id: string | null) => folders.find((f) => f.id === id)?.name
 
   return (
@@ -313,7 +314,12 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                   </Tip>
                 }
               >
-                {folders.length ? <FolderTree /> : <EmptyHint>No folders yet</EmptyHint>}
+                {folders.length ? (
+                  <FolderTree />
+                ) : (
+                  // An empty section is just its heading and its +; on the first start one hint for all three
+                  empty && <EmptyHint>Your folders, boards and notes will show up here</EmptyHint>
+                )}
               </Section>
               <Section
                 title="Boards"
@@ -332,11 +338,9 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                   </Tip>
                 }
               >
-                {topBoards.length ? (
-                  topBoards.map((board) => <BoardItem key={board.id} board={board} />)
-                ) : (
-                  !boards.length && <EmptyHint>No boards yet</EmptyHint>
-                )}
+                {topBoards.map((board) => (
+                  <BoardItem key={board.id} board={board} />
+                ))}
               </Section>
               <Section
                 title="Unfiled"
@@ -350,11 +354,9 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
                   </Tip>
                 }
               >
-                {unfiled.length ? (
-                  unfiled.map((note) => <NoteItem key={note.id} note={note} />)
-                ) : (
-                  !notes.length && <EmptyHint>No notes yet</EmptyHint>
-                )}
+                {unfiled.map((note) => (
+                  <NoteItem key={note.id} note={note} />
+                ))}
               </Section>
               {tags.length > 0 && (
                 <Section title="Tags" collapsible="tags">
