@@ -77,7 +77,7 @@ const CHIPS = {
 /** Friendly: a small icon in a soft round chip between words of a sentence (decorative; the words say it all) */
 function InlineIcon({ icon: Icon, className }: { icon: LucideIcon; className: string }) {
   return (
-    <span aria-hidden className={cn('mr-0.5 ml-1 hidden size-6 translate-y-[-1px] items-center justify-center rounded-full align-middle friendly:inline-flex', className)}>
+    <span aria-hidden className={cn('mr-0.5 ml-1.5 hidden size-6 translate-y-[-1px] items-center justify-center rounded-full align-middle friendly:inline-flex', className)}>
       <Icon className="size-3.5" strokeWidth={2.2} />
     </span>
   )

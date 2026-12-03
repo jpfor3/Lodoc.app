@@ -28,9 +28,9 @@ import { __iconData as phone } from 'lucide-react/dist/esm/icons/smartphone.mjs'
 const base = import.meta.env.BASE_URL
 const latest = (await getCollection('changelog')).sort(byVersion)[0]
 const img = (name: string) => `${base}${name}`
-/** The hero's other ways in, under its field: quiet, but big enough to hit with a thumb */
+/** The hero's one other way in, under its field: quiet, but big enough to hit with a thumb */
 const secondary =
-  'inline-flex h-11 items-center rounded-lg px-2.5 text-base font-medium outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 sm:px-3'
+  'inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-base font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 friendly:rounded-full'
 /** Friendly: a soft round chip of a pastel, with the icon in its ink (Tailwind needs the class names written out) */
 const chip: Record<string, string> = {
   sky: 'friendly:bg-sky-soft friendly:text-sky',
@@ -40,8 +40,12 @@ const chip: Record<string, string> = {
   lilac: 'friendly:bg-lilac-soft friendly:text-lilac',
   rose: 'friendly:bg-rose-soft friendly:text-rose',
 }
-/** Friendly: an icon between the words of a heading or sentence, in a chip sized to the text (decorative) */
+/** Friendly: an icon between the words of a heading or sentence, in a chip sized to the text (decorative). Spaces
+    around it in the text, plus a little margin (more in body text, where spaces are narrow next to a filled chip).
+    Hidden in Quiet, where the two spaces collapse into one. */
 const inlineChip = 'hidden items-center justify-center rounded-full align-middle friendly:inline-flex'
+const inHeading = 'mx-[0.06em]'
+const inText = 'mx-[0.15em]'
 /** A link to read more, with room around it to tap (the box is taller than the text) */
 const readMore =
   'page-unscaled inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-link underline underline-offset-4 outline-none hover:no-underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring/60'
@@ -141,10 +145,10 @@ const more = [
       <Buddy shape="arch" color="green" face="glad" outline class="size-10" />
     </div>
     <h1 id="hero" class="relative mx-auto max-w-2xl font-page text-4xl leading-[1.1] font-bold tracking-tight text-balance sm:text-6xl">
-      Notes <span aria-hidden="true" class:list={[inlineChip, 'size-[0.85em] -translate-y-[0.06em]']}><Buddy shape="pebble" color="butter" face="glad" class="size-full" /></span> that stay on your <span aria-hidden="true" class:list={[inlineChip, chip.sky, 'size-[0.85em] -translate-y-[0.06em]']}><Icon icon={laptop} class="size-[0.55em]" /></span> device.
+      Notes <span aria-hidden="true" class:list={[inlineChip, inHeading, 'size-[0.85em] -translate-y-[0.06em]']}><Buddy shape="pebble" color="butter" face="glad" class="size-full" /></span> that stay on your <span aria-hidden="true" class:list={[inlineChip, inHeading, chip.sky, 'size-[0.85em] -translate-y-[0.06em]']}><Icon icon={laptop} class="size-[0.55em]" /></span> device.
     </h1>
     <p class="relative mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-      A free app for notes <span aria-hidden="true" class:list={[inlineChip, chip.peach, 'size-7']}><Icon icon={note} class="size-4" /></span> and boards<span aria-hidden="true" class:list={[inlineChip, chip.lilac, 'mr-0.5 ml-1.5 size-7']}><Icon icon={board} class="size-4" /></span>. It runs in your browser, needs no account, and keeps everything on your device.
+      A free app for notes <span aria-hidden="true" class:list={[inlineChip, inText, chip.peach, 'size-7']}><Icon icon={note} class="size-4" /></span> and boards<span aria-hidden="true" class:list={[inlineChip, chip.lilac, 'mr-[0.1em] ml-[0.4em] size-7']}><Icon icon={board} class="size-4" /></span>. It runs in your browser, needs no account, and keeps everything on your device.
     </p>
     {/* Type a title and Lodoc opens with that note (the app reads ?note=, lib/new-from-url.ts); a plain form, so it
         works without scripts too. An empty field just opens Lodoc. */}
@@ -171,11 +175,10 @@ const more = [
         Write <Icon icon={arrow} class="size-4" />
       </button>
     </form>
-    <nav aria-label="Other ways in" class="page-unscaled relative mt-3 flex flex-wrap items-center justify-center gap-x-1">
-      <a href={base} class:list={[secondary, 'text-foreground']}>Open Lodoc</a>
-      <a href={`${base}?board`} class:list={[secondary, 'text-muted-foreground']}>Start a board</a>
-      <a href={`${base}docs/getting-started/`} class:list={[secondary, 'text-muted-foreground']}>Get started</a>
-    </nav>
+    {/* One quiet alternative; Open app (top bar), the docs and the closing block cover the rest */}
+    <p class="page-unscaled relative mt-3 flex justify-center">
+      <a href={`${base}?board`} class={secondary}>Or start a board <Icon icon={arrow} class="size-4" /></a>
+    </p>
     <div class="stage stage-warm mt-12 rounded-2xl p-3 sm:p-8 md:px-12 md:pt-10 md:pb-0">
       <figure class="shot hero-shot max-w-4xl">
         <img src={img('about/overview-light.png')} class="dark:hidden" alt="Lodoc's overview: the Scratchpad with this week's plan, the note to continue with, and recently edited notes as cards" width="1280" height="800" />
@@ -204,8 +207,8 @@ const more = [
         <section class="grid items-center gap-8 md:grid-cols-2 md:gap-12" aria-labelledby={`feature-${i}`}>
           <div class:list={[i % 2 === 1 && 'md:order-2']}>
             <h2 id={`feature-${i}`} class="font-page text-3xl font-bold tracking-tight">
-              {f.words[0]}
-              <span aria-hidden="true" class:list={[inlineChip, chip[f.color], 'size-[1.05em] -translate-y-[0.05em]']}>
+              {f.words[0]}{' '}
+              <span aria-hidden="true" class:list={[inlineChip, inHeading, chip[f.color], 'size-[1.05em] -translate-y-[0.05em]']}>
                 <Icon icon={f.icon} class="size-[0.6em]" />
               </span>{' '}
               {f.words[1]}
@@ -232,7 +235,7 @@ const more = [
 
   <section class="mt-24" aria-labelledby="more">
     <h2 id="more" class="font-page text-3xl font-bold tracking-tight">
-      And a few <span aria-hidden="true" class:list={[inlineChip, 'size-[1.05em] -translate-y-[0.05em]']}><Buddy shape="bloom" color="peach" face="wink" class="size-full" /></span> more things
+      And a few <span aria-hidden="true" class:list={[inlineChip, inHeading, 'size-[1.05em] -translate-y-[0.05em]']}><Buddy shape="bloom" color="peach" face="wink" class="size-full" /></span> more things
     </h2>
     <ul class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
       {
