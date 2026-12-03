@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css'
 import '../styles/text-size.css'
-import { RADIUS_PRESETS, TEXTURE_STRENGTH_DEFAULT, TINTS } from '../../../src/lib/appearance-options'
+import { FRIENDLY_RADIUS_SCALE, RADIUS_PRESETS, TEXTURE_STRENGTH_DEFAULT, TINTS } from '../../../src/lib/appearance-options'
 import { APPEARANCE_KEY, TEXT_SIZES } from '../../../src/lib/appearance'
 import SiteMenu from '../components/SiteMenu.astro'
 import ThemeToggle from '../components/ThemeToggle.astro'
@@ -51,7 +51,7 @@ const nav = [
     <!-- The theme and look chosen in the app (same site, same storage), before the first paint, so pages don't flash
          in the plain look. The same attributes and variables as applyAppearance (src/lib/appearance.ts), from the
          app's own lists; scripts/look.ts runs applyAppearance itself once the page has loaded. -->
-    <script is:inline define:vars={{ key: APPEARANCE_KEY, tints: TINTS, radii: RADIUS_PRESETS, sizes: TEXT_SIZES, strength: TEXTURE_STRENGTH_DEFAULT }}>
+    <script is:inline define:vars={{ key: APPEARANCE_KEY, tints: TINTS, radii: RADIUS_PRESETS, sizes: TEXT_SIZES, strength: TEXTURE_STRENGTH_DEFAULT, friendlyRadius: FRIENDLY_RADIUS_SCALE }}>
       try {
         const root = document.documentElement
         const media = (query) => matchMedia(query).matches
@@ -72,7 +72,11 @@ const nav = [
         root.dataset.textTint = a.tintedText === true ? tint.id : 'neutral'
         root.style.setProperty('--text-h', tint.hue)
         root.style.setProperty('--text-c', tint.chroma)
-        root.style.setProperty('--radius', `${(radii.find((r) => r.id === a.corners) ?? radii[1]).px / 16}rem`)
+        // Friendly (the default) or Quiet, and Friendly's rounder corners (appearance-options.ts)
+        const style = one(a.style, ['friendly', 'quiet'], 'friendly')
+        root.dataset.style = style
+        const px = (radii.find((r) => r.id === a.corners) ?? radii[1]).px * (style === 'friendly' ? friendlyRadius : 1)
+        root.style.setProperty('--radius', `${px / 16}rem`)
         root.dataset.pageFont = one(a.pageFont, ['sans', 'serif'], 'sans')
         const size = sizes[one(a.textSize, ['s', 'm', 'l'], 'm')]
         root.style.setProperty('--page-text-size', size)
@@ -124,7 +128,7 @@ const nav = [
           <ThemeToggle />
           <a
             href={app}
-            class="inline-flex h-9 shrink-0 items-center rounded-lg bg-primary px-3 whitespace-nowrap sm:px-3.5 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60"
+            class="inline-flex h-9 shrink-0 items-center rounded-lg bg-primary px-3 friendly:rounded-full friendly:px-4 whitespace-nowrap sm:px-3.5 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             Open app
           </a>

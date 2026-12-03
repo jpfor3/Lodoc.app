@@ -1,0 +1,16 @@
+---
+// A small shape with a face (src/lib/buddies.ts), the same ones as in the app. Decorative: hidden from screen readers.
+import { buddyMarkup, type BuddyColor, type BuddyFace, type BuddyShape } from '../../../src/lib/buddies'
+
+interface Props {
+  shape: BuddyShape
+  color: BuddyColor
+  face?: BuddyFace | null
+  /** A thin dark edge, sticker-like (for the bold colours) */
+  outline?: boolean
+  class?: string
+}
+const { shape, color, face = 'happy', outline = false, class: className } = Astro.props
+---
+
+<svg aria-hidden="true" viewBox="0 0 40 40" class:list={['shrink-0', className]} set:html={buddyMarkup(shape, color, face, outline)} />

@@ -1,6 +1,6 @@
 ---
 title: Make it yours
-description: Light and dark, a colour tint, fonts, textures, the sidebar, high contrast and reduced motion.
+description: Friendly or quiet, light and dark, a colour tint, fonts, textures, the sidebar, high contrast and reduced motion.
 order: 7
 ---
 
@@ -17,9 +17,10 @@ Looking for one setting? Press `Ctrl` + `K` and type its name, like *serif*, *da
 
 **Theme**
 
+- **Style**: *Friendly* or *Quiet*. Friendly brings a little colour: a soft periwinkle (or your tint's colour) for the main buttons and the open note, pastel icons in the sidebar, rounder corners and pill-shaped buttons, a rounder font, and small shapes with faces in empty places and on the Overview. Quiet keeps to greys, with colour only where you add it, like covers and tags.
 - **Light, dark or system**.
 - **Tint**: Sand, Rose, Sky, Sage or Lavender, soft in light mode and in tinted darks in dark mode. *Neutral* keeps it grey.
-- **Gradient**: a gentle diagonal gradient behind the page (not shown while high contrast is on).
+- **Gradient**: a gentle wash of colour behind the page, pastel in the Friendly style (not shown while high contrast is on).
 - **Tinted text**: gives the text a touch of the tint colour (shown once you pick a tint).
 
 **Interface**
@@ -42,7 +43,7 @@ Looking for one setting? Press `Ctrl` + `K` and type its name, like *serif*, *da
 
 ## On this website
 
-The docs, What's new and the About page take on your look too: tint, font and text size, corners, texture and contrast, and a floating sidebar makes the bar at the top float. The button next to **Open app** switches between light, dark and your system's setting, the same setting as in the app.
+The docs, What's new and the About page take on your look too: style, tint, font and text size, corners, texture and contrast, and a floating sidebar makes the bar at the top float. The button next to **Open app** switches between light, dark and your system's setting, the same setting as in the app.
 
 The [components page](../../components/) has the same options under **Appearance**. What you choose there applies to Lodoc and the website too.
 

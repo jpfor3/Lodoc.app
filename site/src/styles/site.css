@@ -5,6 +5,8 @@
    browser only loads them when they are used */
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/source-serif-4/wght-italic.css";
+/* The Friendly style's font (tokens.css), with its roundness axis */
+@import "@fontsource-variable/google-sans-flex/rond.css";
 /* The app's colors, fonts and corners, so the site looks like Lodoc */
 @import "../../../src/styles/tokens.css";
 
@@ -77,8 +79,16 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  /* Geist, or Google Sans Flex in the Friendly style (tokens.css) */
+  font-family: var(--ui-font);
   -webkit-font-smoothing: antialiased;
+}
+/* Friendly: headings with fully rounded letter ends, a touch less tight */
+:root[data-style='friendly'] :is(h1, h2, h3, .font-bold) {
+  font-variation-settings: 'ROND' 100;
+}
+:root[data-style='friendly'] .tracking-tight {
+  letter-spacing: -0.015em;
 }
 
 /* Text written in Markdown (docs, changelog entries): in the page font and text size chosen in the app */
@@ -187,6 +197,73 @@ body {
     object-position: top;
   }
 }
+/* Friendly: each stage a soft wash of pastels instead of grey (the hero's warm: peach, rose and a little sky; each
+   feature its own colour with a touch of a neighbour), no border */
+:root[data-style='friendly'] .stage {
+  border-color: transparent;
+  --wash-1: var(--c-sky-soft);
+  --wash-2: var(--c-lilac-soft);
+  background:
+    radial-gradient(70% 80% at 0% 0%, var(--wash-1), transparent 70%),
+    radial-gradient(70% 80% at 100% 100%, var(--wash-2), transparent 70%),
+    color-mix(in oklch, var(--wash-1) 55%, var(--background));
+}
+:root[data-style='friendly'] .stage-warm {
+  --wash-1: var(--c-peach-soft);
+  --wash-2: var(--c-sky-soft);
+  background:
+    radial-gradient(55% 70% at 0% 0%, var(--c-peach-soft), transparent 70%),
+    radial-gradient(50% 60% at 50% 0%, var(--c-rose-soft), transparent 70%),
+    radial-gradient(55% 70% at 100% 10%, var(--c-sky-soft), transparent 70%),
+    color-mix(in oklch, var(--c-butter-soft) 40%, var(--background));
+}
+:root[data-style='friendly'] .stage-sky {
+  --wash-1: var(--c-sky-soft);
+  --wash-2: var(--c-lilac-soft);
+}
+:root[data-style='friendly'] .stage-butter {
+  --wash-1: var(--c-butter-soft);
+  --wash-2: var(--c-peach-soft);
+}
+:root[data-style='friendly'] .stage-mint {
+  --wash-1: var(--c-mint-soft);
+  --wash-2: var(--c-sky-soft);
+}
+:root[data-style='friendly'] .stage-lilac {
+  --wash-1: var(--c-lilac-soft);
+  --wash-2: var(--c-rose-soft);
+}
+/* The closing block in the brand colour, its button the other way round */
+:root[data-style='friendly'] .cta {
+  background: var(--brand);
+  color: var(--primary-foreground);
+}
+:root[data-style='friendly'] .cta .cta-text {
+  color: color-mix(in oklch, var(--primary-foreground) 85%, var(--brand));
+}
+:root[data-style='friendly'] .cta .cta-button {
+  background: var(--primary-foreground);
+  color: var(--brand);
+}
+:root[data-style='friendly'] .cta .cta-button:hover {
+  background: color-mix(in oklch, var(--primary-foreground) 88%, var(--brand));
+}
+/* Dark: a light block would glare; the brand's deep container instead, with the light brand button on it */
+:root.dark[data-style='friendly'] .cta {
+  background: var(--brand-container);
+  color: var(--on-brand-container);
+}
+:root.dark[data-style='friendly'] .cta .cta-text {
+  color: color-mix(in oklch, var(--on-brand-container) 85%, var(--brand-container));
+}
+:root.dark[data-style='friendly'] .cta .cta-button {
+  background: var(--brand);
+  color: var(--primary-foreground);
+}
+:root.dark[data-style='friendly'] .cta .cta-button:hover {
+  background: color-mix(in oklch, var(--brand) 88%, white);
+}
+
 /* Beside a feature's text: the page area without the sidebar, so the details are big enough to see */
 .shot-main img {
   aspect-ratio: 1024 / 800;
@@ -292,6 +369,35 @@ body {
   border: 1px solid var(--sidebar-border);
   border-radius: calc(var(--radius) * 1.2);
   box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 8%, transparent);
+}
+/* The Friendly style in the mock-up, as the app draws it (index.css): the open note in the brand's container, a
+   pill for the main action, rounder checkboxes and a buddy beside the title. Scoped to the mock-up's own
+   data-style, so a Quiet look stays quiet on a Friendly page. */
+.demo-current {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+[data-look][data-style='friendly'] .demo-current {
+  background: var(--brand-container);
+  color: var(--on-brand-container);
+}
+.demo-new {
+  display: none;
+}
+[data-look][data-style='friendly'] .demo-new {
+  display: inline-flex;
+}
+.demo-buddy {
+  display: none;
+}
+[data-look][data-style='friendly'] .demo-buddy {
+  display: block;
+}
+[data-look][data-style='friendly'] .demo-check {
+  border-radius: 5px;
+}
+[data-look][data-style='friendly'] .demo-check.is-done {
+  background: var(--brand);
+  border-color: var(--brand);
 }
 /* Tint swatches show the colour of the mode the mock-up is in */
 .demo-swatch-dark {

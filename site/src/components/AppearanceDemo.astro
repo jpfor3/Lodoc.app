@@ -1,18 +1,20 @@
 ---
 // "Make it yours", live: a small mock-up of Lodoc that takes the same looks as the app (the app's own tints,
 // textures and corners, src/lib/appearance-options.ts, and its colour rules for [data-look] in tokens.css).
-// Four ready-made looks, picked with their swatches: three light ones and a dark one in high contrast. Only the mock-up changes; the page around it keeps its
-// plain look, and nothing is carried over to the app.
+// Four ready-made looks, picked with their swatches: both styles (Friendly and Quiet), three light ones and a dark one
+// in high contrast. Only the mock-up changes; the page around it keeps its look, and nothing is carried over to the app.
 import { RADIUS_PRESETS, TINTS } from '../../../src/lib/appearance-options'
+import Buddy from './Buddy.astro'
 import Icon from './Icon.astro'
 import { __iconData as chevron } from 'lucide-react/dist/esm/icons/chevron-down.mjs'
 
 const LOOKS = [
-  { id: 'clean', name: 'Clean', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'sharp', sidebar: 'connected', contrast: 'standard', swatch: 'oklch(1 0 0)' },
-  { id: 'sage', name: 'Sage', mode: 'light', tint: 'sage', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'floating', contrast: 'standard', swatch: 'oklch(0.86 0.07 150)' },
-  { id: 'rose', name: 'Rose', mode: 'light', tint: 'rose', texture: 'laid', pageFont: 'serif', corners: 'round', sidebar: 'floating', contrast: 'standard', swatch: 'oklch(0.87 0.06 10)' },
+  // The app's default: a little colour (periwinkle and pastels), rounder shapes
+  { id: 'friendly', name: 'Friendly', style: 'friendly', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'floating', contrast: 'standard', swatch: 'linear-gradient(135deg, oklch(0.86 0.07 235), oklch(0.84 0.09 300) 55%, oklch(0.9 0.1 95))' },
+  { id: 'clean', name: 'Quiet', style: 'quiet', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'sharp', sidebar: 'connected', contrast: 'standard', swatch: 'oklch(1 0 0)' },
+  { id: 'rose', name: 'Rose', style: 'friendly', mode: 'light', tint: 'rose', texture: 'laid', pageFont: 'serif', corners: 'round', sidebar: 'floating', contrast: 'standard', swatch: 'oklch(0.87 0.06 10)' },
   // Half black, half white: the usual sign for contrast
-  { id: 'high-contrast', name: 'High contrast', mode: 'dark', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'connected', contrast: 'high', swatch: 'linear-gradient(90deg, oklch(0.145 0 0) 50%, oklch(1 0 0) 50%)' },
+  { id: 'high-contrast', name: 'High contrast', style: 'quiet', mode: 'dark', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'connected', contrast: 'high', swatch: 'linear-gradient(90deg, oklch(0.145 0 0) 50%, oklch(1 0 0) 50%)' },
 ] as const
 type Look = (typeof LOOKS)[number]
 
@@ -20,7 +22,8 @@ const tint = (l: Look) => TINTS.find((t) => t.id === l.tint)!
 /** What a look is made of, in words: read out with its swatch (the mock-up shows it) */
 const describe = (l: Look) =>
   [
-    l.mode === 'dark' ? 'Dark' : 'Light',
+    `${l.style === 'friendly' ? 'Friendly' : 'Quiet'} style`,
+    l.mode === 'dark' ? 'dark' : 'light',
     l.tint === 'neutral' ? null : `${tint(l).name.toLowerCase()} tint`,
     l.sidebar === 'floating' ? 'floating sidebar' : 'attached sidebar',
     l.texture === 'laid' ? 'laid paper texture' : null,
@@ -41,33 +44,36 @@ const looks = LOOKS.map((l) => ({ ...l, description: describe(l) }))
     <div
       data-look
       data-demo-window
+      data-style="friendly"
       data-tint="neutral"
       data-texture="none"
       data-page-font="sans"
-      data-sidebar="connected"
-      style="--tint-h: 0; --tint-c: 0; --radius: 0rem; --page-font: 'Geist Variable', sans-serif;"
-      class="demo-window relative flex h-80 overflow-hidden select-none rounded-xl border bg-background text-foreground shadow-sm"
+      data-sidebar="floating"
+      style="--tint-h: 0; --tint-c: 0; --radius: 0.875rem;"
+      class="demo-window relative flex h-80 overflow-hidden select-none rounded-xl border bg-background font-sans text-foreground shadow-sm"
       role="img"
-      aria-label="A small model of Lodoc in the Clean look"
+      aria-label="A small model of Lodoc in the Friendly look"
     >
       <div aria-hidden="true" data-demo-sidebar class="demo-sidebar relative z-[2] flex w-[34%] max-w-44 shrink-0 flex-col gap-1 border-r bg-sidebar p-2.5 text-[11px] text-sidebar-foreground">
         <span class="mb-1 flex items-center gap-1 px-1 font-semibold">Lodoc <Icon icon={chevron} class="size-3 text-muted-foreground" /></span>
+        <span class="demo-new mb-1 items-center justify-center rounded-full bg-primary px-2 py-1 font-medium text-primary-foreground">+ New note</span>
         <span class="mb-1 rounded-md border px-2 py-1 text-muted-foreground">Search…</span>
         <span class="truncate rounded-md px-2 py-1">Overview</span>
         <span class="truncate rounded-md px-2 py-1">Activity</span>
         <span class="mt-2 px-2 text-[10px] text-muted-foreground">Folders</span>
         <span class="truncate rounded-md px-2 py-1">Work</span>
-        <span class="truncate rounded-md bg-sidebar-accent px-2 py-1 pl-4 font-medium">Morning pages</span>
+        <span class="demo-current truncate rounded-md bg-sidebar-accent px-2 py-1 pl-4 font-medium">Morning pages</span>
         <span class="truncate rounded-md px-2 py-1 pl-4">Trip plan</span>
       </div>
       <div aria-hidden="true" class="relative min-w-0 flex-1 overflow-hidden px-5 pt-4 sm:px-7">
         <div class="h-14 rounded-lg sm:h-16" style="background-image: linear-gradient(135deg, #43cea2, #185a9d)"></div>
+        <Buddy shape="bloom" color="butter" face="glad" class="demo-buddy absolute top-12 right-6 size-10 sm:top-13 sm:right-9 sm:size-11" />
         <p class="mt-3 font-page text-lg leading-tight font-bold tracking-tight sm:text-xl">Morning pages</p>
         <p class="mt-1 text-[10px] text-muted-foreground">Edited just now · 42 words</p>
         <p class="mt-2.5 font-page text-[13px] leading-relaxed">Write a little every day. Small notes turn into ideas, and ideas into plans worth keeping.</p>
         <ul class="mt-2 space-y-1.5 font-page text-[13px]">
-          <li class="flex items-center gap-2"><span class="size-3 shrink-0 rounded-[3px] border border-muted-foreground/60"></span>Three things I'm grateful for</li>
-          <li class="flex items-center gap-2"><span class="size-3 shrink-0 rounded-[3px] border border-muted-foreground/60"></span>One thing for today</li>
+          <li class="flex items-center gap-2"><span class="demo-check is-done grid size-3 shrink-0 place-items-center rounded-[3px] border border-muted-foreground/60 bg-foreground/70 text-background"><svg viewBox="0 0 12 12" class="size-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.5 9.5 3.5" /></svg></span><span class="text-muted-foreground line-through">Three good things</span></li>
+          <li class="flex items-center gap-2"><span class="demo-check size-3 shrink-0 rounded-[3px] border border-muted-foreground/60"></span>One thing for today</li>
         </ul>
       </div>
     </div>
@@ -100,10 +106,10 @@ const looks = LOOKS.map((l) => ({ ...l, description: describe(l) }))
 </div>
 
 <script>
-  import { RADIUS_PRESETS, TINTS } from '../../../src/lib/appearance-options'
+  import { cornerRadius, RADIUS_PRESETS, TINTS, type Style } from '../../../src/lib/appearance-options'
   import { showPaperTexture } from '../../../src/lib/paper-texture'
 
-  type Look = { name: string; mode: 'light' | 'dark'; tint: string; texture: string; pageFont: string; corners: string; sidebar: string; contrast: string }
+  type Look = { name: string; style: Style; mode: 'light' | 'dark'; tint: string; texture: string; pageFont: string; corners: string; sidebar: string; contrast: string }
   const root = document.querySelector<HTMLElement>('[data-demo]')
   const view = root?.querySelector<HTMLElement>('[data-demo-window]')
   const radios = [...(root?.querySelectorAll<HTMLButtonElement>('[data-look-preset]') ?? [])]
@@ -111,6 +117,7 @@ const looks = LOOKS.map((l) => ({ ...l, description: describe(l) }))
     const apply = (button: HTMLButtonElement) => {
       const look = JSON.parse(button.dataset.lookPreset!) as Look
       view.classList.toggle('dark', look.mode === 'dark')
+      view.dataset.style = look.style
       const tint = TINTS.find((t) => t.id === look.tint) ?? TINTS[0]
       view.dataset.tint = tint.id
       view.style.setProperty('--tint-h', String(tint.hue))
@@ -118,9 +125,11 @@ const looks = LOOKS.map((l) => ({ ...l, description: describe(l) }))
       view.dataset.texture = look.texture
       if (look.texture === 'paper' || look.texture === 'laid') showPaperTexture(look.texture)
       view.dataset.pageFont = look.pageFont
-      view.style.setProperty('--page-font', look.pageFont === 'serif' ? "'Source Serif 4 Variable', serif" : "'Geist Variable', sans-serif")
+      // Sans is the style's own font (tokens.css): Google Sans Flex for Friendly, Geist for Quiet
+      const sans = look.style === 'friendly' ? "'Google Sans Flex Variable', 'Geist Variable', sans-serif" : "'Geist Variable', sans-serif"
+      view.style.setProperty('--page-font', look.pageFont === 'serif' ? "'Source Serif 4 Variable', serif" : sans)
       const corners = RADIUS_PRESETS.find((r) => r.id === look.corners) ?? RADIUS_PRESETS[1]
-      view.style.setProperty('--radius', `${corners.px / 16}rem`)
+      view.style.setProperty('--radius', `${cornerRadius(corners.px, look.style) / 16}rem`)
       view.dataset.sidebar = look.sidebar
       view.dataset.contrast = look.contrast
       view.setAttribute('aria-label', `A small model of Lodoc in the ${look.name} look`)
