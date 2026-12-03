@@ -1215,10 +1215,11 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     border-color: transparent;
     box-shadow: var(--raise-sm);
   }
+  /* The chosen tile: settled flat into the surface with an outline in the accent (pressing a whole picture in
+     looks like a dent with a hard edge) */
   .settings-tile[data-state='on'] {
-    border-color: transparent;
-    --tw-ring-shadow: 0 0 #0000;
-    box-shadow: var(--press);
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand);
   }
   .settings-tile[data-state='on'] .bg-foreground {
     background-color: var(--brand);

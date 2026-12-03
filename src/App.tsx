@@ -195,7 +195,7 @@ export default function App() {
 
         <main
           ref={mainRef}
-          className={cn('relative flex min-w-0 flex-1 flex-col', !onBoard && 'wide:floating:pt-2')}
+          className="relative flex min-w-0 flex-1 flex-col"
           data-board={onBoard ? '' : undefined}
           // the texture covers the page; a board (header included) stays plain so it reads as one canvas with dots
           data-texture-surface={onBoard ? undefined : ''}
@@ -215,6 +215,9 @@ export default function App() {
                 // icons-lg: the header's buttons (sidebar, star, ⋯) carry 20px icons
                 'icons-lg flex h-12 shrink-0 items-center gap-1 border-b border-transparent px-3 text-sm transition-colors',
                 scrolled && current && !onBoard && 'border-border',
+                // Level with a floating sidebar's top. On the header itself, not the page around it, so pages without a
+                // header (Settings, Overview) scroll right up to the window's edge
+                !onBoard && 'wide:floating:mt-2',
                 // On a board the canvas runs behind the header: it floats on top and only its controls take clicks
                 onBoard && 'pointer-events-none absolute inset-x-0 top-0 z-10 *:pointer-events-auto wide:floating:top-2',
               )}

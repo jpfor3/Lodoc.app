@@ -51,7 +51,7 @@ const nav = [
     <!-- The theme and look chosen in the app (same site, same storage), before the first paint, so pages don't flash
          in the plain look. The same attributes and variables as applyAppearance (src/lib/appearance.ts), from the
          app's own lists; scripts/look.ts runs applyAppearance itself once the page has loaded. -->
-    <script is:inline define:vars={{ key: APPEARANCE_KEY, tints: TINTS, radii: RADIUS_PRESETS, sizes: TEXT_SIZES, strength: TEXTURE_STRENGTH_DEFAULT, styles: STYLES.map((s) => ({ id: s.id, scale: s.radiusScale })) }}>
+    <script is:inline define:vars={{ key: APPEARANCE_KEY, tints: TINTS, radii: RADIUS_PRESETS, sizes: TEXT_SIZES, strength: TEXTURE_STRENGTH_DEFAULT, styles: STYLES.map((s) => ({ id: s.id, boost: s.radiusBoost })) }}>
       try {
         const root = document.documentElement
         const media = (query) => matchMedia(query).matches
@@ -72,10 +72,11 @@ const nav = [
         root.dataset.textTint = a.tintedText === true ? tint.id : 'neutral'
         root.style.setProperty('--text-h', tint.hue)
         root.style.setProperty('--text-c', tint.chroma)
-        // The style (Friendly by default), and how much rounder it makes the corners (appearance-options.ts)
+        // The style (Friendly by default), and how much rounder it makes the corners (appearance-options.ts, cornerRadius)
         const style = styles.find((s) => s.id === a.style) ?? styles[0]
         root.dataset.style = style.id
-        const px = (radii.find((r) => r.id === a.corners) ?? radii[1]).px * style.scale
+        const base = (radii.find((r) => r.id === a.corners) ?? radii[1]).px
+        const px = base ? base + style.boost : 0
         root.style.setProperty('--radius', `${px / 16}rem`)
         root.dataset.pageFont = one(a.pageFont, ['sans', 'serif'], 'sans')
         const size = sizes[one(a.textSize, ['s', 'm', 'l'], 'm')]

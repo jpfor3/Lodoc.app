@@ -34,16 +34,17 @@ export function tintSwatchColor(t: (typeof TINTS)[number], mode: 'light' | 'dark
 /**
  * The styles: Lodoc's character (shapes, depth, font and small touches), apart from its colour, which the tint sets
  * in every style. Each one's look lives in CSS under [data-style='…'] (tokens.css, index.css); here what the code
- * needs: names for Settings, and how much rounder the corners get (the Corners choice still sets how round).
+ * needs: names for Settings, and how many px rounder the corners get (added, not multiplied, so Round doesn't
+ * balloon on large surfaces; Sharp stays sharp).
  * - Friendly (the default): a brand colour, pastel touches, buddies, Google Sans Flex and rounder shapes.
  * - Tactile: everything on one surface, raised with soft light and shadow, pressed in when chosen.
  * - Quiet: the plain grey look, colour only where you add it.
  * `gradient: false`: the style doesn't show the Gradient (Tactile's shadows need a flat surface).
  */
 export const STYLES = [
-  { id: 'friendly', name: 'Friendly', hint: 'A little colour, rounder shapes', radiusScale: 1.4, gradient: true },
-  { id: 'tactile', name: 'Tactile', hint: 'Soft raised shapes, pressed in when chosen', radiusScale: 1.5, gradient: false },
-  { id: 'quiet', name: 'Quiet', hint: 'Greys only, colour where you add it', radiusScale: 1, gradient: true },
+  { id: 'friendly', name: 'Friendly', hint: 'A little colour, rounder shapes', radiusBoost: 4, gradient: true },
+  { id: 'tactile', name: 'Tactile', hint: 'Soft raised shapes, pressed in when chosen', radiusBoost: 4, gradient: false },
+  { id: 'quiet', name: 'Quiet', hint: 'Greys only, colour where you add it', radiusBoost: 0, gradient: true },
 ] as const
 export type Style = (typeof STYLES)[number]['id']
 export const STYLE_IDS = STYLES.map((s) => s.id) as [Style, ...Style[]]
@@ -52,13 +53,13 @@ export const STYLE_IDS = STYLES.map((s) => s.id) as [Style, ...Style[]]
 export const styleOf = (style: string) => STYLES.find((s) => s.id === style) ?? STYLES[0]
 /** The corner radius in px for a corner choice in a style */
 export function cornerRadius(px: number, style: Style) {
-  return px * styleOf(style).radiusScale
+  return px ? px + styleOf(style).radiusBoost : 0
 }
 
 export const RADIUS_PRESETS = [
   { id: 'sharp', name: 'Sharp', px: 0 },
   { id: 'rounded', name: 'Rounded', px: 10 },
-  { id: 'round', name: 'Round', px: 16 },
+  { id: 'round', name: 'Round', px: 14 },
 ] as const
 export type Corners = (typeof RADIUS_PRESETS)[number]['id']
 

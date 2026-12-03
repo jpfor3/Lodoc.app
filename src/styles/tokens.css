@@ -461,8 +461,8 @@
     --brand-container: oklch(0.34 0.05 var(--tactile-h));
     --on-brand-container: oklch(0.92 0.04 var(--tactile-h));
     --ring: oklch(0.72 0.09 var(--tactile-h));
-    --tactile-hi: oklch(0.34 calc(var(--tactile-c) * 1.2) var(--tactile-h) / 0.75);
-    --tactile-lo: oklch(0.08 0.01 var(--tactile-h) / 0.65);
+    --tactile-hi: oklch(0.33 calc(var(--tactile-c) * 1.2) var(--tactile-h) / 0.6);
+    --tactile-lo: oklch(0.1 0.01 var(--tactile-h) / 0.5);
 }
 :root[data-style='tactile'],
 [data-look][data-style='tactile'] {
@@ -470,4 +470,6 @@
     --raise: -4px -4px 10px var(--tactile-hi), 4px 4px 12px var(--tactile-lo);
     --raise-lg: -6px -6px 16px var(--tactile-hi), 10px 10px 28px var(--tactile-lo);
     --press: inset 2px 2px 5px var(--tactile-lo), inset -2px -2px 5px var(--tactile-hi);
+    /* For large areas: a shallower dip */
+    --press-soft: inset 1px 1px 4px var(--tactile-lo), inset -1px -1px 4px var(--tactile-hi);
 }
