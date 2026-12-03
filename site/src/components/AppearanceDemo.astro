@@ -10,9 +10,9 @@ import { __iconData as chevron } from 'lucide-react/dist/esm/icons/chevron-down.
 
 const LOOKS = [
   // The app's default: a little colour (periwinkle and pastels), rounder shapes
-  { id: 'friendly', name: 'Friendly', style: 'friendly', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'floating', contrast: 'standard', swatch: 'linear-gradient(135deg, oklch(0.86 0.07 235), oklch(0.84 0.09 300) 55%, oklch(0.9 0.1 95))' },
+  { id: 'friendly', name: 'Friendly', style: 'friendly', mode: 'light', tint: 'periwinkle', texture: 'none', pageFont: 'sans', corners: 'round', sidebar: 'floating', contrast: 'standard', swatch: 'linear-gradient(135deg, oklch(0.86 0.07 235), oklch(0.84 0.09 300) 55%, oklch(0.9 0.1 95))' },
   // One surface, raised and pressed in
-  { id: 'tactile', name: 'Tactile', style: 'tactile', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'floating', contrast: 'standard', swatch: 'radial-gradient(circle at 32% 30%, oklch(0.995 0 0), oklch(0.9 0.012 255) 70%)' },
+  { id: 'tactile', name: 'Tactile', style: 'tactile', mode: 'light', tint: 'periwinkle', texture: 'none', pageFont: 'sans', corners: 'round', sidebar: 'floating', contrast: 'standard', swatch: 'radial-gradient(circle at 32% 30%, oklch(0.995 0 0), oklch(0.9 0.012 255) 70%)' },
   { id: 'clean', name: 'Quiet', style: 'quiet', mode: 'light', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'sharp', sidebar: 'connected', contrast: 'standard', swatch: 'oklch(1 0 0)' },
   // Half black, half white: the usual sign for contrast
   { id: 'high-contrast', name: 'High contrast', style: 'quiet', mode: 'dark', tint: 'neutral', texture: 'none', pageFont: 'sans', corners: 'rounded', sidebar: 'connected', contrast: 'high', swatch: 'linear-gradient(90deg, oklch(0.145 0 0) 50%, oklch(1 0 0) 50%)' },
@@ -107,7 +107,7 @@ const looks = LOOKS.map((l) => ({ ...l, description: describe(l) }))
 </div>
 
 <script>
-  import { cornerRadius, RADIUS_PRESETS, TINTS, type Style } from '../../../src/lib/appearance-options'
+  import { RADIUS_PRESETS, TINTS, type Style } from '../../../src/lib/appearance-options'
   import { showPaperTexture } from '../../../src/lib/paper-texture'
 
   type Look = { name: string; style: Style; mode: 'light' | 'dark'; tint: string; texture: string; pageFont: string; corners: string; sidebar: string; contrast: string }
@@ -130,7 +130,7 @@ const looks = LOOKS.map((l) => ({ ...l, description: describe(l) }))
       const sans = look.style === 'friendly' ? "'Google Sans Flex Variable', 'Geist Variable', sans-serif" : "'Geist Variable', sans-serif"
       view.style.setProperty('--page-font', look.pageFont === 'serif' ? "'Source Serif 4 Variable', serif" : sans)
       const corners = RADIUS_PRESETS.find((r) => r.id === look.corners) ?? RADIUS_PRESETS[1]
-      view.style.setProperty('--radius', `${cornerRadius(corners.px, look.style) / 16}rem`)
+      view.style.setProperty('--radius', `${corners.px / 16}rem`)
       view.dataset.sidebar = look.sidebar
       view.dataset.contrast = look.contrast
       view.setAttribute('aria-label', `A small model of Lodoc in the ${look.name} look`)

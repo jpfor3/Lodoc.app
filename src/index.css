@@ -331,6 +331,10 @@
 [data-font-sample='sans'] {
   font-family: 'Geist Variable', sans-serif;
 }
+/* Friendly's sans is its own */
+[data-style='friendly'] [data-font-sample='sans'] {
+  font-family: 'Google Sans Flex Variable', 'Geist Variable', sans-serif;
+}
 [data-font-sample='serif'] {
   font-family: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
 }
@@ -1113,13 +1117,14 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   outline-offset: -1.5px;
 }
 /* Gradient in Friendly: a soft wash of pastels from the top (peach, rose, a little sky), fading into the page well
-   before the text gets busy; with a tint, its own colour leads */
+   before the text gets busy; with a tint of the user's own, its colour leads (Periwinkle, Friendly's own, keeps the
+   pastels) */
 :root[data-style='friendly'] {
   --wash-a: oklch(0.93 0.05 45);
   --wash-b: oklch(0.94 0.04 350);
   --wash-c: oklch(0.94 0.035 235);
 }
-:root[data-style='friendly']:not([data-tint='neutral']) {
+:root[data-style='friendly']:not([data-tint='neutral'], [data-tint='periwinkle']) {
   --wash-a: oklch(0.93 0.06 var(--tint-h));
 }
 /* Dark: lilac, rose and sky (a dark peach turns brown) */
@@ -1128,7 +1133,7 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   --wash-b: oklch(0.24 0.04 350);
   --wash-c: oklch(0.25 0.04 235);
 }
-:root.dark[data-style='friendly']:not([data-tint='neutral']) {
+:root.dark[data-style='friendly']:not([data-tint='neutral'], [data-tint='periwinkle']) {
   --wash-a: oklch(0.27 0.06 var(--tint-h));
 }
 :root[data-style='friendly'][data-gradient='true'] :is([data-app-shell], [data-preview-shell]) {
@@ -1230,13 +1235,22 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     background-color: var(--background);
     box-shadow: var(--press);
   }
+  /* The chosen segment raised and a little lighter than the surface, its sign in the accent: the shadow alone is too
+     faint to find it at a glance, in dark mode above all */
   .settings-segment-fill {
-    background-color: var(--background);
+    background-color: color-mix(in oklab, var(--background), white 45%);
     box-shadow: var(--raise-sm);
+  }
+  &.dark .settings-segment-fill {
+    background-color: color-mix(in oklab, var(--background), white 7%);
   }
   .settings-segmented [data-slot='toggle-group-item'][data-state='on'],
   .settings-segmented [data-slot='toggle-group-item'][data-state='on']:hover {
     color: var(--foreground);
+  }
+  .settings-segmented [data-slot='toggle-group-item'][data-state='on'] > span:first-child:not(:last-child) {
+    color: var(--brand);
+    opacity: 1;
   }
   /* Checkboxes in the accent */
   input[type='checkbox'],

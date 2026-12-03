@@ -10,8 +10,8 @@ import { cn } from '@/lib/utils'
 
 // The building blocks of Settings. A section is a few panels; a panel is a card of rows, each row a setting with its
 // name (and a hint) on the left and its control on the right, or under it where the control needs the width
-// (picture tiles, sliders). Choices come in three kinds: a segmented control for a few short words, tiles with a
-// small picture where seeing the option helps, and color swatches. The chosen option is always filled in the text
+// (picture tiles, sliders). Choices come in three kinds: a segmented control for a few short words (most of them),
+// tiles with a small picture only where words can't say it (the styles, the paper textures), and color swatches. The chosen option is always filled in the text
 // color and carries a check or a filled segment, so it shows without relying on color. Every control has an outline
 // of at least 3:1 against the panel (--control-border, WCAG 1.4.11).
 
@@ -172,8 +172,8 @@ export function Segmented<T extends string>({
 }
 
 /**
- * Options as tiles, each with a small picture of what it does (a window in light or dark, a font, a paper) and its
- * name under it. The chosen tile gets an outline in the text color and a check on its picture. How many tiles share
+ * Options as tiles, each with a small picture of what it does (a style, a paper) and its name under it, kept low so
+ * a row of them doesn't take a screen. The chosen tile gets an outline in the text color and a check on its picture. How many tiles share
  * a row depends on the room the tiles have (a container query), not on the window, so they never get squeezed.
  */
 export function PreviewTiles<T extends string>({
@@ -186,7 +186,7 @@ export function PreviewTiles<T extends string>({
   label: string
   value: T
   onChange: (value: T) => void
-  /** `hint`: a short line under the name (the styles) */
+  /** `hint`: a short line under the name (the styles), where the tiles have room for it */
   options: (Option<T> & { preview: ReactNode; hint?: string })[]
   /** Tiles per row where there is room; in a narrow space up to three in a row, four as two rows of two */
   columns?: number
@@ -200,7 +200,7 @@ export function PreviewTiles<T extends string>({
         onValueChange={(v) => v && onChange(v as T)}
         aria-label={label}
         spacing={0}
-        className="grid w-full grid-cols-(--cols-narrow) gap-2 @md:grid-cols-(--cols) @md:gap-2.5"
+        className="grid w-full grid-cols-(--cols-narrow) items-stretch gap-2 @md:grid-cols-(--cols) @md:gap-2.5"
         style={
           {
             '--cols': `repeat(${columns}, minmax(0, 1fr))`,
@@ -215,9 +215,9 @@ export function PreviewTiles<T extends string>({
               key={o.value}
               value={o.value}
               aria-label={o.ariaLabel}
-              className="settings-tile h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden rounded-[calc(var(--radius)+0.125rem)]! border border-control-border bg-background p-0 text-left font-normal select-none hover:bg-background hover:text-foreground data-[state=on]:border-foreground data-[state=on]:bg-background data-[state=on]:ring-1 data-[state=on]:ring-foreground friendly:data-[state=on]:border-brand friendly:data-[state=on]:ring-brand"
+              className="settings-tile h-auto min-w-0 flex-col items-stretch justify-start gap-0 overflow-hidden rounded-[calc(var(--radius)+0.125rem)]! border border-control-border bg-background p-0 text-left font-normal select-none hover:bg-background hover:text-foreground data-[state=on]:border-foreground data-[state=on]:bg-background data-[state=on]:ring-1 data-[state=on]:ring-foreground friendly:data-[state=on]:border-brand friendly:data-[state=on]:ring-brand"
             >
-              <span aria-hidden className="relative block aspect-[16/10] w-full overflow-hidden border-b bg-muted/40">
+              <span aria-hidden className="relative block aspect-[16/7] w-full overflow-hidden border-b bg-muted/40">
                 {o.preview}
                 {chosen && (
                   <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow-sm ring-2 ring-background friendly:bg-brand friendly:text-primary-foreground">
@@ -225,9 +225,9 @@ export function PreviewTiles<T extends string>({
                   </span>
                 )}
               </span>
-              <span className="block px-2.5 py-2">
+              <span className="block px-2.5 py-1.5">
                 <span className={cn('block truncate text-sm', chosen && 'font-medium')}>{o.name}</span>
-                {o.hint && <span className="mt-0.5 line-clamp-2 text-xs whitespace-normal leading-snug text-muted-foreground">{o.hint}</span>}
+                {o.hint && <span className="mt-0.5 line-clamp-2 text-xs whitespace-normal leading-snug text-muted-foreground @max-md:hidden">{o.hint}</span>}
               </span>
             </ToggleGroupItem>
           )
@@ -237,7 +237,11 @@ export function PreviewTiles<T extends string>({
   )
 }
 
-/** Colors as round swatches; the chosen one ringed in the text color, with a check, and its name beside them */
+/**
+ * Colors as round swatches; the chosen one ringed in the text color, with a check. Small enough to stand beside the
+ * setting's name; they wrap only where even that is too narrow. Their names are in their labels (and a tooltip): the
+ * row's hint can name the chosen one.
+ */
 export function SwatchPicker<T extends string>({
   label,
   value,
@@ -249,45 +253,35 @@ export function SwatchPicker<T extends string>({
   onChange: (value: T) => void
   options: { value: T; name: string; color: string }[]
 }) {
-  const chosen = options.find((o) => o.value === value)
   return (
-    // The swatches stay in one row; the name beside them only where there is room for it (a container query)
-    <div className="@container w-full">
-      <div className="flex items-center gap-3">
-        <ToggleGroup
-          type="single"
-          value={value}
-          onValueChange={(v) => v && onChange(v as T)}
-          aria-label={label}
-          spacing={1.5}
-          className="flex-nowrap"
+    <ToggleGroup
+      type="single"
+      value={value}
+      onValueChange={(v) => v && onChange(v as T)}
+      aria-label={label}
+      spacing={1}
+      className="flex-wrap"
+    >
+      {options.map((o) => (
+        <ToggleGroupItem
+          key={o.value}
+          value={o.value}
+          aria-label={o.name}
+          title={o.name}
+          className="size-9 min-w-0 rounded-full! p-0 hover:bg-transparent data-[state=on]:bg-transparent pointer-coarse:size-10"
         >
-          {options.map((o) => (
-            <ToggleGroupItem
-              key={o.value}
-              value={o.value}
-              aria-label={o.name}
-              title={o.name}
-              className="size-9 min-w-0 rounded-full! p-0 hover:bg-transparent data-[state=on]:bg-transparent pointer-coarse:size-10"
-            >
-              <span
-                className={cn(
-                  'flex size-7 items-center justify-center rounded-full border border-control-border text-foreground ring-offset-2 ring-offset-card transition-shadow',
-                  o.value === value && 'ring-2 ring-foreground friendly:ring-brand',
-                )}
-                style={{ backgroundColor: o.color }}
-              >
-                {o.value === value && <Check aria-hidden className="size-3.5!" strokeWidth={3} />}
-              </span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        {/* A fixed slot for the name, so choosing a longer one doesn't move or wrap the row */}
-        <span aria-hidden className="hidden w-20 shrink-0 truncate text-sm text-muted-foreground @sm:block">
-          {chosen?.name}
-        </span>
-      </div>
-    </div>
+          <span
+            className={cn(
+              'flex size-7 items-center justify-center rounded-full border border-control-border text-foreground ring-offset-2 ring-offset-card transition-shadow',
+              o.value === value && 'ring-2 ring-foreground friendly:ring-brand',
+            )}
+            style={{ backgroundColor: o.color }}
+          >
+            {o.value === value && <Check aria-hidden className="size-3.5!" strokeWidth={3} />}
+          </span>
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   )
 }
 

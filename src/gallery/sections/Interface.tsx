@@ -2,7 +2,7 @@ import { Bold, ChevronDown, FileText, Italic, Plus, Search, Settings, Star, Tras
 import { useState } from 'react'
 import { EmptyArt } from '@/components/EmptyArt'
 import { PreviewTiles, Segmented, SettingRow, SettingsPanel, StrengthSlider, SwatchPicker, SwitchRow } from '@/components/settings/controls'
-import { FontPreview } from '@/components/settings/previews'
+import { TexturePreview } from '@/components/settings/previews'
 import { Tip } from '@/components/Tip'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
@@ -41,7 +41,7 @@ export function Interface() {
   const confirm = useConfirm()
   const [starred, setStarred] = useState(true)
   const [chip, setChip] = useState('week')
-  const [tile, setTile] = useState('serif')
+  const [tile, setTile] = useState('paper')
   const [swatch, setSwatch] = useState('sky')
   const [on, setOn] = useState(true)
   const [strength, setStrength] = useState(50)
@@ -141,8 +141,8 @@ export function Interface() {
                 value={tile}
                 onChange={setTile}
                 options={[
-                  { value: 'sans', name: 'Sans serif', preview: <FontPreview font="sans" /> },
-                  { value: 'serif', name: 'Serif', preview: <FontPreview font="serif" /> },
+                  { value: 'paper', name: 'Paper', preview: <TexturePreview texture="paper" /> },
+                  { value: 'dots', name: 'Dot grid', preview: <TexturePreview texture="dots" /> },
                 ]}
                 columns={3}
               />

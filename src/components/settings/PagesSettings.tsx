@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLookEditing } from '@/components/settings/useLookEditing'
 import { PreviewTiles, Segmented, SettingRow, SettingsPanel, StrengthSlider, SwitchRow } from '@/components/settings/controls'
-import { FontPreview, SizeSample, TexturePreview } from '@/components/settings/previews'
+import { FontSample, SizeSample, TexturePreview } from '@/components/settings/previews'
 import { TEXTURES } from '@/lib/appearance'
 import { showPaperTextureSamples } from '@/lib/paper-texture'
 
@@ -26,16 +26,15 @@ export function PagesSettings() {
   return (
     <div className="space-y-8">
       <SettingsPanel title="Text" onReset={resetFor('pages', ['pageFont', 'textSize', 'autoCover'])}>
-        <SettingRow label="Font" setting="pageFont" stacked>
-          <PreviewTiles
+        <SettingRow label="Font" setting="pageFont">
+          <Segmented
             label="Page font"
             value={a.pageFont}
             onChange={choose('pageFont')}
             options={[
-              { value: 'sans', name: 'Sans serif', preview: <FontPreview font="sans" /> },
-              { value: 'serif', name: 'Serif', preview: <FontPreview font="serif" /> },
+              { value: 'sans', name: 'Sans serif', icon: <FontSample font="sans" /> },
+              { value: 'serif', name: 'Serif', icon: <FontSample font="serif" /> },
             ]}
-            columns={3}
           />
         </SettingRow>
         <SettingRow label="Text size" hint="Notes, cards and text on boards" setting="textSize">

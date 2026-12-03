@@ -51,7 +51,7 @@ const nav = [
     <!-- The theme and look chosen in the app (same site, same storage), before the first paint, so pages don't flash
          in the plain look. The same attributes and variables as applyAppearance (src/lib/appearance.ts), from the
          app's own lists; scripts/look.ts runs applyAppearance itself once the page has loaded. -->
-    <script is:inline define:vars={{ key: APPEARANCE_KEY, tints: TINTS, radii: RADIUS_PRESETS, sizes: TEXT_SIZES, strength: TEXTURE_STRENGTH_DEFAULT, styles: STYLES.map((s) => ({ id: s.id, boost: s.radiusBoost })) }}>
+    <script is:inline define:vars={{ key: APPEARANCE_KEY, tints: TINTS, radii: RADIUS_PRESETS, sizes: TEXT_SIZES, strength: TEXTURE_STRENGTH_DEFAULT, styles: STYLES.map((s) => ({ id: s.id, defaults: s.defaults })) }}>
       try {
         const root = document.documentElement
         const media = (query) => matchMedia(query).matches
@@ -65,19 +65,22 @@ const nav = [
         const contrast = one(a.contrast, ['system', 'more', 'standard'], 'system')
         const high = contrast === 'system' ? media('(prefers-contrast: more)') : contrast === 'more'
         root.dataset.contrast = high ? 'high' : 'standard'
-        const tint = tints.find((t) => t.id === a.tint) ?? tints[0]
+        // The style (Friendly by default) and the tint and corners it starts with. A look saved before there were
+        // styles was Quiet's and becomes Friendly, with Friendly's own where it had Quiet's (lib/appearance.ts, withStyle)
+        const before = !('style' in a) && Object.keys(a).length > 0
+        const style = styles.find((s) => s.id === a.style) ?? styles[0]
+        const quiet = styles.find((s) => s.id === 'quiet').defaults
+        const own = (key) => (a[key] === undefined || (before && a[key] === quiet[key]) ? style.defaults[key] : a[key])
+        root.dataset.style = style.id
+        const tint = tints.find((t) => t.id === own('tint')) ?? tints.find((t) => t.id === style.defaults.tint)
         root.dataset.tint = tint.id
         root.style.setProperty('--tint-h', tint.hue)
         root.style.setProperty('--tint-c', tint.chroma)
         root.dataset.textTint = a.tintedText === true ? tint.id : 'neutral'
         root.style.setProperty('--text-h', tint.hue)
         root.style.setProperty('--text-c', tint.chroma)
-        // The style (Friendly by default), and how much rounder it makes the corners (appearance-options.ts, cornerRadius)
-        const style = styles.find((s) => s.id === a.style) ?? styles[0]
-        root.dataset.style = style.id
-        const base = (radii.find((r) => r.id === a.corners) ?? radii[1]).px
-        const px = base ? base + style.boost : 0
-        root.style.setProperty('--radius', `${px / 16}rem`)
+        const corners = radii.find((r) => r.id === own('corners')) ?? radii.find((r) => r.id === style.defaults.corners)
+        root.style.setProperty('--radius', `${corners.px / 16}rem`)
         root.dataset.pageFont = one(a.pageFont, ['sans', 'serif'], 'sans')
         const size = sizes[one(a.textSize, ['s', 'm', 'l'], 'm')]
         root.style.setProperty('--page-text-size', size)

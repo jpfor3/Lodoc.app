@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { showPaperTexture } from './paper-texture'
-import { cornerRadius, RADIUS_PRESETS, STYLE_IDS, STYLES, styleOf, TEXTURE_STRENGTH_DEFAULT, TEXTURES, TINTS, type Tint } from './appearance-options'
+import { RADIUS_PRESETS, STYLE_IDS, STYLES, styleOf, TEXTURE_STRENGTH_DEFAULT, TEXTURES, TINTS, type Style, type Tint } from './appearance-options'
 
 export * from './appearance-options'
 
@@ -17,9 +17,10 @@ export const TEXT_SIZES = { s: '0.9375rem', m: '1rem', l: '1.125rem' } as const
 export const WIDE_SCREEN = '(min-width: 48rem) and (min-height: 32rem), (min-width: 48rem) and (pointer: fine)'
 
 const schema = z.object({
-  /** Friendly or Quiet (appearance-options.ts); saved looks from before there was a choice become Friendly */
-  style: z.enum(STYLE_IDS).catch('friendly'),
-  tint: z.enum(TINTS.map((t) => t.id) as [Tint, ...Tint[]]).catch('neutral'),
+  /** Friendly, Tactile or Quiet (appearance-options.ts); looks saved before there was a choice: parseAppearance */
+  style: z.enum(STYLE_IDS).catch(STYLES[0].id),
+  /** The first style's tint and corners are the defaults; another style brings its own (withStyle) */
+  tint: z.enum(TINTS.map((t) => t.id) as [Tint, ...Tint[]]).catch(STYLES[0].defaults.tint),
   /** A soft wash of colour from the top (Friendly: pastels; Quiet: the tint from the top left). On for new looks */
   gradient: z.boolean().catch(true),
   /** Text takes on a touch of the tint color */
@@ -29,7 +30,7 @@ const schema = z.object({
   /** Notes without a chosen cover show a generated gradient (off: only covers the user picked) */
   autoCover: z.boolean().catch(true),
   sidebar: z.enum(['connected', 'floating']).catch('connected'),
-  corners: z.enum(['sharp', 'rounded', 'round']).catch('rounded'),
+  corners: z.enum(['sharp', 'rounded', 'round']).catch(STYLES[0].defaults.corners),
   /** Grain and Linen were page textures until they were replaced; saved ones fall back to none */
   texture: z.enum(['none', 'paper', 'laid', 'dots']).catch('none'),
   textureStrength: z.number().int().min(0).max(100).catch(TEXTURE_STRENGTH_DEFAULT),
@@ -61,6 +62,30 @@ function migrate(saved: Record<string, unknown>): Record<string, unknown> {
 export type Appearance = z.infer<typeof schema>
 export const DEFAULT_APPEARANCE: Appearance = schema.parse({})
 
+/** The defaults in a style: its own tint and corners, everything else as for any style */
+export function defaultsFor(style: Style): Appearance {
+  return { ...DEFAULT_APPEARANCE, ...styleOf(style).defaults, style }
+}
+
+/**
+ * Another style, bringing its own tint and corners, but only where they are still the old style's: what the user chose
+ * stays (Sage stays Sage from Friendly to Quiet, while Friendly's Periwinkle becomes Quiet's Neutral)
+ */
+export function withStyle(a: Appearance, style: Style): Appearance {
+  const from = styleOf(a.style).defaults
+  const next: Appearance = { ...a, style }
+  for (const [key, value] of Object.entries(styleOf(style).defaults) as [keyof typeof from, never][])
+    if (a[key] === from[key]) next[key] = value
+  return next
+}
+
+/** Back to the defaults for some settings, in the style they end up in (a reset of the style itself brings its tint and corners along) */
+export function resetKeys(a: Appearance, keys: readonly (keyof Appearance)[]): Appearance {
+  const next = keys.includes('style') ? withStyle(a, DEFAULT_APPEARANCE.style) : a
+  const target = defaultsFor(next.style)
+  return { ...next, ...Object.fromEntries(keys.map((k) => [k, target[k]])) }
+}
+
 /** Which settings each panel section owns (for "Reset" per section) */
 export const APPEARANCE_SECTIONS = {
   theme: ['style', 'tint', 'gradient', 'tintedText'],
@@ -74,9 +99,14 @@ export const APPEARANCE_KEY = 'localnotes:appearance'
 /** The page font used to live in its own key (with a "mono" option that no longer exists) */
 const OLD_FONT_KEY = 'localnotes:pageFont'
 
-/** Settings as saved (here or in a backup file), including older forms; unknown or bad values become defaults */
+/**
+ * Settings as saved (here or in a backup file), including older forms; unknown or bad values become defaults. Looks
+ * from before there were styles were Quiet's: they become Friendly, with its tint and corners where they had the
+ * old defaults (withStyle).
+ */
 export function parseAppearance(saved: Record<string, unknown>): Appearance {
-  return schema.parse(migrate(saved))
+  const parsed = schema.parse(migrate(saved))
+  return 'style' in saved ? parsed : withStyle({ ...parsed, style: 'quiet' }, 'friendly')
 }
 
 export function readAppearance(): Appearance {
@@ -138,7 +168,7 @@ export function applyAppearance(a: Appearance) {
   root.style.setProperty('--text-h', String(tint.hue))
   root.style.setProperty('--text-c', String(tint.chroma))
   const corners = RADIUS_PRESETS.find((p) => p.id === a.corners) ?? RADIUS_PRESETS[1]
-  root.style.setProperty('--radius', `${cornerRadius(corners.px, a.style) / 16}rem`)
+  root.style.setProperty('--radius', `${corners.px / 16}rem`)
   root.style.setProperty('--page-text-size', TEXT_SIZES[a.textSize])
 }
 

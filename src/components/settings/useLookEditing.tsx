@@ -10,7 +10,7 @@ import {
   useAppearance,
 } from '@/hooks/useAppearance'
 import { crossfade, playOnce } from '@/lib/joy'
-import { APPEARANCE_SECTIONS, DEFAULT_APPEARANCE, randomAppearance, type Appearance } from '@/lib/appearance'
+import { APPEARANCE_SECTIONS, randomAppearance, resetKeys, type Appearance } from '@/lib/appearance'
 
 /** The look's own groups (lib/appearance.ts); contrast and motion are in Accessibility */
 type Group = 'theme' | 'pages' | 'interface'
@@ -44,7 +44,9 @@ export function useLookEditing() {
    */
   const resetFor = (group: Group, keys: readonly (keyof Appearance)[] = APPEARANCE_SECTIONS[group]) => {
     const withMode = group === 'theme'
-    const isDefault = keys.every((k) => a[k] === DEFAULT_APPEARANCE[k]) && (!withMode || theme === 'system')
+    // The defaults in the style (Quiet's corners are its own), or for a reset of the style, the first style's
+    const target = resetKeys(a, keys)
+    const isDefault = keys.every((k) => a[k] === target[k]) && (!withMode || theme === 'system')
     if (isDefault) return undefined
     return () => {
       resetAppearanceKeys(keys)

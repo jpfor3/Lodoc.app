@@ -302,10 +302,11 @@
     --c-rose: oklch(0.83 0.08 10);
 }
 
-/* The brand hue: periwinkle without a tint, otherwise the tint's own colour, a few shades fuller */
+/* The brand hue: the tint's own (Periwinkle by default), a few shades turned where that reads better. Neutral has
+   no brand colour: buttons and the chosen things are in the text colour, as in Quiet. */
 :root[data-style='friendly'],
 [data-look][data-style='friendly'] {
-    --brand-h: 272;
+    --brand-h: var(--tint-h);
     --ui-font: 'Google Sans Flex Variable', 'Geist Variable', sans-serif;
     /* Softly rounded letter ends: friendly, still crisp at small sizes */
     font-variation-settings: 'ROND' 50;
@@ -333,8 +334,8 @@
 
 /* :root:root (and [data-look] twice) to outrank the tint rules above. White text on --primary is 4.5:1 or more for
    every hue (the same lightness gives about the same luminance). */
-:root:root:not(.dark)[data-style='friendly'],
-[data-look][data-look]:not(.dark)[data-style='friendly'] {
+:root:root:not(.dark)[data-style='friendly']:not([data-tint='neutral']),
+[data-look][data-look]:not(.dark)[data-style='friendly']:not([data-tint='neutral']) {
     --primary: oklch(0.52 0.15 var(--brand-h));
     --primary-foreground: oklch(0.99 0 0);
     --brand: oklch(0.52 0.15 var(--brand-h));
@@ -345,8 +346,8 @@
     --ring: oklch(0.62 0.15 var(--brand-h));
     --focus: oklch(0.46 0.17 var(--brand-h));
 }
-:root:root.dark[data-style='friendly'],
-[data-look][data-look].dark[data-style='friendly'] {
+:root:root.dark[data-style='friendly']:not([data-tint='neutral']),
+[data-look][data-look].dark[data-style='friendly']:not([data-tint='neutral']) {
     --primary: oklch(0.8 0.11 var(--brand-h));
     --primary-foreground: oklch(0.22 0.06 var(--brand-h));
     --brand: oklch(0.8 0.11 var(--brand-h));
@@ -357,39 +358,17 @@
     --ring: oklch(0.72 0.12 var(--brand-h));
     --focus: oklch(0.84 0.1 var(--brand-h));
 }
-/* Without a tint, the greys lean a little toward the brand colour, as Google's surfaces do (not in high contrast,
-   which has its own lines and text) */
-:root:root:not(.dark)[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']),
-[data-look][data-look]:not(.dark)[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']) {
-    --muted: oklch(0.965 0.008 var(--brand-h));
-    --accent: oklch(0.955 0.012 var(--brand-h));
-    --border: oklch(0.915 0.012 var(--brand-h));
-    --input: oklch(0.915 0.012 var(--brand-h));
-    --sidebar: oklch(0.975 0.008 var(--brand-h));
-    --sidebar-accent: oklch(0.935 0.016 var(--brand-h));
-    --sidebar-border: oklch(0.915 0.012 var(--brand-h));
-}
-:root:root.dark[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']),
-[data-look][data-look].dark[data-style='friendly'][data-tint='neutral']:not([data-contrast='high']) {
-    --background: oklch(0.17 0.006 var(--brand-h));
-    --card: oklch(0.215 0.01 var(--brand-h));
-    --popover: oklch(0.215 0.01 var(--brand-h));
-    --muted: oklch(0.26 0.012 var(--brand-h));
-    --accent: oklch(0.27 0.014 var(--brand-h));
-    --sidebar: oklch(0.2 0.01 var(--brand-h));
-    --sidebar-accent: oklch(0.27 0.016 var(--brand-h));
-}
 /* High contrast: the brand colour darker (lighter in dark mode), its container with a clear outline (index.css) */
-:root:root:root:not(.dark)[data-style='friendly'][data-contrast='high'],
-[data-look][data-look][data-look]:not(.dark)[data-style='friendly'][data-contrast='high'] {
+:root:root:root:not(.dark)[data-style='friendly'][data-contrast='high']:not([data-tint='neutral']),
+[data-look][data-look][data-look]:not(.dark)[data-style='friendly'][data-contrast='high']:not([data-tint='neutral']) {
     --primary: oklch(0.42 0.17 var(--brand-h));
     --brand: oklch(0.42 0.17 var(--brand-h));
     --on-brand-container: oklch(0.24 0.09 var(--brand-h));
     --focus: oklch(0.1 0 0);
     --ring: oklch(0.3 0 0);
 }
-:root:root:root.dark[data-style='friendly'][data-contrast='high'],
-[data-look][data-look][data-look].dark[data-style='friendly'][data-contrast='high'] {
+:root:root:root.dark[data-style='friendly'][data-contrast='high']:not([data-tint='neutral']),
+[data-look][data-look][data-look].dark[data-style='friendly'][data-contrast='high']:not([data-tint='neutral']) {
     --primary: oklch(0.88 0.08 var(--brand-h));
     --brand: oklch(0.88 0.08 var(--brand-h));
     --primary-foreground: oklch(0.15 0.04 var(--brand-h));
@@ -400,18 +379,13 @@
 
 /* ── Style: Tactile ──────────────────────────────────────────────────────────────────────────────────────────────
    One surface for everything (page, sidebar, cards, menus), a little tinted; depth comes from light and shadow
-   (--raise, --press, used in index.css), not lines. The accent comes from the tint (a calm blue-grey without one)
-   and is used sparingly: the main button, a check, a switch that's on. Not with high contrast, which keeps its own
+   (--raise, --press, used in index.css), not lines. The accent comes from the tint (a dark grey with Neutral) and
+   is used sparingly: the main button, a check, a switch that's on. Not with high contrast, which keeps its own
    clear lines and colours. Text stays at 4.5:1 or more on the surface, outlines of controls at 3:1. */
 :root[data-style='tactile'],
 [data-look][data-style='tactile'] {
-    --tactile-h: 255;
-    --tactile-c: 0.012;
-}
-:root[data-style='tactile']:not([data-tint='neutral']),
-[data-look][data-style='tactile']:not([data-tint='neutral']) {
     --tactile-h: var(--tint-h);
-    --tactile-c: 0.018;
+    --tactile-c: var(--tint-c);
 }
 :root:root:not(.dark)[data-style='tactile']:not([data-contrast='high']),
 [data-look][data-look]:not(.dark)[data-style='tactile']:not([data-contrast='high']) {
@@ -420,15 +394,15 @@
     --popover: var(--background);
     --sidebar: var(--background);
     --secondary: var(--background);
-    --secondary-foreground: oklch(0.2 0.02 var(--tactile-h));
+    --secondary-foreground: oklch(0.2 calc(var(--tactile-c) * 1.1) var(--tactile-h));
     --muted: oklch(0.925 calc(var(--tactile-c) * 1.2) var(--tactile-h));
-    --muted-foreground: oklch(0.48 0.02 var(--tactile-h));
+    --muted-foreground: oklch(0.48 calc(var(--tactile-c) * 1.1) var(--tactile-h));
     --accent: oklch(0.925 calc(var(--tactile-c) * 1.2) var(--tactile-h));
     --sidebar-accent: oklch(0.925 calc(var(--tactile-c) * 1.2) var(--tactile-h));
     --border: oklch(0.89 calc(var(--tactile-c) * 1.2) var(--tactile-h));
     --sidebar-border: oklch(0.9 calc(var(--tactile-c) * 1.2) var(--tactile-h));
     --input: oklch(0.86 calc(var(--tactile-c) * 1.4) var(--tactile-h));
-    --control-border: oklch(0.62 0.02 var(--tactile-h));
+    --control-border: oklch(0.62 calc(var(--tactile-c) * 1.1) var(--tactile-h));
     --primary: oklch(0.5 0.11 var(--tactile-h));
     --primary-foreground: oklch(0.99 0 0);
     --brand: var(--primary);
@@ -437,7 +411,7 @@
     --ring: oklch(0.6 0.1 var(--tactile-h));
     /* Light from the top left, shadow to the bottom right */
     --tactile-hi: oklch(1 0 0 / 0.9);
-    --tactile-lo: oklch(0.55 0.04 var(--tactile-h) / 0.3);
+    --tactile-lo: oklch(0.55 calc(var(--tactile-c) * 2.2) var(--tactile-h) / 0.3);
 }
 :root:root.dark[data-style='tactile']:not([data-contrast='high']),
 [data-look][data-look].dark[data-style='tactile']:not([data-contrast='high']) {
@@ -446,15 +420,15 @@
     --popover: var(--background);
     --sidebar: var(--background);
     --secondary: var(--background);
-    --secondary-foreground: oklch(0.95 0.01 var(--tactile-h));
+    --secondary-foreground: oklch(0.95 calc(var(--tactile-c) * 0.55) var(--tactile-h));
     --muted: oklch(0.23 var(--tactile-c) var(--tactile-h));
-    --muted-foreground: oklch(0.74 0.015 var(--tactile-h));
+    --muted-foreground: oklch(0.74 calc(var(--tactile-c) * 0.8) var(--tactile-h));
     --accent: oklch(0.29 var(--tactile-c) var(--tactile-h));
     --sidebar-accent: oklch(0.29 var(--tactile-c) var(--tactile-h));
     --border: oklch(0.31 var(--tactile-c) var(--tactile-h));
     --sidebar-border: oklch(0.3 var(--tactile-c) var(--tactile-h));
     --input: oklch(0.36 var(--tactile-c) var(--tactile-h));
-    --control-border: oklch(0.58 0.02 var(--tactile-h));
+    --control-border: oklch(0.58 calc(var(--tactile-c) * 1.1) var(--tactile-h));
     --primary: oklch(0.8 0.09 var(--tactile-h));
     --primary-foreground: oklch(0.2 0.04 var(--tactile-h));
     --brand: var(--primary);
@@ -462,7 +436,23 @@
     --on-brand-container: oklch(0.92 0.04 var(--tactile-h));
     --ring: oklch(0.72 0.09 var(--tactile-h));
     --tactile-hi: oklch(0.33 calc(var(--tactile-c) * 1.2) var(--tactile-h) / 0.6);
-    --tactile-lo: oklch(0.1 0.01 var(--tactile-h) / 0.5);
+    --tactile-lo: oklch(0.1 calc(var(--tactile-c) * 0.55) var(--tactile-h) / 0.5);
+}
+/* Neutral: the accent in greys (the hue of Neutral would be a red) */
+:root:root:root:not(.dark)[data-style='tactile'][data-tint='neutral']:not([data-contrast='high']),
+[data-look][data-look][data-look]:not(.dark)[data-style='tactile'][data-tint='neutral']:not([data-contrast='high']) {
+    --primary: oklch(0.32 0 0);
+    --brand-container: oklch(0.9 0 0);
+    --on-brand-container: oklch(0.25 0 0);
+    --ring: oklch(0.6 0 0);
+}
+:root:root:root.dark[data-style='tactile'][data-tint='neutral']:not([data-contrast='high']),
+[data-look][data-look][data-look].dark[data-style='tactile'][data-tint='neutral']:not([data-contrast='high']) {
+    --primary: oklch(0.88 0 0);
+    --primary-foreground: oklch(0.2 0 0);
+    --brand-container: oklch(0.34 0 0);
+    --on-brand-container: oklch(0.92 0 0);
+    --ring: oklch(0.72 0 0);
 }
 :root[data-style='tactile'],
 [data-look][data-style='tactile'] {

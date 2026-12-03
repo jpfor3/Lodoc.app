@@ -7,7 +7,7 @@ import type { SettingsSection } from '@/hooks/useRoute'
 export const SETTINGS_INDEX: { key: string; label: string; section: SettingsSection; keywords: string }[] = [
   { key: 'style', label: 'Style', section: 'appearance', keywords: 'friendly tactile quiet soft neumorphic neumorphism shadow depth colorful colourful playful plain minimal' },
   { key: 'mode', label: 'Light or dark mode', section: 'appearance', keywords: 'theme dark light system night' },
-  { key: 'tint', label: 'Tint', section: 'appearance', keywords: 'color colour sand rose sky sage lavender' },
+  { key: 'tint', label: 'Tint', section: 'appearance', keywords: 'color colour neutral sand rose sage sky periwinkle blue lavender' },
   { key: 'gradient', label: 'Gradient', section: 'appearance', keywords: 'background glow' },
   { key: 'tintedText', label: 'Tinted text', section: 'appearance', keywords: 'text color' },
   { key: 'sidebar', label: 'Sidebar style', section: 'appearance', keywords: 'floating connected' },

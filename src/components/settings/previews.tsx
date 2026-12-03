@@ -2,74 +2,21 @@ import { useTheme } from 'next-themes'
 import type { CSSProperties, ReactNode } from 'react'
 import { Buddy } from '@/components/Buddy'
 import { useRootData } from '@/hooks/useRootData'
-import type { Style } from '@/lib/appearance'
+import { TINTS, type Style, type Tint } from '@/lib/appearance'
 import { cn } from '@/lib/utils'
 
-// Small drawings for the picture tiles of Settings. They take their colors from the tokens, so tint, contrast and
-// corners show in them as they do in the app.
-
-/** A tiny window: a sidebar strip and a page with a few lines. Inside a [data-look] it shows that look's colors. */
-function MiniWindow({ floating = false, className }: { floating?: boolean; className?: string }) {
-  return (
-    <span className={cn('flex size-full bg-background text-foreground', className)}>
-      <span
-        className={cn(
-          'flex w-[30%] shrink-0 flex-col gap-1 bg-sidebar p-1.5',
-          floating ? 'm-1 rounded-[calc(var(--radius)*0.5)] border shadow-xs' : 'border-r',
-        )}
-      >
-        <span className="h-1 w-3/4 rounded-full bg-foreground/35" />
-        <span className="h-1 w-1/2 rounded-full bg-foreground/20" />
-        <span className="h-1 w-2/3 rounded-full bg-foreground/20" />
-        <span className="mt-auto h-1 w-1/2 rounded-full bg-foreground/20" />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1 p-2">
-        <span className="h-1.5 w-1/2 rounded-full bg-foreground/70" />
-        <span className="mt-0.5 h-1 w-full rounded-full bg-foreground/20" />
-        <span className="h-1 w-5/6 rounded-full bg-foreground/20" />
-        <span className="h-1 w-2/3 rounded-full bg-foreground/20" />
-      </span>
-    </span>
-  )
-}
+// Small drawings for Settings: the styles' tiles and the papers', and the little signs in its bars. They take their
+// colors from the tokens, so tint, contrast and corners show in them as they do in the app.
 
 /**
- * Light, dark or both halves (System), in the tint chosen now: a [data-look] carries the tint and contrast of
- * <html> into the drawing, with its own light or dark (tokens.css)
- */
-export function ModePreview({ mode }: { mode: 'light' | 'dark' | 'system' }) {
-  const tint = useRootData('tint') ?? 'neutral'
-  const contrast = useRootData('contrast')
-  const look = (dark: boolean, style?: CSSProperties) => (
-    <span
-      data-look
-      data-tint={tint}
-      data-contrast={contrast}
-      className={cn('absolute inset-0 block', dark && 'dark')}
-      style={style}
-    >
-      <MiniWindow />
-    </span>
-  )
-  return (
-    <span className="relative block size-full">
-      {mode !== 'dark' && look(false)}
-      {mode === 'dark' && look(true)}
-      {/* System: the right half in dark */}
-      {mode === 'system' && look(true, { clipPath: 'inset(0 0 0 50%)' })}
-    </span>
-  )
-}
-
-/**
- * A style in a tiny window, in the tint, contrast and light or dark of <html>: the page with a title, a line and a
- * primary button. Friendly with its brand colour, rounder shapes and a buddy; Tactile on one surface, its sidebar
+ * A style in a tiny window, in the contrast and light or dark of <html> and the tint it would have when chosen (it
+ * may bring its own, lib/appearance.ts withStyle): the page with a title, a line and a primary button. Friendly with its brand colour, rounder shapes and a buddy; Tactile on one surface, its sidebar
  * and card raised, the open row and the field pressed in.
  */
-export function StylePreview({ style }: { style: Style }) {
-  const tint = useRootData('tint') ?? 'neutral'
+export function StylePreview({ style, tint }: { style: Style; tint: Tint }) {
   const contrast = useRootData('contrast')
   const dark = useTheme().resolvedTheme === 'dark'
+  const hue = TINTS.find((t) => t.id === tint) ?? TINTS[0]
   const friendly = style === 'friendly'
   // Tactile's depth, unless high contrast keeps the lines
   const tactile = style === 'tactile' && contrast !== 'high'
@@ -80,6 +27,7 @@ export function StylePreview({ style }: { style: Style }) {
       data-tint={tint}
       data-contrast={contrast}
       className={cn('absolute inset-0 flex bg-background text-foreground', dark && 'dark')}
+      style={{ '--tint-h': hue.hue, '--tint-c': hue.chroma } as CSSProperties}
     >
       <span
         className={cn('flex w-[30%] shrink-0 flex-col gap-1 bg-sidebar p-1.5', tactile ? 'my-1.5 ml-1.5 rounded-md' : 'border-r')}
@@ -107,18 +55,21 @@ export function StylePreview({ style }: { style: Style }) {
   )
 }
 
-/** The window with the sidebar attached to its edge, or floating with a gap around it */
-export function SidebarPreview({ floating }: { floating: boolean }) {
-  return <MiniWindow floating={floating} />
+/** A window outline with its sidebar against the edge or floating inside it, for the Sidebar bar */
+export function SidebarGlyph({ floating }: { floating: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round">
+      <rect x="1.5" y="2.5" width="13" height="11" rx="2" />
+      {floating ? <rect x="3.5" y="4.5" width="3.5" height="7" rx="1" /> : <path d="M6 2.5v11" />}
+    </svg>
+  )
 }
 
-/** "Aa" in the font, and two lines */
-export function FontPreview({ font }: { font: 'sans' | 'serif' }) {
+/** "Ag" in a font, for the Font bar */
+export function FontSample({ font }: { font: 'sans' | 'serif' }) {
   return (
-    <span className="flex size-full flex-col justify-center gap-1.5 bg-background px-3" data-font-sample={font}>
-      <span className="text-2xl leading-none font-semibold tracking-tight">Aa</span>
-      <span className="h-1 w-3/4 rounded-full bg-foreground/22" />
-      <span className="h-1 w-1/2 rounded-full bg-foreground/22" />
+    <span data-font-sample={font} className="text-[15px] leading-none font-semibold">
+      Ag
     </span>
   )
 }

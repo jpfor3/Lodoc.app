@@ -4,7 +4,7 @@ description: Friendly, Tactile or Quiet, light and dark, a colour tint, fonts, t
 order: 7
 ---
 
-**Settings** at the bottom of the sidebar (or `Ctrl` + `,`) opens the Settings page, with its sections in a list beside it. **Appearance** changes how Lodoc looks, **Pages** how your notes look. Each choice shows as a small picture, and every change shows right away in the app around it, so you can try combinations as you go. Each group has a **Reset** while it differs from the start, and at the end of both sections **Randomize** picks a look for you and **Reset all** goes back to the start, each with **Undo** beside it. **Back to …** above the page (or `Esc`) returns to where you were.
+**Settings** at the bottom of the sidebar (or `Ctrl` + `,`) opens the Settings page, with its sections in a list beside it. **Appearance** changes how Lodoc looks, **Pages** how your notes look. Each setting is one row with its choices beside it, and every change shows right away in the app around it, so you can try combinations as you go. Each group has a **Reset** while it differs from the start, and at the end of both sections **Randomize** picks a look for you and **Reset all** goes back to the start, each with **Undo** beside it. **Back to …** above the page (or `Esc`) returns to where you were.
 
 Looking for one setting? Press `Ctrl` + `K` and type its name, like *serif*, *dark* or *text size*: Settings opens right at it.
 
@@ -17,12 +17,12 @@ Looking for one setting? Press `Ctrl` + `K` and type its name, like *serif*, *da
 
 **Theme**
 
-- **Style**: Lodoc's character, apart from its colour. Your tint colours each one.
-  - *Friendly*: a little colour, a soft brand colour (or your tint's) for the main buttons and the open note, pastel icons in the sidebar, pill-shaped buttons, a rounder font, and small shapes with faces in empty places and on the Overview.
-  - *Tactile*: everything on one surface, with soft light and shadow instead of lines. Cards, panels and buttons are raised; what you chose or are pressing, and the fields you type in, sit pressed in. It leaves out the Gradient, which would muddy the shadows.
-  - *Quiet*: greys only, with colour only where you add it, like covers and tags.
+- **Style**: Lodoc's character: shapes, depth and small touches. Each style brings its own tint and corners, and both stay yours to change. Switching styles only swaps the ones you haven't changed: a Sage tint stays Sage, while Friendly's Periwinkle becomes Quiet's Neutral.
+  - *Friendly* (Periwinkle, round corners): a little colour, a brand colour from your tint for the main buttons and the open note, pastel icons in the sidebar, pill-shaped buttons, a rounder font, and small shapes with faces in empty places and on the Overview.
+  - *Tactile* (Periwinkle, round corners): everything on one surface, with soft light and shadow instead of lines. Cards, panels and buttons are raised; what you chose or are pressing, and the fields you type in, sit pressed in. It leaves out the Gradient, which would muddy the shadows.
+  - *Quiet* (Neutral, rounded corners): greys only, with colour only where you add it, like covers and tags.
 - **Light, dark or system**.
-- **Tint**: Sand, Rose, Sky, Sage or Lavender, soft in light mode and in tinted darks in dark mode. *Neutral* keeps it grey.
+- **Tint**: Sand, Rose, Sage, Sky, Periwinkle or Lavender, soft in light mode and in tinted darks in dark mode. It colours the surfaces, and in Friendly and Tactile the buttons and the chosen things too. *Neutral* keeps everything grey, in every style.
 - **Gradient**: a gentle wash of colour behind the page, pastel in the Friendly style (not shown while high contrast is on).
 - **Tinted text**: gives the text a touch of the tint colour (shown once you pick a tint).
 

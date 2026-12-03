@@ -5,7 +5,7 @@ import { TexturePreview } from '@/components/settings/previews'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { updateAppearance, useAppearance } from '@/hooks/useAppearance'
-import { RADIUS_PRESETS, STYLES, TEXT_SIZES, TEXTURES, TINTS, type Appearance } from '@/lib/appearance'
+import { RADIUS_PRESETS, STYLES, TEXT_SIZES, TEXTURES, TINTS, tintSwatchColor, type Appearance } from '@/lib/appearance'
 import { cn } from '@/lib/utils'
 import type { CSSProperties, ReactNode } from 'react'
 import { Boards } from './sections/Boards'
@@ -163,7 +163,7 @@ function AppearanceSheet() {
               label="Tint"
               value={a.tint}
               onChange={choose('tint')}
-              options={TINTS.map((t) => ({ value: t.id, name: t.name, color: t.chroma ? `oklch(0.78 ${t.chroma * 5} ${t.hue})` : 'var(--background)' }))}
+              options={TINTS.map((t) => ({ value: t.id, name: t.name, color: tintSwatchColor(t, 'light') }))}
             />
           </SheetOption>
           <SheetOption label="Page font">
