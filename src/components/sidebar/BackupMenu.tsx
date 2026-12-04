@@ -14,8 +14,8 @@ import { emitAppEvent } from '@/lib/app-events'
 import { cn } from '@/lib/utils'
 
 /**
- * One footer control for export and import: where the backups stand, in a small pill beside Settings. Grey while
- * all is well; amber with a filled alert icon once a backup is due (none yet, a week since the last, or the automatic
+ * The sidebar footer's control for export and import: a row with where the backups stand. Grey while all is well;
+ * amber with a filled alert icon once a backup is due (none yet, a week since the last, or the automatic
  * backup paused or failing), so it is noticed. Automatic backups and keeping data safe live in Settings → Backup.
  */
 export function BackupMenu({ hasNotes }: { hasNotes: boolean }) {
@@ -29,32 +29,34 @@ export function BackupMenu({ hasNotes }: { hasNotes: boolean }) {
     <>
       <DropdownMenu onOpenChange={(open) => open && refresh()}>
         <DropdownMenuTrigger asChild>
-          {/* A pill beside Settings: the backup icon and when the last one was made; it opens export and import */}
+          {/* A row like the ones above: Backup, and on the right when the last one was made */}
           <button
             type="button"
             aria-label={`Backup. ${status}${overdue ? ', backup recommended' : ''}`}
-            title="Backup"
             className={cn(
-              'flex h-8 max-w-[55%] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/60 pointer-coarse:h-10',
+              'flex h-9 w-full items-center gap-2 rounded-md pr-2 pl-2 text-sm text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60 pointer-coarse:h-10',
               overdue
-                ? 'bg-amber-100 font-medium text-amber-800 hover:bg-amber-200/70 data-[state=open]:bg-amber-200/70 dark:bg-amber-400/15 dark:text-amber-300 dark:hover:bg-amber-400/25'
-                : 'bg-muted text-muted-foreground hover:bg-sidebar-accent hover:text-foreground data-[state=open]:bg-sidebar-accent',
+                ? 'bg-amber-100 text-amber-900 hover:bg-amber-200/70 data-[state=open]:bg-amber-200/70 dark:bg-amber-400/15 dark:text-amber-200 dark:hover:bg-amber-400/25'
+                : 'hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent',
             )}
             data-backup-pill
             data-overdue={overdue || undefined}
           >
-            {/* Filled, so it shows at this size; the "!" in the pill color */}
+            {/* Filled, so it shows at this size; the "!" in the row's color */}
             {overdue ? (
-              <AlertFilled aria-hidden className="size-3.5 shrink-0" markClassName="text-amber-100 dark:text-sidebar" />
+              <AlertFilled aria-hidden className="size-(--icon) shrink-0 text-amber-700 dark:text-amber-300" markClassName="text-amber-100 dark:text-sidebar" />
             ) : (
-              <ArchiveRestore aria-hidden className="size-3.5 shrink-0" />
+              <ArchiveRestore aria-hidden className="size-(--icon) shrink-0 text-muted-foreground friendly:text-peach" />
             )}
-            <span aria-hidden className="truncate">
+            <span aria-hidden className="shrink-0">
+              Backup
+            </span>
+            <span aria-hidden className={cn('ml-auto min-w-0 truncate text-xs', overdue ? 'font-medium' : 'text-muted-foreground')}>
               {short}
             </span>
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="end" className="w-64">
+        <DropdownMenuContent side="top" align="start" className="w-64">
           <DropdownMenuItem onSelect={() => void exportBackup()}>
             <Download /> Export backup
           </DropdownMenuItem>
