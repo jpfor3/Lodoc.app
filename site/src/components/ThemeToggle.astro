@@ -1,5 +1,6 @@
 ---
-// Light, dark or the system's, in the header: a small button showing the current choice, with a menu of the three.
+// Light, dark or the system's, in the header: a small button showing the page as it is now (sun or moon, also on
+// System), with a menu of the three; behind System, what the device asks for at the moment.
 // It is the app's own setting (scripts/theme.ts), so the app follows. The rest of the website's look is fixed
 // (lib/site-look.ts); the app's is chosen in its Settings.
 import Icon from './Icon.astro'
@@ -26,13 +27,9 @@ const options = [
     data-theme-button
     class="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground"
   >
-    {
-      options.map((o) => (
-        <span data-theme-icon={o.id} hidden={o.id !== 'system'}>
-          <Icon icon={o.icon} class="size-[1.125rem]" />
-        </span>
-      ))
-    }
+    <!-- From the page's own dark class (set before the first paint), so it is right without waiting for the script -->
+    <span class="contents dark:hidden"><Icon icon={sun} class="size-[1.125rem]" /></span>
+    <span class="hidden dark:contents"><Icon icon={moon} class="size-[1.125rem]" /></span>
   </button>
   <div
     id="theme-menu"
@@ -54,7 +51,8 @@ const options = [
         >
           <Icon icon={o.icon} class="size-4 text-muted-foreground" />
           {o.name}
-          <span data-theme-check class="ml-auto" hidden>
+          {o.id === 'system' && <span data-theme-system class="ml-auto pl-2 text-xs text-muted-foreground" />}
+          <span data-theme-check class:list={['shrink-0', o.id !== 'system' && 'ml-auto']} hidden>
             <Icon icon={check} class="size-4" />
           </span>
         </button>
@@ -72,14 +70,18 @@ const options = [
     const items = [...menu.querySelectorAll<HTMLButtonElement>('[data-theme-option]')]
     const names = { light: 'Light', dark: 'Dark', system: 'System' }
 
+    const systemName = menu.querySelector<HTMLElement>('[data-theme-system]')
+    const dark = matchMedia('(prefers-color-scheme: dark)')
+    const showSystem = () => {
+      if (systemName) systemName.textContent = dark.matches ? 'Dark' : 'Light'
+    }
     const show = (theme: Theme) => {
-      for (const icon of root.querySelectorAll<HTMLElement>('[data-theme-icon]')) icon.hidden = icon.dataset.themeIcon !== theme
       for (const item of items) {
         const chosen = item.dataset.themeOption === theme
         item.setAttribute('aria-checked', String(chosen))
         item.querySelector<HTMLElement>('[data-theme-check]')!.hidden = !chosen
       }
-      button.setAttribute('aria-label', `Light or dark: ${names[theme]}`)
+      button.setAttribute('aria-label', `Light or dark: ${names[theme]}${theme === 'system' ? ` (${dark.matches ? 'dark' : 'light'})` : ''}`)
     }
     const open = () => {
       menu.hidden = false
@@ -120,7 +122,12 @@ const options = [
     })
     document.addEventListener('pointerdown', (e) => !root.contains(e.target as Node) && close(false))
 
+    showSystem()
     show(getTheme())
     onThemeChange(show)
+    dark.addEventListener('change', () => {
+      showSystem()
+      show(getTheme())
+    })
   }
 </script>
