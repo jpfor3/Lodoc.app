@@ -5,8 +5,8 @@
    - Quiet (the base, in index.css): flat, fine lines, little shadow.
    - Friendly: paper. Sticky notes and Polaroids taped down and set slightly askew, round corners, soft shadows, the
      brand colour in quotes, code and dividers, pills for frame names and arrow labels.
-   - Tactile: the device. Sticky notes and note cards are slabs, frames are wells in the housing with a name printed in
-     small capitals and a light that comes on while the frame is chosen; code and the open checkbox are small wells,
+   - Tactile: the device. Sticky notes and note cards are slabs, frames are wells in the housing with a
+     light by their name that comes on while the frame is chosen; code and the open checkbox are small wells,
      quotes and dividers are grooves.
    The text of a note stays as it is. High contrast keeps the clear lines of the base (Tactile wholly, Friendly its
    colours). */
@@ -248,7 +248,7 @@
     box-shadow: var(--raise-sm), 0 0 0 2px color-mix(in oklch, var(--ring) 60%, transparent);
   }
 
-  /* Frames: wells in the housing, their name printed small in capitals; a light by the name, lit while the frame is
+  /* Frames: wells in the housing, a light by the name, lit while the frame is
      chosen (the ring around it says so too) */
   .react-flow .board-frame:not(.border-ring) {
     border-color: transparent;
@@ -264,9 +264,6 @@
     border-color: var(--ring);
   }
   .react-flow .board-frame-title {
-    font-size: max(0.6875rem, calc(0.6875rem / max(var(--board-zoom, 1), 0.3)));
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--muted-foreground);
   }
   .react-flow .board-frame-colored .board-frame-title {
@@ -302,7 +299,7 @@
   }
 
   /* In a note: images mounted on a slab, code and inline code in wells, quotes and dividers as grooves, the open
-     checkbox a small well, table heads printed in small capitals on the housing */
+     checkbox a small well, table heads on the housing */
   .bn-root.bn-shadcn [data-file-block] .bn-visual-media {
     padding: 4px;
     border-radius: var(--radius-lg);
@@ -338,7 +335,5 @@
   }
   .bn-root.bn-shadcn .bn-editor th {
     background-color: var(--muted);
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.04em;
   }
 }

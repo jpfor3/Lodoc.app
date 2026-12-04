@@ -60,12 +60,19 @@
     --gradient-from: oklch(0.215 calc(var(--tint-c, 0) * 2) var(--tint-h, 0));
 }
 :root[data-gradient='true'] :is([data-app-shell], [data-preview-shell]) {
-    background-image: linear-gradient(
+    --shell-wash: linear-gradient(
         135deg in oklab,
         var(--gradient-from),
-        color-mix(in oklab, var(--gradient-from) 40%, var(--background)) 30%,
-        var(--background) 70%
+        color-mix(in oklab, var(--gradient-from) 72%, var(--background)) 12%,
+        color-mix(in oklab, var(--gradient-from) 42%, var(--background)) 28%,
+        color-mix(in oklab, var(--gradient-from) 18%, var(--background)) 46%,
+        color-mix(in oklab, var(--gradient-from) 5%, var(--background)) 60%,
+        var(--background) 72%
     );
+    background-image: var(--shell-wash);
+}
+:root {
+    --dither-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='d' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.36' intercept='0.32'/%3E%3CfeFuncG type='linear' slope='0.36' intercept='0.32'/%3E%3CfeFuncB type='linear' slope='0.36' intercept='0.32'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
 }
 /* Let the wash show through the sidebar (not on small screens, where it lies over the page) and the board */
 @media (min-width: 48rem) and (min-height: 32rem), (min-width: 48rem) and (pointer: fine) {
@@ -1141,17 +1148,29 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   --wash-b: oklch(0.205 calc(var(--wash-c) * 0.9) calc(var(--wash-h) - 35));
 }
 :root[data-style='friendly'][data-gradient='true'] :is([data-app-shell], [data-preview-shell]) {
-  background-image:
-    radial-gradient(75% 55% at 0% 0% in oklab, var(--wash-a), color-mix(in oklab, var(--wash-a) 45%, transparent) 45%, transparent 100%),
-    radial-gradient(60% 45% at 100% 0% in oklab, var(--wash-b), color-mix(in oklab, var(--wash-b) 40%, transparent) 45%, transparent 100%);
+  --shell-wash:
+    radial-gradient(75% 55% at 0% 0% in oklab, var(--wash-a), color-mix(in oklab, var(--wash-a) 75%, transparent) 20%,
+      color-mix(in oklab, var(--wash-a) 45%, transparent) 42%, color-mix(in oklab, var(--wash-a) 18%, transparent) 65%,
+      color-mix(in oklab, var(--wash-a) 5%, transparent) 85%, transparent 100%),
+    radial-gradient(60% 45% at 100% 0% in oklab, var(--wash-b), color-mix(in oklab, var(--wash-b) 72%, transparent) 20%,
+      color-mix(in oklab, var(--wash-b) 40%, transparent) 42%, color-mix(in oklab, var(--wash-b) 15%, transparent) 65%,
+      color-mix(in oklab, var(--wash-b) 4%, transparent) 85%, transparent 100%);
+  background-image: var(--shell-wash);
   background-color: var(--background);
+}
+/* In the dark the wash spans only a few steps of brightness, which show as bands on most screens. A faint grey
+   noise in soft light (close to neutral on average) dithers the steps away. After the Friendly wash
+   so it applies to both. */
+:root.dark[data-gradient='true'] :is([data-app-shell], [data-preview-shell]) {
+  background-image: var(--dither-image), var(--shell-wash);
+  background-size: 128px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
 }
 
 /* ── Style: Tactile (tokens.css has its housing, keys, signal colour and the shadows) ─────────────────────────────
    A device: the page and sidebar are the housing; cards, panels and menus are lighter slabs on it (--raise…), buttons
    are keys (--key-face, --raise-sm) that go down while pressed; fields, tracks and the chosen row are wells
-   (--press). What is chosen lights a small dot in the signal colour, like an LED. Labels above groups are printed
-   small and in capitals, as on a front panel. Lines give way to light and shadow, except on controls, which keep a
+   (--press). What is chosen lights a small dot in the signal colour, like an LED. Lines give way to light and shadow, except on controls, which keep a
    3:1 outline. The text of a note stays flat. Not with high contrast: that keeps the clear lines of the plain look. */
 :root[data-style='tactile']:not([data-contrast='high']) {
   /* Slabs: cards, panels and floating bars, no line */
@@ -1197,16 +1216,6 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     border-color: transparent;
     background-color: var(--muted);
     box-shadow: var(--press);
-  }
-  /* Labels above groups, printed small in capitals as on a front panel */
-  .sidebar-section-label,
-  .sidebar-section-label button,
-  .settings-panel-title {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
   }
   /* Buttons: keys, lit from above, going down while held; ghost buttons stay flat until pressed */
   [data-variant]:is([data-slot='button'], [data-slot$='-trigger']):is([data-variant='default'], [data-variant='outline'], [data-variant='secondary'], [data-variant='destructive']) {

@@ -148,9 +148,8 @@ body {
 /* The changelog's sections (New, Improved, Fixed): small labels above the lists */
 .changelog-entry h2 {
   margin: 1.75rem 0 0.5rem;
-  font-size: 0.8125em;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.9375em;
+  font-weight: 600;
   color: var(--muted-foreground);
 }
 
