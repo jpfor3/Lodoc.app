@@ -162,12 +162,18 @@ export function Segmented<T extends string>({
           return (wide ? 1.5 : 1) * rem + icon + (words?.scrollWidth ?? 0)
         }),
       )
-      const room = group.clientWidth - 4
-      setStacked(widest * items.length > room + 0.5)
+      // The room is what the row around it offers, not the bar's own width: that changes with the choice made here
+      // (a list takes the full width, a bar only what it needs), and measuring it made the two flip back and forth.
+      // A little slack on the way back, so a size right on the edge doesn't flip either
+      const row = group.parentElement ?? group
+      const rowStyle = getComputedStyle(row)
+      const room = row.clientWidth - parseFloat(rowStyle.paddingLeft) - parseFloat(rowStyle.paddingRight) - 4
+      const needed = widest * items.length
+      setStacked((was) => (was ? needed > room - 8 : needed > room))
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(group)
+    observer.observe(group.parentElement ?? group)
     for (const words of group.querySelectorAll('[data-segment-name]')) observer.observe(words)
     return () => observer.disconnect()
   }, [options.length])
