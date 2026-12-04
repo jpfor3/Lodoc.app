@@ -1,5 +1,5 @@
 import { useTheme } from 'next-themes'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { Buddy } from '@/components/Buddy'
 import { useRootData } from '@/hooks/useRootData'
 import { TINTS, type Appearance, type Style, type Tint } from '@/lib/appearance'
@@ -87,11 +87,3 @@ export function TexturePreview({ texture }: { texture: string }) {
   )
 }
 
-/** "Aa" at a size, for the text sizes */
-export function SizeSample({ px, children = 'Aa' }: { px: number; children?: ReactNode }) {
-  return (
-    <span className="font-page leading-none font-medium" style={{ fontSize: px }}>
-      {children}
-    </span>
-  )
-}

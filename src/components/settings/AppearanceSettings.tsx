@@ -10,7 +10,7 @@ import {
   SwatchPicker,
   SwitchRow,
 } from '@/components/settings/controls'
-import { FontSample, SidebarGlyph, SizeSample, StylePreview, TexturePreview } from '@/components/settings/previews'
+import { FontSample, SidebarGlyph, StylePreview, TexturePreview } from '@/components/settings/previews'
 import { useLookEditing } from '@/components/settings/useLookEditing'
 import { useRootData } from '@/hooks/useRootData'
 import { useWideScreen } from '@/hooks/useWideScreen'
@@ -121,7 +121,6 @@ export function AppearanceSettings() {
               value: id,
               name: TEXT_SIZE_NAMES[id],
               ariaLabel: TEXT_SIZE_NAMES[id],
-              icon: <SizeSample px={Math.round(14 * TEXT_SIZES[id])} />,
             }))}
           />
         </SettingRow>
