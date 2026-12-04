@@ -1354,6 +1354,25 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     background-color: var(--brand);
     box-shadow: 0 0 6px color-mix(in oklch, var(--brand) 55%, transparent);
   }
+  /* Colour swatches: each a coloured key in a round well of the housing. Not chosen, it lies pressed in (shaded at
+     the top, lit at the bottom); chosen, it stands up, lit from above and casting a shadow, with its check. No black
+     ring, so the colour speaks; the chosen one shows by its shape and the check, not by colour */
+  .settings-swatch-cup {
+    background: linear-gradient(145deg, color-mix(in oklch, var(--muted), black 5%), color-mix(in oklch, var(--muted), white 25%)) !important;
+    box-shadow: inset 1px 2px 3px var(--tactile-well), inset -1px -1px 1px var(--tactile-hi), 0 1px 0 var(--tactile-hi);
+  }
+  .settings-swatch {
+    border-color: transparent;
+    background-image: linear-gradient(to bottom, rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.12));
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.3), inset 0 -1px 1px rgb(255 255 255 / 0.3);
+    transform: scale(0.9);
+    transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  [data-state='on'] > .settings-swatch {
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.08));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 1px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.2), 0 3px 6px -1px rgb(0 0 0 / 0.3) !important;
+    transform: none;
+  }
   /* Settings: tiles are keys: the ones not chosen lie down in the housing (wells), the chosen one stands up as a slab,
      with a small dot in the corner lit in the signal colour (in place of the check) and a fine outline, so it doesn't
      rest on colour alone */

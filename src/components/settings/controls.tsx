@@ -312,7 +312,8 @@ export function PreviewTiles<T extends string>({
 }
 
 /**
- * Colors as round swatches; the chosen one ringed in the text color, with a check. Small enough to stand beside the
+ * Colors as round swatches; the chosen one ringed in the text color, with a check (in Tactile, colored keys in round
+ * wells: the ones not chosen pressed in, the chosen one standing up). Small enough to stand beside the
  * setting's name; they wrap only where even that is too narrow. Their names are in their labels (and a tooltip): the
  * row's hint can name the chosen one.
  */
@@ -342,11 +343,11 @@ export function SwatchPicker<T extends string>({
           value={o.value}
           aria-label={o.name}
           title={o.name}
-          className="size-9 min-w-0 rounded-full! p-0 hover:bg-transparent data-[state=on]:bg-transparent pointer-coarse:size-10"
+          className="settings-swatch-cup size-9 min-w-0 rounded-full! p-0 hover:bg-transparent data-[state=on]:bg-transparent pointer-coarse:size-10"
         >
           <span
             className={cn(
-              'flex size-7 items-center justify-center rounded-full border border-control-border text-foreground ring-offset-2 ring-offset-card transition-shadow',
+              'settings-swatch flex size-7 items-center justify-center rounded-full border border-control-border text-foreground ring-offset-2 ring-offset-card transition-shadow',
               o.value === value && 'ring-2 ring-foreground friendly:ring-brand',
             )}
             style={{ backgroundColor: o.color }}
