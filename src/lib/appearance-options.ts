@@ -47,10 +47,10 @@ export function tintSwatchColor(t: (typeof TINTS)[number], mode: 'light' | 'dark
  * `gradient: false`: the style doesn't show the Gradient (Tactile's shadows need a flat surface).
  */
 export const STYLES = [
-  { id: 'friendly', name: 'Friendly', hint: 'A little colour, rounder shapes', gradient: true, defaults: { tint: 'periwinkle', corners: 'round' } },
-  { id: 'tactile', name: 'Tactile', hint: 'Keys and dials on a light housing, one signal colour', gradient: false, defaults: { tint: 'orange', corners: 'rounded' } },
-  { id: 'quiet', name: 'Quiet', hint: 'Greys only, colour where you add it', gradient: true, defaults: { tint: 'neutral', corners: 'rounded' } },
-] as const satisfies readonly { id: string; name: string; hint: string; gradient: boolean; defaults: { tint: Tint; corners: Corners } }[]
+  { id: 'friendly', name: 'Friendly', hint: 'A little colour, rounder shapes', gradient: true, defaults: { tint: 'periwinkle', corners: 'round', colorOn: 'both', texture: 'none' } },
+  { id: 'tactile', name: 'Tactile', hint: 'Keys and dials on a light housing, one signal colour', gradient: false, defaults: { tint: 'orange', corners: 'rounded', colorOn: 'accent', texture: 'none' } },
+  { id: 'quiet', name: 'Quiet', hint: 'Greys only, colour where you add it', gradient: true, defaults: { tint: 'neutral', corners: 'rounded', colorOn: 'both', texture: 'none' } },
+] as const satisfies readonly { id: string; name: string; hint: string; gradient: boolean; defaults: { tint: Tint; corners: Corners; colorOn: 'background' | 'accent' | 'both'; /** each style starts on a plain page */ texture: 'none' } }[]
 export type Style = (typeof STYLES)[number]['id']
 export const STYLE_IDS = STYLES.map((s) => s.id) as [Style, ...Style[]]
 

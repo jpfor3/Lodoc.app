@@ -36,7 +36,7 @@ export const WIDE_SCREEN = '(min-width: 48rem) and (min-height: 32rem), (min-wid
 const schema = z.object({
   /** Friendly, Tactile or Quiet (appearance-options.ts); looks saved before there was a choice: parseAppearance */
   style: z.enum(STYLE_IDS).catch(STYLES[0].id),
-  /** The first style's tint and corners are the defaults; another style brings its own (withStyle) */
+  /** The first style's tint, corners and colorOn are the defaults; another style brings its own (withStyle) */
   tint: z.enum(TINTS.map((t) => t.id) as [Tint, ...Tint[]]).catch(STYLES[0].defaults.tint),
   /** A soft wash of colour from the top (Friendly: pastels; Quiet: the tint from the top left). On for new looks */
   gradient: z.boolean().catch(true),
@@ -97,11 +97,12 @@ export function defaultsFor(style: Style): Appearance {
 }
 
 /**
- * Another style, with its own theme: its tint and corners, and the tint on both surfaces and accent. Each style starts
+ * Another style, with its own theme: its tint, corners, where the tint shows and the page texture (Tactile: the
+ * accent only, on a plain housing). Each style starts
  * as the look it was made to be; changing those afterwards is up to the user (until the next switch)
  */
 export function withStyle(a: Appearance, style: Style): Appearance {
-  return { ...a, ...styleOf(style).defaults, colorOn: DEFAULT_APPEARANCE.colorOn, style }
+  return { ...a, ...styleOf(style).defaults, style }
 }
 
 /** Back to the defaults for some settings, in the style they end up in (a reset of the style itself brings its tint and corners along) */

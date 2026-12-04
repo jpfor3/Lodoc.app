@@ -160,9 +160,9 @@ body {
 .shot img {
   width: 100%;
   height: auto;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
   border-radius: calc(var(--radius) * 1.2);
-  box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 6%, transparent), 0 8px 24px -12px color-mix(in oklch, var(--foreground) 18%, transparent);
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 4%, transparent), 0 10px 28px -16px color-mix(in oklch, var(--foreground) 14%, transparent);
 }
 /* The About page's screenshots, each on a quiet surface of its own, in the muted color of your tint (grey without
    one), fading toward the page. The picture sits on the surface's lower edge, cut off like a window seen through a
@@ -194,28 +194,12 @@ body {
     object-position: top;
   }
 }
-/* Friendly: each stage one soft pastel instead of grey (the hero's peach, each feature its own colour), fading only a
-   little toward the page, no border */
+/* Friendly: every stage the same quiet surface, grey with a breath of the brand colour, fading toward the page, no
+   border; the screenshots are colourful enough */
 :root[data-style='friendly'] .stage {
-  --wash: var(--c-sky-soft);
+  --wash: color-mix(in oklch, var(--brand) 7%, var(--muted));
   border-color: transparent;
-  background: linear-gradient(to bottom, var(--wash), color-mix(in oklch, var(--wash) 70%, var(--background)));
-}
-:root[data-style='friendly'] .stage-warm {
-  --wash: var(--c-peach-soft);
-}
-:root[data-style='friendly'] .stage-butter {
-  --wash: var(--c-butter-soft);
-}
-:root[data-style='friendly'] .stage-mint {
-  --wash: var(--c-mint-soft);
-}
-:root[data-style='friendly'] .stage-lilac {
-  --wash: var(--c-lilac-soft);
-}
-/* Dark: lilac instead of peach, which turns brown in the dark */
-:root.dark[data-style='friendly'] .stage-warm {
-  --wash: var(--c-lilac-soft);
+  background: linear-gradient(to bottom, var(--wash), color-mix(in oklch, var(--wash) 45%, var(--background)));
 }
 /* The closing block in the brand colour, its button the other way round */
 :root[data-style='friendly'] .cta {

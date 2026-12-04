@@ -32,11 +32,11 @@ describe('where the tint shows (colorOn)', () => {
 
 describe('switching styles', () => {
   it("brings the new style's own theme, whatever was changed before", () => {
-    const custom = { ...DEFAULT_APPEARANCE, style: 'friendly' as const, tint: 'sage' as const, corners: 'sharp' as const, colorOn: 'accent' as const, textSize: 'l' as const }
+    const custom = { ...DEFAULT_APPEARANCE, style: 'friendly' as const, tint: 'sage' as const, corners: 'sharp' as const, colorOn: 'background' as const, texture: 'dots' as const, textSize: 'l' as const }
     const tactile = withStyle(custom, 'tactile')
-    expect([tactile.tint, tactile.corners, tactile.colorOn]).toEqual(['orange', 'rounded', 'both'])
+    expect([tactile.tint, tactile.corners, tactile.colorOn, tactile.texture]).toEqual(['orange', 'rounded', 'accent', 'none'])
     // Reading comfort stays
     expect(tactile.textSize).toBe('l')
-    expect(withStyle(tactile, 'quiet').tint).toBe('neutral')
+    expect([withStyle(tactile, 'quiet').tint, withStyle(tactile, 'quiet').colorOn]).toEqual(['neutral', 'both'])
   })
 })
