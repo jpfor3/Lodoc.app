@@ -84,6 +84,8 @@ export function SettingRow({
       data-disabled={disabledReason ? true : undefined}
       className={cn(
         'scroll-mt-24 px-4 py-3.5 transition-colors data-[found=true]:bg-accent',
+        // A row that can't be changed now steps back: a faint grey behind it, as well as its muted name
+        disabledReason && 'bg-muted/45',
         stacked
           ? 'space-y-3'
           : cn('flex items-center justify-between gap-x-6 gap-y-2.5', nowrap ? 'flex-nowrap' : 'flex-wrap'),
@@ -404,7 +406,7 @@ export function StrengthSlider({
       marker={TEXTURE_STRENGTH_DEFAULT}
       value={[value]}
       onValueChange={([v]) => onChange(v)}
-      className="h-6 [--slider-thumb:1.5rem] **:data-[slot=slider-range]:bg-transparent **:data-[slot=slider-thumb]:size-(--slider-thumb) **:data-[slot=slider-thumb]:border-foreground/70 **:data-[slot=slider-thumb]:shadow-md **:data-[slot=slider-track]:h-6! **:data-[slot=slider-track]:border **:data-[slot=slider-track]:border-control-border **:data-[slot=slider-track]:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))]"
+      className="h-6 [--slider-thumb:1.5rem] **:data-[slot=slider-range]:bg-transparent **:data-[slot=slider-thumb]:size-(--slider-thumb) **:data-[slot=slider-thumb]:border-foreground/70 **:data-[slot=slider-thumb]:shadow-md **:data-[slot=slider-track]:h-(--slider-track,1.5rem)! **:data-[slot=slider-track]:border **:data-[slot=slider-track]:border-control-border **:data-[slot=slider-track]:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))]"
     />
   )
 }
