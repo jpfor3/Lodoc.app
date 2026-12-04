@@ -260,7 +260,6 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
               )}
             </a>
           </div>
-          <SettingsRow />
           {trashCount > 0 && (
             <div className={rowClass(onTrash)} data-trash-row>
               <a href="#/activity/trash" aria-current={onTrash ? 'page' : undefined} className={rowLinkClass} style={{ paddingLeft: '0.5rem' }}>
@@ -393,8 +392,9 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
             onMoved={(folderId) => folderId && expandPath(folderId)}
           />
         )}
-        {/* How the backups stand, which opens export and import */}
-        <div className="sidebar-footer border-t p-2">
+        {/* The app's own tools, below everything: Settings, and how the backups stand (which opens export and import) */}
+        <div className="sidebar-footer space-y-1 border-t p-2">
+          <SettingsRow />
           <BackupMenu hasNotes={notes.length > 0} />
         </div>
         <SidebarResizer width={sidebarWidth.width} onResize={sidebarWidth.setWidth} onCommit={sidebarWidth.save} />

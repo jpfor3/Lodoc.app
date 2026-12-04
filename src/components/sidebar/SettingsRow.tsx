@@ -3,7 +3,7 @@ import { preloadSettings } from '@/components/settings/load-settings'
 import { settingsHash, useSettingsTab } from '@/hooks/useRoute'
 import { rowClass, rowLinkClass } from './row-styles'
 
-/** The sidebar's way into Settings, below Overview and Activity; a page like them, marked while it is open */
+/** The sidebar footer's way into Settings, above Backup; a page like Activity, marked while it is open */
 export function SettingsRow() {
   const onSettings = useSettingsTab() !== null
   return (

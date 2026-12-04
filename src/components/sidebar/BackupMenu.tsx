@@ -29,7 +29,7 @@ export function BackupMenu({ hasNotes }: { hasNotes: boolean }) {
     <>
       <DropdownMenu onOpenChange={(open) => open && refresh()}>
         <DropdownMenuTrigger asChild>
-          {/* A row like the ones above: Backup, and on the right when the last one was made */}
+          {/* A row like Settings above it: Backup, and on the right when the last one was made */}
           <button
             type="button"
             aria-label={`Backup. ${status}${overdue ? ', backup recommended' : ''}`}
