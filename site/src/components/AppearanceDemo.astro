@@ -7,13 +7,16 @@
 import { RADIUS_PRESETS, STYLES, TINTS } from '../../../src/lib/appearance-options'
 import Buddy from './Buddy.astro'
 
-/** A page texture from the app under each style's note (styles/textures.css): Friendly's shapes, a fine dot grid
-    for Tactile (like the grille on a device), none for Quiet */
-const TEXTURE = { friendly: 'shapes', tactile: 'dots', quiet: 'none' } as const
+/** A page texture from the app under each style's note (styles/textures.css): Friendly's shapes, none for Tactile's
+    plain housing and for Quiet */
+const TEXTURE = { friendly: 'shapes', tactile: 'none', quiet: 'none' } as const
 const looks = STYLES.map((s) => {
   const tint = TINTS.find((t) => t.id === s.defaults.tint)!
   const corners = RADIUS_PRESETS.find((r) => r.id === s.defaults.corners)!
-  return { id: s.id, name: s.name, texture: TEXTURE[s.id], tint: tint.id, hue: tint.hue, chroma: tint.chroma, radius: `${corners.px / 16}rem` }
+  // Where the tint shows, as the style brings it (Tactile: the accent only, so the housing stays grey)
+  const surfaces = s.defaults.colorOn !== 'accent'
+  const accent = s.defaults.colorOn !== 'background' && tint.id !== 'neutral'
+  return { id: s.id, name: s.name, texture: TEXTURE[s.id], tint: tint.id, hue: tint.hue, chroma: tint.chroma, radius: `${corners.px / 16}rem`, surfaces, accent }
 })
 const first = looks[0]
 ---
@@ -28,6 +31,8 @@ const first = looks[0]
       data-demo-view
       data-style={first.id}
       data-tint={first.tint}
+      data-tint-surfaces={String(first.surfaces)}
+      data-accent={String(first.accent)}
       data-texture="none"
       data-page-font="sans"
       style={`--tint-h: ${first.hue}; --tint-c: ${first.chroma}; --radius: ${first.radius};`}
@@ -84,7 +89,7 @@ const first = looks[0]
 <script>
   import { getTheme, onThemeChange } from '../scripts/theme'
 
-  type Look = { id: string; name: string; texture: string; tint: string; hue: number; chroma: number; radius: string }
+  type Look = { id: string; name: string; texture: string; tint: string; hue: number; chroma: number; radius: string; surfaces: boolean; accent: boolean }
   const root = document.querySelector<HTMLElement>('[data-demo]')
   const view = root?.querySelector<HTMLElement>('[data-demo-view]')
   const fill = root?.querySelector<HTMLElement>('[data-demo-fill]')
@@ -95,6 +100,8 @@ const first = looks[0]
       const look = JSON.parse(button.dataset.lookPreset!) as Look
       view.dataset.style = look.id
       view.dataset.tint = look.tint
+      view.dataset.tintSurfaces = String(look.surfaces)
+      view.dataset.accent = String(look.accent)
       if (texture) texture.dataset.textureSample = look.texture
       view.style.setProperty('--tint-h', String(look.hue))
       view.style.setProperty('--tint-c', String(look.chroma))
