@@ -144,7 +144,7 @@
    (data-tint-surfaces="false") leaves the surfaces neutral; the accent (buttons, what is chosen) is set per style
    below, and "Colour on: Background" (data-accent="false") leaves it the style's own neutral one. */
 :root:not(.dark)[data-tint]:not([data-tint='neutral'], [data-tint-surfaces='false']),
-[data-look]:not(.dark)[data-tint]:not([data-tint='neutral']) {
+[data-look]:not(.dark)[data-tint]:not([data-tint='neutral'], [data-tint-surfaces='false']) {
     --background: oklch(0.985 var(--tint-c) var(--tint-h));
     --card: oklch(0.993 calc(var(--tint-c) * 0.5) var(--tint-h));
     --popover: oklch(0.993 calc(var(--tint-c) * 0.5) var(--tint-h));
@@ -159,7 +159,7 @@
     --sidebar-border: oklch(0.9 var(--tint-c) var(--tint-h));
 }
 :root.dark[data-tint]:not([data-tint='neutral'], [data-tint-surfaces='false']),
-[data-look].dark[data-tint]:not([data-tint='neutral']) {
+[data-look].dark[data-tint]:not([data-tint='neutral'], [data-tint-surfaces='false']) {
     --background: oklch(0.17 calc(var(--tint-c) * 0.8) var(--tint-h));
     --card: oklch(0.21 calc(var(--tint-c) * 0.8) var(--tint-h));
     --popover: oklch(0.21 calc(var(--tint-c) * 0.8) var(--tint-h));
@@ -287,8 +287,8 @@
     /* Softly rounded letter ends: friendly, still crisp at small sizes */
     font-variation-settings: 'ROND' 50;
 }
-:root[data-style='friendly'][data-tint='sand'],
-[data-look][data-style='friendly'][data-tint='sand'] {
+:root[data-style='friendly'][data-tint='orange'],
+[data-look][data-style='friendly'][data-tint='orange'] {
     --brand-h: 55;
 }
 :root[data-style='friendly'][data-tint='rose'],
@@ -311,7 +311,7 @@
 /* :root:root (and [data-look] twice) to outrank the tint rules above. White text on --primary is 4.5:1 or more for
    every hue (the same lightness gives about the same luminance). */
 :root:root:not(.dark)[data-style='friendly']:not([data-tint='neutral'], [data-accent='false']),
-[data-look][data-look]:not(.dark)[data-style='friendly']:not([data-tint='neutral']) {
+[data-look][data-look]:not(.dark)[data-style='friendly']:not([data-tint='neutral'], [data-accent='false']) {
     --primary: oklch(0.52 0.15 var(--brand-h));
     --primary-foreground: oklch(0.99 0 0);
     --brand: oklch(0.52 0.15 var(--brand-h));
@@ -323,7 +323,7 @@
     --focus: oklch(0.46 0.17 var(--brand-h));
 }
 :root:root.dark[data-style='friendly']:not([data-tint='neutral'], [data-accent='false']),
-[data-look][data-look].dark[data-style='friendly']:not([data-tint='neutral']) {
+[data-look][data-look].dark[data-style='friendly']:not([data-tint='neutral'], [data-accent='false']) {
     --primary: oklch(0.8 0.11 var(--brand-h));
     --primary-foreground: oklch(0.22 0.06 var(--brand-h));
     --brand: oklch(0.8 0.11 var(--brand-h));
@@ -336,7 +336,7 @@
 }
 /* High contrast: the brand colour darker (lighter in dark mode), its container with a clear outline (index.css) */
 :root:root:root:not(.dark)[data-style='friendly'][data-contrast='high']:not([data-tint='neutral'], [data-accent='false']),
-[data-look][data-look][data-look]:not(.dark)[data-style='friendly'][data-contrast='high']:not([data-tint='neutral']) {
+[data-look][data-look][data-look]:not(.dark)[data-style='friendly'][data-contrast='high']:not([data-tint='neutral'], [data-accent='false']) {
     --primary: oklch(0.42 0.17 var(--brand-h));
     --brand: oklch(0.42 0.17 var(--brand-h));
     --on-brand-container: oklch(0.24 0.09 var(--brand-h));
@@ -344,7 +344,7 @@
     --ring: oklch(0.3 0 0);
 }
 :root:root:root.dark[data-style='friendly'][data-contrast='high']:not([data-tint='neutral'], [data-accent='false']),
-[data-look][data-look][data-look].dark[data-style='friendly'][data-contrast='high']:not([data-tint='neutral']) {
+[data-look][data-look][data-look].dark[data-style='friendly'][data-contrast='high']:not([data-tint='neutral'], [data-accent='false']) {
     --primary: oklch(0.88 0.08 var(--brand-h));
     --brand: oklch(0.88 0.08 var(--brand-h));
     --primary-foreground: oklch(0.15 0.04 var(--brand-h));
@@ -400,8 +400,9 @@
    Like a well-made device (Braun, Teenage Engineering): a light grey housing (page and sidebar), and on it the
    things you handle, a shade lighter: cards, menus and keys, lit from above (a bright edge on top) with a soft
    shadow falling below. What you type into, tracks and what is chosen sit in wells cut into the housing. One signal
-   colour, used sparingly: the main key, a lit dot for what is chosen, a switch that's on. Neutral (Tactile's own)
-   signals in orange, with dark text on it (white on orange is under 4.5:1); a tint signals in its own colour. Not
+   colour, used sparingly: the main key, a lit dot for what is chosen, a switch that's on. Orange (Tactile's own
+   tint) signals in a clear orange, with dark text on it (white on orange is under 4.5:1); another tint signals in its
+   own colour, Neutral in graphite. Not
    with high contrast, which keeps its own clear lines and colours. Text at 4.5:1 or more, outlines of controls at 3:1. */
 :root[data-style='tactile'],
 [data-look][data-style='tactile'] {
@@ -415,7 +416,8 @@
     --page-font: 'Aspekta', 'Geist Variable', sans-serif;
 }
 /* Colour on Accent only: a grey housing, the signal still in the tint's colour */
-:root[data-style='tactile'][data-tint-surfaces='false'] {
+:root[data-style='tactile'][data-tint-surfaces='false'],
+[data-look][data-style='tactile'][data-tint-surfaces='false'] {
     --tactile-c: 0;
 }
 :root:root:not(.dark)[data-style='tactile']:not([data-contrast='high']),
@@ -479,9 +481,10 @@
     --tactile-well: oklch(0 0 0 / 0.45);
     --led-off: oklch(0.36 var(--tactile-c) var(--tactile-h));
 }
-/* Neutral (and a tint only on the background): the signal in orange, with dark text on the main key; checks, icons and dots in a deeper orange (3:1) */
-:root:root:root:not(.dark)[data-style='tactile']:is([data-tint='neutral'], [data-accent='false']):not([data-contrast='high']),
-[data-look][data-look][data-look]:not(.dark)[data-style='tactile'][data-tint='neutral']:not([data-contrast='high']) {
+/* Orange (Tactile's own tint): the signal in a clear orange, with dark text on the main key (white on it is under
+   4.5:1); checks, icons and dots in a deeper orange (3:1) */
+:root:root:root:not(.dark)[data-style='tactile'][data-tint='orange']:not([data-contrast='high'], [data-accent='false']),
+[data-look][data-look][data-look]:not(.dark)[data-style='tactile'][data-tint='orange']:not([data-contrast='high'], [data-accent='false']) {
     --primary: oklch(0.7 0.19 45);
     --primary-foreground: oklch(0.18 0.02 45);
     --brand: oklch(0.6 0.2 40);
@@ -490,8 +493,8 @@
     --ring: oklch(0.65 0.17 42);
     --focus: oklch(0.42 0.14 40);
 }
-:root:root:root.dark[data-style='tactile']:is([data-tint='neutral'], [data-accent='false']):not([data-contrast='high']),
-[data-look][data-look][data-look].dark[data-style='tactile'][data-tint='neutral']:not([data-contrast='high']) {
+:root:root:root.dark[data-style='tactile'][data-tint='orange']:not([data-contrast='high'], [data-accent='false']),
+[data-look][data-look][data-look].dark[data-style='tactile'][data-tint='orange']:not([data-contrast='high'], [data-accent='false']) {
     --primary: oklch(0.72 0.18 48);
     --primary-foreground: oklch(0.18 0.02 45);
     --brand: oklch(0.74 0.17 50);
@@ -499,6 +502,27 @@
     --on-brand-container: oklch(0.92 0.05 55);
     --ring: oklch(0.72 0.15 48);
     --focus: oklch(0.82 0.12 55);
+}
+/* Neutral, or a tint only on the background: no colour, the signal in graphite (light keys in dark mode) */
+:root:root:root:not(.dark)[data-style='tactile']:is([data-tint='neutral'], [data-accent='false']):not([data-contrast='high']),
+[data-look][data-look][data-look]:not(.dark)[data-style='tactile']:is([data-tint='neutral'], [data-accent='false']):not([data-contrast='high']) {
+    --primary: oklch(0.3 calc(var(--tactile-c) * 1.5) var(--tactile-h));
+    --primary-foreground: oklch(0.99 0 0);
+    --brand: var(--primary);
+    --brand-container: oklch(0.9 calc(var(--tactile-c) * 1.4) var(--tactile-h));
+    --on-brand-container: oklch(0.25 calc(var(--tactile-c) * 1.5) var(--tactile-h));
+    --ring: oklch(0.55 calc(var(--tactile-c) * 1.5) var(--tactile-h));
+    --focus: oklch(0.3 0 0);
+}
+:root:root:root.dark[data-style='tactile']:is([data-tint='neutral'], [data-accent='false']):not([data-contrast='high']),
+[data-look][data-look][data-look].dark[data-style='tactile']:is([data-tint='neutral'], [data-accent='false']):not([data-contrast='high']) {
+    --primary: oklch(0.88 calc(var(--tactile-c) * 1.2) var(--tactile-h));
+    --primary-foreground: oklch(0.2 0 0);
+    --brand: var(--primary);
+    --brand-container: oklch(0.34 var(--tactile-c) var(--tactile-h));
+    --on-brand-container: oklch(0.92 var(--tactile-c) var(--tactile-h));
+    --ring: oklch(0.72 var(--tactile-c) var(--tactile-h));
+    --focus: oklch(0.85 0 0);
 }
 :root[data-style='tactile'],
 [data-look][data-style='tactile'] {

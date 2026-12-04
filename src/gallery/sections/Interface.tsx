@@ -153,7 +153,7 @@ export function Interface() {
                 value={swatch}
                 onChange={setSwatch}
                 options={[
-                  { value: 'sand', name: 'Sand', color: 'oklch(0.78 0.1 80)' },
+                  { value: 'orange', name: 'Orange', color: 'oklch(0.78 0.1 55)' },
                   { value: 'rose', name: 'Rose', color: 'oklch(0.78 0.09 10)' },
                   { value: 'sky', name: 'Sky', color: 'oklch(0.78 0.08 240)' },
                 ]}

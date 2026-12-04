@@ -9,7 +9,8 @@
  */
 export const TINTS = [
   { id: 'neutral', name: 'Neutral', hue: 0, chroma: 0 },
-  { id: 'sand', name: 'Sand', hue: 80, chroma: 0.02 },
+  // A fuller swatch than the others: at their strength it reads as peach
+  { id: 'orange', name: 'Orange', hue: 55, chroma: 0.02, swatchChroma: 0.14 },
   { id: 'rose', name: 'Rose', hue: 10, chroma: 0.018 },
   { id: 'sage', name: 'Sage', hue: 150, chroma: 0.018 },
   { id: 'sky', name: 'Sky', hue: 240, chroma: 0.018 },
@@ -32,23 +33,22 @@ export function tintColor(t: (typeof TINTS)[number], mode: 'light' | 'dark') {
 export function tintSwatchColor(t: (typeof TINTS)[number], mode: 'light' | 'dark') {
   if (t.id === 'neutral') return mode === 'light' ? 'oklch(1 0 0)' : 'oklch(0.32 0 0)'
   // The same strength for every hue, Periwinkle's paler page included
-  return `oklch(${mode === 'dark' ? 0.55 : 0.78} 0.095 ${t.hue})`
+  return `oklch(${mode === 'dark' ? 0.55 : 0.78} ${'swatchChroma' in t ? t.swatchChroma : 0.095} ${t.hue})`
 }
 
 /**
  * The styles: Lodoc's character (shapes, depth, font and small touches). Each one's look lives in CSS under
  * [data-style='…'] (tokens.css, index.css); here what the code needs: names for Settings, and the tint and corners
- * a style starts with. Those stay the user's own settings: a style never changes them behind their back, it only
- * brings its own when it is chosen (withStyle in lib/appearance.ts).
+ * a style starts with. Choosing a style brings them (withStyle in lib/appearance.ts); the user can change them after.
  * - Friendly (the default): a brand colour from the tint, pastel touches, buddies, Google Sans Flex.
  * - Tactile: like a well-made device: keys and slabs lit from above on a light grey housing, wells for fields and
- *   what is chosen, one signal colour (orange with Neutral, its own).
+ *   what is chosen, one signal colour (orange, its own tint).
  * - Quiet: the plain grey look, colour only where you add it.
  * `gradient: false`: the style doesn't show the Gradient (Tactile's shadows need a flat surface).
  */
 export const STYLES = [
   { id: 'friendly', name: 'Friendly', hint: 'A little colour, rounder shapes', gradient: true, defaults: { tint: 'periwinkle', corners: 'round' } },
-  { id: 'tactile', name: 'Tactile', hint: 'Keys and dials on a light housing, one signal colour', gradient: false, defaults: { tint: 'neutral', corners: 'rounded' } },
+  { id: 'tactile', name: 'Tactile', hint: 'Keys and dials on a light housing, one signal colour', gradient: false, defaults: { tint: 'orange', corners: 'rounded' } },
   { id: 'quiet', name: 'Quiet', hint: 'Greys only, colour where you add it', gradient: true, defaults: { tint: 'neutral', corners: 'rounded' } },
 ] as const satisfies readonly { id: string; name: string; hint: string; gradient: boolean; defaults: { tint: Tint; corners: Corners } }[]
 export type Style = (typeof STYLES)[number]['id']

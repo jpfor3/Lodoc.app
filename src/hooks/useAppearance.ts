@@ -12,7 +12,7 @@ function set(next: Appearance, save = true) {
   listeners.forEach((l) => l())
 }
 
-/** A change; another style brings its own tint and corners where they are still the old style's (withStyle) */
+/** A change; another style brings its own tint and corners (withStyle) */
 const changed = (patch: Partial<Appearance>) => ({
   ...(patch.style && patch.style !== current.style ? withStyle(current, patch.style) : current),
   ...patch,

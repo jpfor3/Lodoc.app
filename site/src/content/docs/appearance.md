@@ -17,13 +17,13 @@ Looking for one setting? Press `Ctrl` + `K` and type its name, like *serif*, *da
 
 **Theme**
 
-- **Style**: Lodoc's character: shapes, depth and small touches. Each style brings its own tint and corners, and both stay yours to change. Switching styles only swaps the ones you haven't changed: a Sage tint stays Sage, while Friendly's Periwinkle becomes Quiet's Neutral.
+- **Style**: Lodoc's character: shapes, depth and small touches. Each style brings its own tint and corners, so it starts as the look it was made to be. Change them as you like afterwards; switching to another style brings that style's own again.
   - *Friendly* (Periwinkle, round corners): a little colour, a brand colour from your tint for the main buttons and the open note, pastel icons in the sidebar, pill-shaped buttons, a rounder font, and small shapes with faces in empty places and on the Overview.
-  - *Tactile* (Neutral, rounded corners): like a well-made device. A light grey housing, with cards, menus and buttons on it as lighter keys and slabs, lit from above. Fields, the open note and switch tracks sit in wells, and what you chose lights a small dot. One signal colour: orange with Neutral, your tint's colour with a tint. It leaves out the Gradient, which would muddy the shadows.
+  - *Tactile* (Orange, rounded corners): like a well-made device. A light grey housing, with cards, menus and buttons on it as lighter keys and slabs, lit from above. Fields, the open note and switch tracks sit in wells, and what you chose lights a small dot. One signal colour: orange with its own Orange, your tint's colour with another tint, graphite with Neutral. It leaves out the Gradient, which would muddy the shadows.
   - *Quiet* (Neutral, rounded corners): greys only, with colour only where you add it, like covers and tags.
   - In notes and on boards, the style shows in the details, without changing your text. In *Friendly*, sticky notes and Polaroids are taped down, frames are soft pastel fields with their name on a pill, and quotes, code and dividers take the brand colour. In *Tactile*, sticky notes and note cards are slabs, frames are wells with a small light that comes on while one is selected, and code sits in a shallow well. In *Quiet*, they stay flat with fine lines.
 - **Light, dark or system**.
-- **Tint**: Sand, Rose, Sage, Sky, Periwinkle or Lavender, soft in light mode and in tinted darks in dark mode. In Friendly and Tactile the buttons and the chosen things take its colour. *Neutral* keeps everything grey, in every style.
+- **Tint**: Orange, Rose, Sage, Sky, Periwinkle or Lavender, soft in light mode and in tinted darks in dark mode. In Friendly and Tactile the buttons and the chosen things take its colour. *Neutral* keeps everything grey, in every style.
 - **Colour on**: where the tint shows: on the *Background* (the surfaces), on the *Accent* (the main buttons, focus rings and what is chosen), or on *Both* (shown once you pick a tint). The rest of the text keeps its own colour. With *Background* alone, Friendly and Tactile use their own neutral accent.
 
 **Text**

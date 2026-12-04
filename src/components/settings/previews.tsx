@@ -2,7 +2,7 @@ import { useTheme } from 'next-themes'
 import type { CSSProperties, ReactNode } from 'react'
 import { Buddy } from '@/components/Buddy'
 import { useRootData } from '@/hooks/useRootData'
-import { TINTS, type Style, type Tint } from '@/lib/appearance'
+import { TINTS, type Appearance, type Style, type Tint } from '@/lib/appearance'
 import { cn } from '@/lib/utils'
 
 // Small drawings for Settings: the styles' tiles and the papers', and the little signs in its bars. They take their
@@ -10,10 +10,10 @@ import { cn } from '@/lib/utils'
 
 /**
  * A style in a tiny window, in the contrast and light or dark of <html> and the tint it would have when chosen (it
- * may bring its own, lib/appearance.ts withStyle): the page with a title, a line and a primary button. Friendly with its brand colour, rounder shapes and a buddy; Tactile on one surface, its sidebar
+ * brings its own, lib/appearance.ts withStyle): the page with a title, a line and a primary button. Friendly with its brand colour, rounder shapes and a buddy; Tactile on one surface, its sidebar
  * and card raised, the open row and the field pressed in.
  */
-export function StylePreview({ style, tint }: { style: Style; tint: Tint }) {
+export function StylePreview({ style, tint, colorOn = 'both' }: { style: Style; tint: Tint; colorOn?: Appearance['colorOn'] }) {
   const contrast = useRootData('contrast')
   const dark = useTheme().resolvedTheme === 'dark'
   const hue = TINTS.find((t) => t.id === tint) ?? TINTS[0]
@@ -25,6 +25,9 @@ export function StylePreview({ style, tint }: { style: Style; tint: Tint }) {
       data-look
       data-style={style}
       data-tint={tint}
+      // Where the tint shows, as it would in the app (tokens.css)
+      data-tint-surfaces={colorOn !== 'accent'}
+      data-accent={colorOn !== 'background' && tint !== 'neutral'}
       data-contrast={contrast}
       className={cn('absolute inset-0 flex bg-background text-foreground', dark && 'dark')}
       style={{ '--tint-h': hue.hue, '--tint-c': hue.chroma } as CSSProperties}

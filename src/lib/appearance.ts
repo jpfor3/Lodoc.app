@@ -74,6 +74,9 @@ function migrate(saved: Record<string, unknown>): Record<string, unknown> {
     out.corners = saved.radius <= 4 ? 'sharp' : saved.radius <= 12 ? 'rounded' : 'round'
   if (typeof saved.textColor === 'string' && !('tintedText' in saved)) out.tintedText = saved.textColor !== 'neutral'
   if (typeof out.tintedText === 'boolean' && !('tintOn' in saved)) out.tintOn = out.tintedText ? 'both' : 'background'
+  // Sand became Orange, Tactile's own tint; Tactile's Neutral signalled in orange before that, so a look from then keeps it
+  if (out.tint === 'sand') out.tint = 'orange'
+  if (saved.style === 'tactile' && out.tint === 'neutral' && !('colorOn' in saved)) out.tint = 'orange'
   if (typeof out.tintOn === 'string' && !('colorOn' in saved))
     out.colorOn = out.tintOn === 'text' ? 'accent' : out.tintOn === 'background' && saved.style === 'quiet' ? 'background' : 'both'
   delete out.radius
@@ -94,15 +97,11 @@ export function defaultsFor(style: Style): Appearance {
 }
 
 /**
- * Another style, bringing its own tint and corners, but only where they are still the old style's: what the user chose
- * stays (Sage stays Sage from Friendly to Quiet, while Friendly's Periwinkle becomes Quiet's Neutral)
+ * Another style, with its own theme: its tint and corners, and the tint on both surfaces and accent. Each style starts
+ * as the look it was made to be; changing those afterwards is up to the user (until the next switch)
  */
 export function withStyle(a: Appearance, style: Style): Appearance {
-  const from = styleOf(a.style).defaults
-  const next: Appearance = { ...a, style }
-  for (const [key, value] of Object.entries(styleOf(style).defaults) as [keyof typeof from, never][])
-    if (a[key] === from[key]) next[key] = value
-  return next
+  return { ...a, ...styleOf(style).defaults, colorOn: DEFAULT_APPEARANCE.colorOn, style }
 }
 
 /** Back to the defaults for some settings, in the style they end up in (a reset of the style itself brings its tint and corners along) */

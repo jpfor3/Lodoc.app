@@ -23,7 +23,7 @@ export function LookStep() {
           choose('style')(style)
           markStep('look')
         }}
-        options={STYLES.map((s) => ({ value: s.id, name: s.name, hint: s.hint, preview: <StylePreview style={s.id} tint={withStyle(a, s.id).tint} /> }))}
+        options={STYLES.map((s) => ({ value: s.id, name: s.name, hint: s.hint, preview: <StylePreview style={s.id} tint={s.id === a.style ? a.tint : withStyle(a, s.id).tint} colorOn={s.id === a.style ? a.colorOn : 'both'} /> }))}
         columns={3}
       />
       <p className="text-xs text-muted-foreground">

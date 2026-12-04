@@ -25,6 +25,7 @@ import {
   TINTS,
   tintSwatchColor,
   withStyle,
+  type Style,
   type TextSize,
 } from '@/lib/appearance'
 import { showPaperTextureSamples } from '@/lib/paper-texture'
@@ -44,6 +45,11 @@ export function AppearanceSettings() {
   // High contrast leaves the gradient out (lib/appearance.ts), so its switch would do nothing then: it says so
   const high = useRootData('contrast') === 'high'
   const style = styleOf(a.style)
+  // Each style's tile: the current look for the chosen one, the others as choosing them would make it (withStyle)
+  const lookOf = (id: Style) => {
+    const look = id === a.style ? a : withStyle(a, id)
+    return { tint: look.tint, colorOn: look.colorOn }
+  }
   const tint = TINTS.find((t) => t.id === a.tint) ?? TINTS[0]
   // A texture of another style (Shapes outside Friendly) shows as none
   const texture = textureIn(a.texture, a.style)
@@ -63,7 +69,7 @@ export function AppearanceSettings() {
             label="Style"
             value={a.style}
             onChange={choose('style')}
-            options={STYLES.map((s) => ({ value: s.id, name: s.name, hint: s.hint, preview: <StylePreview style={s.id} tint={withStyle(a, s.id).tint} /> }))}
+            options={STYLES.map((s) => ({ value: s.id, name: s.name, hint: s.hint, preview: <StylePreview {...lookOf(s.id)} style={s.id} /> }))}
             columns={3}
           />
         </SettingRow>

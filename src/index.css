@@ -1282,22 +1282,23 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   .settings-tile-check {
     display: none;
   }
-  /* The segmented control: a well, the chosen segment a key in it, its sign in the signal colour */
+  /* The segmented control: a well, the chosen segment a key in it in the signal colour, so its sign and name read
+     clearly on it (as on the main key) */
   .settings-segmented {
     border-color: transparent;
     background-color: var(--muted);
     box-shadow: var(--press);
   }
   .settings-segment-fill {
-    background: var(--key-face);
+    background: var(--key-face-primary);
     box-shadow: var(--raise-sm);
   }
   .settings-segmented [data-slot='toggle-group-item'][data-state='on'],
   .settings-segmented [data-slot='toggle-group-item'][data-state='on']:hover {
-    color: var(--foreground);
+    color: var(--primary-foreground);
   }
   .settings-segmented [data-slot='toggle-group-item'][data-state='on'] > span:first-child:not(:last-child) {
-    color: var(--brand);
+    color: inherit;
     opacity: 1;
   }
   /* Checkboxes in the signal colour */

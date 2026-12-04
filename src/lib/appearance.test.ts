@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseAppearance } from './appearance'
+import { DEFAULT_APPEARANCE, parseAppearance, withStyle } from './appearance'
 
 describe('where the tint shows (colorOn)', () => {
   it('is on both by default', () => {
@@ -17,9 +17,26 @@ describe('where the tint shows (colorOn)', () => {
     expect(parseAppearance({ style: 'quiet', tintOn: 'background' }).colorOn).toBe('background')
   })
 
+  it('turns Sand into Orange, and an older Tactile look without a tint into Orange (its signal was orange)', () => {
+    expect(parseAppearance({ style: 'quiet', tint: 'sand', colorOn: 'both' }).tint).toBe('orange')
+    expect(parseAppearance({ style: 'tactile', tint: 'neutral', tintOn: 'background' }).tint).toBe('orange')
+    expect(parseAppearance({ style: 'tactile', tint: 'neutral', colorOn: 'both' }).tint).toBe('neutral')
+  })
+
   it('leaves a new choice alone, and drops the old key', () => {
     const a = parseAppearance({ style: 'friendly', colorOn: 'background', tintOn: 'both' })
     expect(a.colorOn).toBe('background')
     expect('tintOn' in a).toBe(false)
+  })
+})
+
+describe('switching styles', () => {
+  it("brings the new style's own theme, whatever was changed before", () => {
+    const custom = { ...DEFAULT_APPEARANCE, style: 'friendly' as const, tint: 'sage' as const, corners: 'sharp' as const, colorOn: 'accent' as const, textSize: 'l' as const }
+    const tactile = withStyle(custom, 'tactile')
+    expect([tactile.tint, tactile.corners, tactile.colorOn]).toEqual(['orange', 'rounded', 'both'])
+    // Reading comfort stays
+    expect(tactile.textSize).toBe('l')
+    expect(withStyle(tactile, 'quiet').tint).toBe('neutral')
   })
 })
