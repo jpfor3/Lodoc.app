@@ -1,5 +1,5 @@
 import { Check, Lock } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
@@ -119,7 +119,10 @@ type Option<T extends string> = {
 
 /**
  * A few short options in one bar, the chosen one filled; the fill slides to a new choice (not with reduced motion,
- * which index.css turns off everywhere). The options share the width evenly.
+ * which index.css turns off everywhere). The options share the width evenly. On a phone the bar takes the full width
+ * and the icons step aside. Where the words still don't fit side by side (a narrow screen with a large text size),
+ * the options become a list of radio buttons instead, one under the other, their names whole: measured from the
+ * words themselves, so it holds for any text size and width.
  */
 export function Segmented<T extends string>({
   label,
@@ -138,44 +141,79 @@ export function Segmented<T extends string>({
     0,
     options.findIndex((o) => o.value === value),
   )
+  const ref = useRef<HTMLDivElement>(null)
+  const [stacked, setStacked] = useState(false)
+  useLayoutEffect(() => {
+    const group = ref.current
+    if (!group) return
+    const measure = () => {
+      const items = [...group.querySelectorAll<HTMLElement>('[data-slot="toggle-group-item"]')]
+      if (!items.length) return
+      // The widest option as it would be in the bar, whichever way it shows now (so it can't flip back and forth):
+      // its padding (px-2, from sm px-3), its icon and gap (from sm) and its words on one line
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+      const wide = matchMedia('(min-width: 40rem)').matches
+      const widest = Math.max(
+        ...items.map((item) => {
+          const words = item.querySelector<HTMLElement>('[data-segment-name]')
+          const icon = wide && item.querySelector('[data-segment-icon]') ? 1.375 * rem : 0
+          return (wide ? 1.5 : 1) * rem + icon + (words?.scrollWidth ?? 0)
+        }),
+      )
+      const room = group.clientWidth - 4
+      setStacked(widest * items.length > room + 0.5)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(group)
+    for (const words of group.querySelectorAll('[data-segment-name]')) observer.observe(words)
+    return () => observer.disconnect()
+  }, [options.length])
+  const share = `calc((100% - 0.25rem) / ${options.length})`
   return (
     <ToggleGroup
+      ref={ref}
       type="single"
       value={value}
       onValueChange={(v) => v && onChange(v as T)}
       aria-label={label}
       spacing={0}
+      data-stacked={stacked || undefined}
       className={cn(
-        'settings-segmented relative grid w-full rounded-lg border border-control-border bg-muted/60 p-0.5 sm:w-auto sm:min-w-64',
+        'settings-segmented relative grid w-full',
+        stacked ? 'gap-0.5' : 'rounded-lg border border-control-border bg-muted/60 p-0.5 sm:w-auto sm:min-w-64',
         className,
       )}
-      style={
-        {
-          gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-        } as CSSProperties
-      }
+      style={{ gridTemplateColumns: stacked ? 'minmax(0, 1fr)' : `repeat(${options.length}, minmax(0, 1fr))` } as CSSProperties}
     >
-      <span
-        aria-hidden
-        className="settings-segment-fill absolute inset-y-0.5 left-0.5 rounded-md bg-foreground shadow-sm transition-transform duration-200 ease-out friendly:bg-brand"
-        style={{
-          width: `calc((100% - 0.25rem) / ${options.length})`,
-          transform: `translateX(${index * 100}%)`,
-        }}
-      />
+      {!stacked && (
+        <span
+          aria-hidden
+          className="settings-segment-fill absolute inset-y-0.5 left-0.5 rounded-md bg-foreground shadow-sm transition-transform duration-200 ease-out friendly:bg-brand"
+          style={{ width: share, transform: `translateX(${index * 100}%)` }}
+        />
+      )}
       {options.map((o) => (
         <ToggleGroupItem
           key={o.value}
           value={o.value}
           aria-label={o.ariaLabel}
-          className="relative z-10 h-8 min-w-0 gap-1.5 rounded-md! px-3 font-normal transition-colors hover:bg-transparent hover:text-foreground data-[state=on]:bg-transparent data-[state=on]:font-medium data-[state=on]:text-background data-[state=on]:hover:text-background friendly:data-[state=on]:text-primary-foreground friendly:data-[state=on]:hover:text-primary-foreground pointer-coarse:h-10 [&_svg]:size-4"
+          className={cn(
+            'relative z-10 min-w-0 rounded-md! font-normal transition-colors hover:text-foreground data-[state=on]:bg-transparent [&_svg]:size-4',
+            stacked
+              ? 'h-10 justify-start gap-3 px-1 hover:bg-muted/60 data-[state=on]:font-medium data-[state=on]:hover:bg-muted/60'
+              : 'h-8 gap-1.5 px-2 hover:bg-transparent data-[state=on]:font-medium data-[state=on]:text-background data-[state=on]:hover:text-background friendly:data-[state=on]:text-primary-foreground friendly:data-[state=on]:hover:text-primary-foreground sm:px-3 pointer-coarse:h-10',
+          )}
         >
+          {stacked && <span aria-hidden data-segment-radio className="settings-radio" />}
           {o.icon && (
-            <span aria-hidden className="flex shrink-0 items-center opacity-85">
+            <span aria-hidden data-segment-icon className={cn('hidden shrink-0 items-center opacity-85', !stacked && 'sm:flex')}>
               {o.icon}
             </span>
           )}
-          <span className="truncate">{o.name}</span>
+          <span data-segment-name className="truncate">
+            {o.name}
+          </span>
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
@@ -199,10 +237,14 @@ export function PreviewTiles<T extends string>({
   onChange: (value: T) => void
   /** `hint`: a short line under the name (the styles), where the tiles have room for it */
   options: (Option<T> & { preview: ReactNode; hint?: string })[]
-  /** Tiles per row where there is room; in a narrow space up to three in a row, four as two rows of two */
+  /**
+   * Tiles per row where there is room. In a narrow space a few tiles (the styles) become rows, the picture beside
+   * the name and hint so the words stay whole; more of them (the textures) go two in a row
+   */
   columns?: number
 }) {
-  const narrowColumns = options.length <= 3 ? options.length : 2
+  const rows = options.length <= 3
+  const narrowColumns = rows ? 1 : 2
   return (
     <div className="@container w-full">
       <ToggleGroup
@@ -226,9 +268,18 @@ export function PreviewTiles<T extends string>({
               key={o.value}
               value={o.value}
               aria-label={o.ariaLabel}
-              className="settings-tile h-auto min-w-0 flex-col items-stretch justify-start gap-0 overflow-hidden rounded-[calc(var(--radius)+0.125rem)]! border border-control-border bg-background p-0 text-left font-normal select-none hover:bg-background hover:text-foreground data-[state=on]:border-foreground data-[state=on]:bg-background data-[state=on]:ring-1 data-[state=on]:ring-foreground friendly:data-[state=on]:border-brand friendly:data-[state=on]:ring-brand"
+              className={cn(
+                'settings-tile h-auto min-w-0 flex-col items-stretch justify-start gap-0 overflow-hidden rounded-[calc(var(--radius)+0.125rem)]! border border-control-border bg-background p-0 text-left font-normal select-none hover:bg-background hover:text-foreground data-[state=on]:border-foreground data-[state=on]:bg-background data-[state=on]:ring-1 data-[state=on]:ring-foreground friendly:data-[state=on]:border-brand friendly:data-[state=on]:ring-brand',
+                rows && '@max-md:flex-row @max-md:items-center',
+              )}
             >
-              <span aria-hidden className="relative block aspect-[16/7] w-full overflow-hidden border-b bg-muted/40">
+              <span
+                aria-hidden
+                className={cn(
+                  'relative block aspect-[16/7] w-full overflow-hidden border-b bg-muted/40',
+                  rows && '@max-md:aspect-[4/3] @max-md:w-24 @max-md:shrink-0 @max-md:self-stretch @max-md:border-r @max-md:border-b-0',
+                )}
+              >
                 {o.preview}
                 {chosen && (
                   <span className="settings-tile-check absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-foreground text-background shadow-sm ring-2 ring-background friendly:bg-brand friendly:text-primary-foreground">
@@ -236,9 +287,13 @@ export function PreviewTiles<T extends string>({
                   </span>
                 )}
               </span>
-              <span className="block px-2.5 py-1.5">
-                <span className={cn('block truncate text-sm', chosen && 'font-medium')}>{o.name}</span>
-                {o.hint && <span className="mt-0.5 line-clamp-2 text-xs whitespace-normal leading-snug text-muted-foreground @max-md:hidden">{o.hint}</span>}
+              <span className={cn('block min-w-0 px-2.5 py-1.5', rows && '@max-md:px-3 @max-md:py-2')}>
+                <span className={cn('block truncate text-sm', chosen && 'font-medium', rows && '@max-md:whitespace-normal')}>{o.name}</span>
+                {o.hint && (
+                  <span className={cn('mt-0.5 line-clamp-2 text-xs leading-snug whitespace-normal text-muted-foreground', rows ? '@max-md:line-clamp-none' : '@max-md:hidden')}>
+                    {o.hint}
+                  </span>
+                )}
               </span>
             </ToggleGroupItem>
           )

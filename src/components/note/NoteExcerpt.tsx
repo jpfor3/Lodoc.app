@@ -62,8 +62,9 @@ function Line({ line }: { line: ExcerptLine }) {
         <p className="flex items-center gap-1.5">
           <span
             aria-hidden
+            data-checked={line.checked || undefined}
             className={cn(
-              'flex size-3 shrink-0 items-center justify-center rounded-[3px] border',
+              'excerpt-check flex size-3 shrink-0 items-center justify-center rounded-[3px] border',
               line.checked ? 'border-foreground/70 bg-foreground/70 text-background' : 'border-muted-foreground/70',
             )}
           >

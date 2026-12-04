@@ -1079,6 +1079,33 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   100% { transform: scale(1); }
 }
 
+/* Settings: a segmented control that has no room for its words becomes a list of radio buttons (controls.tsx). The
+   circle has the control outline (3:1); the chosen one is outlined in the text colour with a dot in it */
+.settings-radio {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--control-border);
+  border-radius: 9999px;
+}
+[data-state='on'] > .settings-radio {
+  border-color: var(--foreground);
+}
+[data-state='on'] > .settings-radio::after {
+  content: '';
+  position: absolute;
+  inset: 0.1875rem;
+  border-radius: 9999px;
+  background-color: var(--foreground);
+}
+:root[data-style='friendly'] [data-state='on'] > .settings-radio {
+  border-color: var(--brand);
+}
+:root[data-style='friendly'] [data-state='on'] > .settings-radio::after {
+  background-color: var(--brand);
+}
+
 /* ── Style: Friendly (tokens.css has its colours and font) ─────────────────────────────────────────────────────
    Shapes: pill buttons and round icon buttons, the open page's row in the brand's soft container, checkboxes in the
    brand colour, a pastel wash for Gradient, and sparks in the pastels. Ghost buttons with text keep their corners
@@ -1249,24 +1276,84 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     border-color: color-mix(in oklch, var(--control-border) 60%, var(--background));
     box-shadow: var(--press);
   }
-  /* Switches: a track cut into the housing, a key for the knob; on, the track in the signal colour */
+  /* Switches: a track cut into the housing, a key for the knob with a small light on it, lit while on; on, the
+     track is in the signal colour. The outline stays, for 3:1 */
   [data-slot='switch'] {
     box-shadow: var(--press);
   }
   [data-slot='switch'][data-state='unchecked'] {
     background-color: var(--muted);
   }
+  [data-slot='switch'][data-state='checked'] {
+    box-shadow: inset 0 1px 3px color-mix(in oklch, black 30%, transparent), 0 1px 0 var(--tactile-hi);
+  }
   [data-slot='switch-thumb'] {
+    position: relative;
     background: var(--key-face);
     box-shadow: var(--raise-sm);
   }
-  /* Settings: tiles are slabs with a small dot in the corner, lit in the signal colour on the chosen one (in place of
-     the check); the chosen tile also gets a fine outline, so it doesn't rest on colour alone */
+  [data-slot='switch-thumb']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.3125rem;
+    height: 0.3125rem;
+    border-radius: 9999px;
+    background-color: var(--led-off);
+    box-shadow: inset 0 1px 1px var(--tactile-well);
+  }
+  [data-slot='switch'][data-state='checked'] [data-slot='switch-thumb']::after {
+    background-color: var(--brand);
+    box-shadow: 0 0 5px color-mix(in oklch, var(--brand) 70%, transparent);
+  }
+  /* Sliders: a groove in the housing, the handle a key on it */
+  [data-slot='slider-track'] {
+    border-color: transparent !important;
+    background-color: var(--muted) !important;
+    box-shadow: var(--press);
+  }
+  [data-slot='slider-thumb'] {
+    border-color: transparent !important;
+    background: var(--key-face);
+    box-shadow: var(--raise-sm) !important;
+  }
+  /* Radio buttons (a segmented control without room): small wells, the chosen one with its light on */
+  .settings-radio {
+    border: 0;
+    background-color: var(--muted);
+    box-shadow: var(--press);
+  }
+  .settings-radio::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 9999px;
+    background-color: var(--led-off);
+  }
+  [data-state='on'] > .settings-radio::after {
+    inset: 0;
+    background-color: var(--brand);
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--brand) 22%, transparent), 0 0 8px color-mix(in oklch, var(--brand) 60%, transparent);
+  }
+  /* Settings: tiles are keys: the ones not chosen lie down in the housing (wells), the chosen one stands up as a slab,
+     with a small dot in the corner lit in the signal colour (in place of the check) and a fine outline, so it doesn't
+     rest on colour alone */
   .settings-tile {
     position: relative;
     border-color: transparent;
+    background-color: var(--muted);
+    box-shadow: var(--press);
+    transition: box-shadow 150ms ease-out, background-color 150ms ease-out;
+  }
+  .settings-tile:not([data-state='on']) > :first-child {
+    opacity: 0.8;
+  }
+  .settings-tile[data-state='on'] {
     background-color: var(--card);
-    box-shadow: var(--raise-sm);
   }
   .settings-tile::after {
     content: '';
@@ -1282,7 +1369,7 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   }
   .settings-tile[data-state='on'] {
     border-color: color-mix(in oklch, var(--foreground) 55%, transparent);
-    box-shadow: var(--raise-sm), 0 0 0 1px color-mix(in oklch, var(--foreground) 55%, transparent);
+    box-shadow: var(--raise), 0 0 0 1px color-mix(in oklch, var(--foreground) 55%, transparent);
   }
   .settings-tile[data-state='on']::after {
     background-color: var(--brand);
@@ -1293,7 +1380,7 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   }
   /* The segmented control: a well, the chosen segment a key in it in the signal colour, so its sign and name read
      clearly on it (as on the main key) */
-  .settings-segmented {
+  .settings-segmented:not([data-stacked]) {
     border-color: transparent;
     background-color: var(--muted);
     box-shadow: var(--press);
@@ -1302,8 +1389,8 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
     background: var(--key-face-primary);
     box-shadow: var(--raise-sm);
   }
-  .settings-segmented [data-slot='toggle-group-item'][data-state='on'],
-  .settings-segmented [data-slot='toggle-group-item'][data-state='on']:hover {
+  .settings-segmented:not([data-stacked]) [data-slot='toggle-group-item'][data-state='on'],
+  .settings-segmented:not([data-stacked]) [data-slot='toggle-group-item'][data-state='on']:hover {
     color: var(--primary-foreground);
   }
   .settings-segmented [data-slot='toggle-group-item'][data-state='on'] > span:first-child:not(:last-child) {

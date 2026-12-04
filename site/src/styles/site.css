@@ -334,7 +334,7 @@ body {
 }
 
 /* Tactile (index.css, elements.css), not with high contrast: the card a slab, the button a key in the signal colour,
-   the open box a small well, the done one in the signal colour */
+   the open box a small well, the done one a key standing up in the signal colour */
 [data-look][data-style='tactile'] {
   .demo-check.is-done {
     background-color: var(--brand);
@@ -353,8 +353,14 @@ body {
     box-shadow: var(--raise-sm);
   }
   .demo-check:not(.is-done) {
+    border-color: color-mix(in oklch, var(--control-border) 55%, transparent);
     background-color: var(--muted);
-    box-shadow: inset 0 1px 2px var(--tactile-well);
+    box-shadow: inset 0 1px 2px var(--tactile-well), inset 0 -1px 0 var(--tactile-hi), 0 1px 0 var(--tactile-hi);
+  }
+  .demo-check.is-done {
+    border-color: transparent;
+    background: var(--key-face-primary);
+    box-shadow: var(--raise-sm);
   }
 }
 
