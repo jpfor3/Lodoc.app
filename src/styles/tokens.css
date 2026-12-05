@@ -23,7 +23,7 @@
     /* Outlines of controls (tiles, switches, sliders in Appearance): at least 3:1 against the page and panels */
     --color-control-border: var(--control-border);
     --font-heading: var(--font-sans);
-    /* The interface font follows the Style (below): Geist for Quiet, Google Sans Flex for Friendly, Aspekta for Tactile */
+    /* The interface font follows the Style (below): Geist for Quiet, Google Sans Flex for Friendly, IBM Plex Sans for Tactile */
     --font-sans: var(--ui-font);
     /* The Serif page font, for the type sample in the components gallery */
     --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
@@ -386,16 +386,6 @@
     --ring: oklch(0.85 0 0);
 }
 
-/* Tactile's font: Aspekta by Ivo Dolenc (SIL Open Font License, assets/fonts/aspekta/OFL.txt), one variable file with
-   every weight */
-@font-face {
-    font-family: 'Aspekta';
-    font-style: normal;
-    font-display: swap;
-    font-weight: 50 1000;
-    src: url('../assets/fonts/aspekta/AspektaVF.woff2') format('woff2-variations');
-}
-
 /* ── Style: Tactile ──────────────────────────────────────────────────────────────────────────────────────────────
    Like a well-made device (Braun, Teenage Engineering): a light grey housing (page and sidebar), and on it the
    things you handle, a shade lighter: cards, menus and keys, lit from above (a bright edge on top) with a soft
@@ -408,12 +398,12 @@
 [data-look][data-style='tactile'] {
     --tactile-h: var(--tint-h);
     --tactile-c: var(--tint-c);
-    /* Aspekta: geometric and even, like the lettering on a device */
-    --ui-font: 'Aspekta', 'Geist Variable', sans-serif;
+    /* IBM Plex Sans: an engineer's grotesque, like the lettering on a device, and made for interfaces */
+    --ui-font: 'IBM Plex Sans Variable', 'Geist Variable', sans-serif;
 }
 :root[data-style='tactile'][data-page-font='sans'],
 [data-look][data-style='tactile'][data-page-font='sans'] {
-    --page-font: 'Aspekta', 'Geist Variable', sans-serif;
+    --page-font: 'IBM Plex Sans Variable', 'Geist Variable', sans-serif;
 }
 /* Colour on Accent only: a grey housing, the signal still in the tint's colour */
 :root[data-style='tactile'][data-tint-surfaces='false'],

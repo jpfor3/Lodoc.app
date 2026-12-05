@@ -3,6 +3,8 @@
 @import "@fontsource-variable/geist";
 /* The Friendly style's font (tokens.css), with its roundness axis */
 @import "@fontsource-variable/google-sans-flex/rond.css";
+/* Tactile's font (tokens.css) */
+@import "@fontsource-variable/ibm-plex-sans";
 /* The app's colors, fonts and corners, so the site looks like Lodoc */
 @import "../../../src/styles/tokens.css";
 /* Buddies at play, as in the app */

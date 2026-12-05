@@ -5,6 +5,8 @@
 @import "@fontsource-variable/source-serif-4";
 /* The Friendly style's font (tokens.css), with its roundness axis; the browser only loads it when it is used */
 @import "@fontsource-variable/google-sans-flex/rond.css";
+/* Tactile's font (tokens.css) */
+@import "@fontsource-variable/ibm-plex-sans";
 /* Colors, fonts and corners, shared with the website */
 @import "./styles/tokens.css";
 @import "./styles/buddies.css";
@@ -1360,6 +1362,11 @@ html [data-sonner-toaster] [data-sonner-toast]:has([data-close-button]) [data-co
   .settings-swatch-cup {
     background: linear-gradient(145deg, color-mix(in oklch, var(--muted), black 5%), color-mix(in oklch, var(--muted), white 25%)) !important;
     box-shadow: inset 1px 2px 3px var(--tactile-well), inset -1px -1px 1px var(--tactile-hi), 0 1px 0 var(--tactile-hi);
+  }
+  /* The chosen one's well turns into a raised collar around it */
+  .settings-swatch-cup[data-state='on'] {
+    background: linear-gradient(to bottom, color-mix(in oklch, var(--card), white 30%), color-mix(in oklch, var(--muted), black 3%)) !important;
+    box-shadow: var(--raise-sm);
   }
   .settings-swatch {
     border-color: transparent;
